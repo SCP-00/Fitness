@@ -99,6 +99,13 @@ function snapshot(overrides: Partial<ArchivedSnapshot>): ArchivedSnapshot {
   };
 }
 
+it("orders imported snapshot dates by instant across UTC offsets", () => {
+  const older = { ...A, timestamp: "2026-11-15T10:00:00+02:00" };
+  const newer = { ...B, timestamp: "2026-11-15T09:00:00Z" };
+  expect(readArchivedSnapshots([older, newer]).map((row) => row.id))
+    .toEqual([B.id, A.id]);
+});
+
 describe("readArchivedSnapshots", () => {
   it("keeps valid archive rows newest first and preserves their dates and notes", () => {
     const [newest, oldest] = readArchivedSnapshots([A, B]);

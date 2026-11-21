@@ -7,25 +7,7 @@ import {
 import { getLanguage } from "../../lib/i18n";
 import { todayKey } from "../../lib/day";
 
-const labels: Record<string, [string, string]> = {
-  weight: ["Peso corporal", "Body weight"],
-  wrist: ["Muñeca", "Wrist"],
-  neck: ["Cuello", "Neck"],
-  shoulders: ["Hombros", "Shoulders"],
-  chest: ["Pecho", "Chest"],
-  waist: ["Cintura", "Waist"],
-  hips: ["Cadera", "Hips"],
-  biceps: ["Bíceps", "Biceps"],
-  forearm: ["Antebrazo", "Forearm"],
-  thigh: ["Muslo", "Thigh"],
-  calf: ["Pantorrilla", "Calf"],
-  body_fat_percentage: ["Grasa corporal", "Body fat"],
-  lean_mass: ["Masa magra", "Lean mass"],
-};
-
-function displayType(type: string, es: boolean): string {
-  return labels[type]?.[es ? 0 : 1] ?? type.replaceAll("_", " ");
-}
+import { archivedMeasurementLabel } from "../../lib/archived-measurement-label";
 
 export function ArchivedMeasurementsCard({ firstDay }: { firstDay: string }) {
   const es = getLanguage() === "es";
@@ -121,7 +103,7 @@ export function ArchivedMeasurementsCard({ firstDay }: { firstDay: string }) {
           >
             {types.map((id) => (
               <option key={id} value={id}>
-                {displayType(id, es)}
+                {archivedMeasurementLabel(id, es)}
               </option>
             ))}
           </select>

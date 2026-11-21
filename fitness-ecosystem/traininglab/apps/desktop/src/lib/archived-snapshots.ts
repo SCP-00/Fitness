@@ -92,7 +92,7 @@ export function readArchivedSnapshots(
     })
     .sort(
       (a, b) =>
-        b.timestamp.localeCompare(a.timestamp) || a.id.localeCompare(b.id),
+        Date.parse(b.timestamp) - Date.parse(a.timestamp) || a.id.localeCompare(b.id),
     );
 }
 
@@ -138,7 +138,7 @@ function latestByType(
     const previous = latest.get(measurement.type);
     if (
       !previous ||
-      measurement.timestamp.localeCompare(previous.timestamp) >= 0
+      Date.parse(measurement.timestamp) >= Date.parse(previous.timestamp)
     )
       latest.set(measurement.type, measurement);
   }
@@ -191,8 +191,8 @@ export function compareArchivedSnapshots(
     else if (!secondValue) reason = "missing-second-value";
     else if (firstValue.unit !== secondValue.unit) reason = "unit-mismatch";
     else if (
-      !firstValue.method ||
-      !secondValue.method ||
+      !firstValue.method.trim() ||
+      !secondValue.method.trim() ||
       firstValue.method !== secondValue.method
     )
       reason = "method-mismatch";
