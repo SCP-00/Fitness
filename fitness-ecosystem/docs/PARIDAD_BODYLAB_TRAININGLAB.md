@@ -1,5 +1,7 @@
 # Paridad BodyLab → TrainingLab (T05.1)
 
+**Avance local de T05.2.** Desde `60e09d3`, Progreso permite comparar medidas y notas de dos instantáneas originales del mismo perfil. Pruebas en `test_archived_snapshots.test.ts` y `archived-snapshots.spec.ts`. La matriz de abajo conserva el diagnóstico de T05.1. Sigue pendiente la creación de instantáneas y la visualización de sus evaluaciones originales.
+
 - **Base:** `c16d595` (rama `codex/traininglab-unificado`), worktree `buffy/t05-1-bodylab-parity`.
 - **Fecha:** 2026-11-21.
 - **Alcance:** solo lectura y documentación. No cambia interfaz, fórmulas, esquema ni mapa de fuerza.
@@ -125,9 +127,9 @@ Ninguna de estas pruebas demuestra captura de medidas distintas de la cintura, n
 Se elige **instantáneas** porque es la única colección completa que hoy se conserva sin ninguna lectura, su forma ya está congelada en el archivo (medidas, parámetros, notas y assessment), y leerla **no exige esquema nuevo, ni fórmulas, ni tocar el mapa de fuerza**. Es el paso que convierte «no se perdió» en «se puede usar».
 
 ```markdown
-### [ ] T05.2 — Comparar instantáneas archivadas de BodyLab en Progreso
+### [x] T05.2 — Comparar instantáneas archivadas de BodyLab en Progreso
 - Responsable / revisor: por asignar (carril de datos) / Codex.
-- Estado: pendiente
+- Estado: integrada en la rama local de paridad
 - Depende de: T05.1 (este documento).
 - Leer primero: `bodylab/apps/web/src/lib/types.ts` (`BodySnapshot`),
   `bodylab/apps/web/src/features/progress/SnapshotComparison.tsx`,

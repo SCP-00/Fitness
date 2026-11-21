@@ -6,6 +6,8 @@
 
 > **2026-11-21 (T07.5).** Semana ofrece un resumen opcional con el coach local activado. Los recuentos deterministas siguen disponibles sin conexión. Falta la prueba con Qwen real.
 
+> **2026-11-21 (T05.2).** La rama local de paridad añade la comparación de medidas archivadas de BodyLab en Progreso. La [matriz de paridad](fitness-ecosystem/docs/PARIDAD_BODYLAB_TRAININGLAB.md) mantiene el diagnóstico y las funciones pendientes.
+
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
 > terminar** (marcar hecho con fecha, añadir lo descubierto, reordenar).

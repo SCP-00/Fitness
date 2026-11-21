@@ -36,7 +36,7 @@ Cada fila comienza pendiente. La casilla se marca al adjuntar el resultado indic
 | [ ] | T02 | Antropometría | T00 | Catálogo de medidas y cálculos con unidad, protocolo, fuente, población aplicable, limitaciones y ejemplos de referencia reproducibles. |
 | [ ] | T03 | Frontend | T00 | Sistema visual implementado sobre los componentes existentes. Prototipo navegable de Hoy, Sesión y Progreso con datos vacíos, normales y densos. |
 | [ ] | T04 | Registro y progresión | T01–T03 | Primer recorrido vertical completo descrito arriba. Incluye explicación de carga, corrección de series, descanso, cierre y recuperación tras reiniciar. |
-| [ ] | T05 | Antropometría y frontend | T04 | Paridad de BodyLab en TrainingLab. Medición guiada, comparativas, composición, referencias, evolución, mapa 2D, educación, ajustes e importación/exportación. Cada fila de T00 enlaza su prueba. |
+| [ ] | T05 | Antropometría y frontend | T04 | [Matriz de paridad](PARIDAD_BODYLAB_TRAININGLAB.md) y comparación de instantáneas archivadas integradas en la rama local de T05. Siguen pendientes funciones de medición, composición, referencias, evolución y exportación. Cada fila de T00 enlaza su prueba. |
 | [ ] | T06 | Biblioteca visual | T00 | Auditoría de cobertura, personaje base y piloto de tres ejercicios. Tras aprobar el piloto, lotes revisados hasta resolver los 37 huecos identificados. |
 | [ ] | T07 | Modelos locales | T04 | Coach y resúmenes opcionales, evaluación con casos fijos, cancelación y funcionamiento completo con el servidor del modelo apagado. |
 | [ ] | T08 | QA de producto | T05–T07 | Ensayo de migración, pruebas con usuarios, accesibilidad, rendimiento en PC, prueba en iPhone y verificación de instaladores. |
