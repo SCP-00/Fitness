@@ -1705,6 +1705,8 @@ const DICT: Record<string, { en: string; es: string }> = {
   "progress.snapshots.needTwo": { en: "This profile needs two snapshots to compare.", es: "Este perfil necesita dos instantáneas para comparar." },
   "progress.snapshots.from": { en: "First snapshot", es: "Primera instantánea" },
   "progress.snapshots.to": { en: "Second snapshot", es: "Segunda instantánea" },
+  "progress.snapshots.columnFrom": { en: "First", es: "Primera" },
+  "progress.snapshots.columnTo": { en: "Second", es: "Segunda" },
   "progress.snapshots.measurement": { en: "Measurement", es: "Medida" },
   "progress.snapshots.delta": { en: "Change", es: "Cambio" },
   "progress.snapshots.comparability": { en: "Changes require the same unit and method. For circumferences, confirm you used the same site and side.", es: "El cambio requiere la misma unidad y método. En perímetros, confirma que usaste el mismo sitio y lado." },

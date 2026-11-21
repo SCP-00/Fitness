@@ -157,8 +157,8 @@ function SnapshotComparison({ snapshots }: { snapshots: ArchivedSnapshot[] }) {
             <thead>
               <tr>
                 <th scope="col">{t("progress.snapshots.measurement")}</th>
-                <th scope="col">{t("progress.snapshots.from")}</th>
-                <th scope="col">{t("progress.snapshots.to")}</th>
+                <th scope="col">{t("progress.snapshots.columnFrom")}</th>
+                <th scope="col">{t("progress.snapshots.columnTo")}</th>
                 <th scope="col">{t("progress.snapshots.delta")}</th>
               </tr>
             </thead>
