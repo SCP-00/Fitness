@@ -152,7 +152,7 @@ La regla que ordena todo lo demás: **no se reescribe ni se renombra ni se convi
 
 ## 8. Paquete de Antropometría: qué se aprovecha y qué no
 
-**Composición.** 8 láminas PNG de 1536 × 1024, cuadrícula 3 × 2 de 512 × 512 → **48 cuadros**; `indice.json` declara `catalogue_count: 55`, con 7 alias (`biceps`, `calf`, `forearm`, `thigh` izquierda/derecha), `waist` con dos variantes por sexo, `conditioning` compartido y `pending_protocol` para `shoulders_left`/`shoulders_right`. `guia-v1/fichas.json` aporta **4 fichas bilingües** con marcadores SVG (cintura hombres, cintura mujeres, cadera, brazo relajado), **2 guías comunes** (tensión de cinta, uso del plicómetro) y **3 pendientes** (`mid_axillary`, `suprailiac_skinfold`, `chest_skinfold`). Fuentes citadas: CDC NHANES 2021, NHANES III, PMC4671451 e ISAK.
+**Composición.** 8 láminas PNG de 1536 × 1024, cuadrícula 3 × 2 de 512 × 512 → **48 cuadros**; `indice.json` declara `catalogue_count: 55`, con 8 alias (`biceps`, `calf`, `forearm`, `thigh` izquierda/derecha), `waist` con dos variantes por sexo, `conditioning` compartido y `pending_protocol` para `shoulders_left`/`shoulders_right`. `guia-v1/fichas.json` aporta **4 fichas bilingües** con marcadores SVG (cintura hombres, cintura mujeres, cadera, brazo relajado), **2 guías comunes** (tensión de cinta, uso del plicómetro) y **3 pendientes** (`mid_axillary`, `suprailiac_skinfold`, `chest_skinfold`). Fuentes citadas: CDC NHANES 2021, NHANES III, PMC4671451 e ISAK.
 
 **Auditoría (`revision-visual.json`, 48 cuadros):**
 
