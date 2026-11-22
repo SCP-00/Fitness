@@ -1,6 +1,6 @@
 # Paridad BodyLab → TrainingLab (T05.1)
 
-**Avance local de T05.2.** Desde `60e09d3`, Progreso permite comparar medidas y notas de dos instantáneas originales del mismo perfil. Pruebas en `test_archived_snapshots.test.ts` y `archived-snapshots.spec.ts`. La matriz de abajo conserva el diagnóstico de T05.1. Sigue pendiente la creación de instantáneas y la visualización de sus evaluaciones originales.
+**Avance local de T05.2.** Desde `60e09d3`, Progreso permite comparar medidas y notas de dos instantáneas originales del mismo perfil. Pruebas en `test_archived_snapshots.test.ts` y `archived-snapshots.spec.ts`. La matriz de abajo conserva el diagnóstico de T05.1. Sigue pendiente la creación de instantáneas y la visualización de sus evaluaciones originales. **T05.3** entregó el lector puro de `maxEfforts` (`91df342`), pendiente de conectarse a Historial; **T05.4** es la tarjeta de peso corporal de la sección 5.
 
 - **Base:** `c16d595` (rama `codex/traininglab-unificado`), worktree `buffy/t05-1-bodylab-parity`.
 - **Fecha:** 2026-11-21.
@@ -99,9 +99,9 @@ El archivo privado es `meta/bodylab-private-archive` (`BODYLAB_ARCHIVE_KEY`), es
 | --- | --- | --- | --- | --- |
 | `profiles` | `profile` (BodyLab IndexedDB) | Sí | Solo lectura: Ajustes y `ConditionCard` (vía enlace) | `test_legacy_import.test.ts`; `test_condition.test.ts` |
 | `measurements` | `measurements` | Sí | `ArchivedMeasurementsCard` (perfil, tipo, periodo, historial); cintura convertible en medición gestionada | `test_waist_import.test.ts`; `e2e-traininglab/archived-measurements.spec.ts` |
-| `snapshots` | `snapshots` | Sí | **No**: solo aparece su recuento en la vista previa de importación | `test_legacy_import.test.ts` (conservación); sin prueba de lectura |
+| `snapshots` | `snapshots` | Sí | `ArchivedSnapshotsCard` (dos instantáneas del mismo perfil, con motivos cuando falta un dato comparable) | `test_archived_snapshots.test.ts`; `e2e-traininglab/archived-snapshots.spec.ts` |
 | `exerciseSets` | `exerciseSets` | Sí | Sí, mediante importación explícita a las series de TrainingLab, con procedencia e idempotencia | `test_bodylab_sets_import.test.ts`; `e2e-traininglab/bodylab-sets.spec.ts` |
-| `maxEfforts` | `maxEfforts` | Sí | **No se lee el registro original**; los récords se derivan de las series y de `personalRecords` del enlace | `test_records_and_sounds.test.ts` (récords derivados) |
+| `maxEfforts` | `maxEfforts` | Sí | **Lector puro entregado en `91df342`** (prueba en esa rama), sin montar en Historial todavía; los récords visibles se siguen derivando de las series y de `personalRecords` del enlace | `test_records_and_sounds.test.ts` (récords derivados) |
 | `metadata` | `meta` (documento `app`) | Sí | Solo recuento en la vista previa | `test_legacy_import.test.ts` |
 | `localPreferences` | tema/onboarding/borrador | Sí, cuando el origen lo aporta | No | `test_legacy_import.test.ts` (`omitted`) |
 | Series y sesiones de TrainingLab | `sets`, `sessions` | No aplica | Fuente principal de Progreso | `test_session_history.test.ts`; `test_set_edit.test.ts` |
@@ -109,7 +109,7 @@ El archivo privado es `meta/bodylab-private-archive` (`BODYLAB_ARCHIVE_KEY`), es
 | Ajustes, salud, payload y ledger | `meta` de TrainingLab | No aplica | Ajustes, tarjetas de salud, plan y auditoría MCP | `test_backup.test.ts`; `test_mcp_actions.test.ts` |
 | Historial compartido LAN | SQLite del servidor | No aplica | Servidor LAN | `test_lan_store.test.ts` |
 
-Conclusión de esta tabla: **medidas, series y perfil ya se leen**; **instantáneas, esfuerzos máximos y metadatos se conservan pero no se usan**. El archivo es la garantía de que nada se pierde, no todavía una función de producto.
+Conclusión de esta tabla: **medidas, series, perfil y pares de instantáneas ya se leen**; los **esfuerzos máximos** tienen lector pero aún no destino, y **metadatos** se conservan sin uso. El archivo es la garantía de que nada se pierde, no todavía una función de producto completa.
 
 ## 3. Qué pruebas sostienen la paridad hoy
 
@@ -172,7 +172,95 @@ Se elige **instantáneas** porque es la única colección completa que hoy se co
 
 **Lo que esta tarjeta no hace:** no crea instantáneas nuevas, no recalcula `assessmentResults`, no convierte instantáneas en medidas gestionadas, no toca `maxEfforts` ni la exportación del archivo. Cada una de esas cosas merece su propia tarjeta y su propia prueba.
 
-## 5. Límites de esta ronda
+## 5. Tarjeta T05.4 — Peso corporal
+
+### Cómo lo registra BodyLab hoy (leído en el código)
+
+- **El peso es una medida, no un campo del perfil.** La sesión guiada abre con el peso como primer paso (`bodylab/apps/web/src/pages/Measure.tsx`, `GUIDED_MEASUREMENTS`), convierte lo tecleado a canónico con `toCanonical` (lb → kg, dos decimales en `bodylab/apps/web/src/lib/constants.ts`) y lo guarda con `addMeasurement` (`bodylab/apps/web/src/pages/Measure.tsx` → `handleSave`).
+- **La fila resultante** (`bodylab/apps/web/src/lib/store.tsx:388`): `{ id: crypto.randomUUID(), profileId, type: "weight", value, unit: "kg", timestamp: new Date().toISOString(), method: "manual", confidence: "high", notes? }`. El archivo privado de TrainingLab ya la conserva tal cual (`lib/archived-measurements.ts`), y `ArchivedMeasurementsCard` ya la muestra como historial de solo lectura.
+- **Dos defectos que la tarjeta no debe heredar.** (1) `timestamp` es el instante de guardado: la fecha y la hora elegidas en la sesión se descartan, así que un peso de ayer queda fechado hoy. (2) `Profile.weight` **no** se actualiza al pesar y `createSnapshot` congela `bodyParameters.weight` desde el perfil (`bodylab/apps/web/src/lib/store.tsx:409`), de modo que una instantánea puede llevar un peso de perfil viejo aunque su lista de medidas tenga el nuevo; el enlace v2 sí toma la última medida (`bodylab/apps/web/src/lib/traininglab-export.ts:288`). BodyLab está congelado: se documenta, no se toca.
+- **Rango publicado:** `weight: { min: 30, max: 250 }` kg (`bodylab/core/measurements/src/model.ts:26`), repetido en `MEASUREMENT_TYPES` (`bodylab/apps/web/src/lib/constants.ts:116`). El alta rápida lo aplica (`getRange`, `bodylab/apps/web/src/pages/Measurements.tsx:83` y `:702`); **la sesión guiada no lo comprueba**. Por eso el lector tiene que validar: una errata de 780 kg no puede convertirse en «tu peso».
+- **El peso no tiene punto anatómico ni lado.** A diferencia de la cintura, comparar dos pesos solo exige kilogramos y una fecha.
+
+### Qué tiene TrainingLab hoy
+
+- `weightKgOf` (`traininglab/apps/desktop/src/features/stats/condition.ts:104`) toma la última medida `weight` del **payload importado** y, si no hay, `profile.weight`. TrainingLab nunca registra un peso propio; toda la cadena de condición (WHtR, FFMI, IMC implícito) depende de una importación.
+- El único antecedente de medida propia es la **cintura**: `lib/waist.ts` (modelo y validación), `lib/waist-db.ts` (clave `private-waist-measurements`, upsert por `id`, import idempotente), `features/stats/WaistCard.tsx` (alta, corrección, incorporación desde el archivo), `lib/backup.ts`, `lib/backup-db.ts` y `lib/private-autobackup.ts`. Es el molde exacto que pide esta tarjeta.
+
+### Módulos que se reutilizan (sin reescribir nada)
+
+| Necesidad | Módulo existente | Uso en la tarjeta |
+|---|---|---|
+| Rango y unidad | `@fitness/bodylab-measurements` → `MEASUREMENT_RANGES.weight` | 30–250 kg, el mismo número que publica BodyLab |
+| Día local | `traininglab/.../lib/day.ts` → `localDayKey`, `localDayStart`, `todayKey` | Fecha de la medida y rechazo de fechas futuras |
+| Coma decimal | `traininglab/.../lib/parse-num.ts` → `parseNumberInput` | Entrada de «78,4» sin truncar a 78 |
+| Unidades | `traininglab/.../lib/units.ts` → `toKg`, `fromKg`, `formatWeight` (`LB_PER_KG` exacto) | Guardar kg; mostrar lb si el ajuste lo pide |
+| Persistencia y corrección | patrón `lib/waist-db.ts` | Clave nueva `private-weight-measurements` en `meta`: guardar reemplaza por `id`, importar no pisa |
+| Archivo | `lib/archived-measurements.ts` (ya entregado) | Filtrar `type === "weight"`; convertir lb → kg una sola vez y conservar el original |
+| Copia y restauración | `lib/backup.ts`, `lib/backup-db.ts` (`mergeById`), `lib/private-autobackup.ts` | Campo aditivo `weightMeasurements`, unión por `id` |
+| Consumo | `features/stats/condition.ts` → `weightKgOf` | Peso propio primero, luego payload, luego perfil |
+
+### Entrada de ejemplo → salida esperada
+
+Fila propia (la que escribe la tarjeta):
+
+```json
+{ "id": "w-2026-11-22", "day": "2026-11-22", "kg": 78.4 }
+```
+
+Se espera: se guarda; `formatWeight(78.4, "lb")` muestra `172.8 lb`; corregirla con el mismo `id` y `kg: 78.1` deja **una** fila, no dos.
+
+Fila del archivo privado de BodyLab:
+
+```json
+{ "id": "a1", "profileId": "p1", "type": "weight", "value": 176.4,
+  "unit": "lb", "timestamp": "2026-11-20T07:12:00.000Z",
+  "method": "manual", "confidence": "high" }
+```
+
+Se espera un candidato `{ id: "a1", day: "2026-11-20", kg: 80.01, originalValue: 176.4, originalUnit: "lb" }`: una sola conversión con `toKg` (libra exacta, 2 decimales) y el original conservado para poder mostrarlo. `{ "type": "weight", "value": 0.5, "unit": "kg" }` no produce candidato (fuera de 30–250 kg).
+
+```markdown
+### [ ] T05.4 — Registrar, corregir y restaurar el peso corporal en Progreso
+- Responsable / revisor: carril de datos (Freebuff) / Codex.
+- Estado: pendiente — esta tarjeta es el entregable, no la implementación.
+- Depende de: T05.1 (este documento); reutiliza el patrón de cintura ya integrado.
+- Leer primero: `traininglab/apps/desktop/src/lib/waist.ts`, `lib/waist-db.ts`,
+  `features/stats/WaistCard.tsx`, `lib/archived-measurements.ts`,
+  `lib/backup.ts`, `lib/backup-db.ts`, `lib/private-autobackup.ts`,
+  `features/stats/condition.ts`, `bodylab/core/measurements/src/model.ts`
+  (`MEASUREMENT_RANGES`) y `bodylab/apps/web/src/lib/units.ts`.
+- Archivos que puede modificar: `lib/weight.ts` (nuevo),
+  `lib/weight-db.ts` (nuevo), `tests/training/test_weight_measurements.test.ts`
+  (nuevo), `features/stats/WeightCard.tsx` (nuevo) y una línea de montaje en
+  `screens/ProgressScreen.tsx`, junto a `WaistCard`; campos aditivos en
+  `lib/backup.ts`, `lib/backup-db.ts` y `lib/private-autobackup.ts`;
+  `features/stats/condition.ts` solo para el orden de precedencia.
+- Entrada de ejemplo → salida esperada: las dos filas de arriba.
+- Criterio de aceptación y comando:
+  `isWeightMeasurement` acepta 30 y 250 kg y rechaza 29.9, 250.1, `"78,4"`,
+  un día imposible y un `id` vacío; `archivedWeightCandidates` convierte lb
+  una vez, descarta unidades desconocidas y valores fuera de rango, y no
+  filtra por `method` (un peso no tiene punto anatómico); `saveWeightMeasurement`
+  reemplaza por `id` y `importWeightMeasurement` conserva el local ante un `id`
+  repetido; `buildBackup` → `JSON.stringify` → `parseBackup` → `mergeById`
+  devuelve las mismas filas, una segunda restauración no duplica y **una fila
+  inválida se descarta sin invalidar la copia** (la misma regla que el lector
+  de `maxEfforts`), aunque la copia no traiga el campo y siga restaurando;
+  `weightKgOf(payload, ownKg)` prefiere el peso propio y no cambia ninguna
+  fórmula. Desde `fitness-ecosystem`:
+  `pnpm exec vitest run tests/training/test_weight_measurements.test.ts` verde
+  y `pnpm --filter traininglab-desktop typecheck` exit 0.
+- Presupuesto de tiempo, tokens o imágenes: una tarjeta pequeña, sin
+  dependencias nuevas, sin capturas ni recursos generados.
+- Resultado, commit y evidencia: —
+- Bloqueo o punto exacto de reanudación: nada bloqueado. Empezar por
+  `lib/weight.ts` y su prueba; la UI es lo último.
+```
+
+**Lo que esta tarjeta no hace:** no añade el peso al flujo de entrenamiento (Hoy y sesión pertenecen al rediseño del dueño), no toca BodyLab, no importa automáticamente las filas del archivo —las ofrece para confirmar, como la cintura—, no recalcula WHtR ni FFMI, no reescribe `Profile.weight` y no modifica `archived-measurements.ts` ni `maxEfforts`.
+
+## 6. Límites de esta ronda
 
 - No se abrió la aplicación ni se generaron capturas: todas las afirmaciones salen del código y de las pruebas citadas.
 - No se ejecutó la suite completa; esta entrega es documental y no cambia comportamiento.
