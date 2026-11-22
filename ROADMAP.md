@@ -36,6 +36,8 @@
 
 > **2026-11-22 (Progreso móvil).** Rendimiento abre la vista móvil y Actividad cabe a 90 días. `be8876c` tiene 46 E2E de TrainingLab y 967 pruebas de entrenamiento verificadas, con instaladores reconstruidos. El 60/25/15 sigue como simulación de 50 comprobaciones.
 
+> **2026-11-22 (lectura de Rendimiento).** `423700d` simplifica la tabla y devuelve el foco a «Ver origen» al cerrar el detalle. Instalador actualizado, pruebas de navegador 46 TrainingLab y 17 BodyLab. El índice sigue en simulación con 56 comprobaciones y evidencia de cobertura por ventana.
+
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
 > terminar** (marcar hecho con fecha, añadir lo descubierto, reordenar).
