@@ -32,6 +32,12 @@ const SRC = fileURLToPath(
 
 /** Literals that look like keys but are names (localStorage id, a product). */
 const NOT_KEYS = new Set(["llama.cpp", "traininglab.rail"]);
+const BODYLAB_ZIP_ENTRIES = new Set([
+  "manifest.json",
+  "measurements.json",
+  "profile.json",
+  "snapshots.json",
+]);
 
 const KEY_LITERAL = /"([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+)"/g;
 const KEY_DEFINITION = /"([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+)":\s*\{/g;
@@ -62,6 +68,10 @@ describe("TrainingLab dictionary coverage", () => {
       for (const m of text.matchAll(KEY_LITERAL)) {
         const key = m[1];
         if (NOT_KEYS.has(key)) continue;
+        if (
+          file === path.join(SRC, "lib", "bodylab-reexport.ts") &&
+          BODYLAB_ZIP_ENTRIES.has(key)
+        ) continue;
         scanned.add(key);
         if (!defined.has(key)) missing.add(`${key} (${path.relative(SRC, file)})`);
       }

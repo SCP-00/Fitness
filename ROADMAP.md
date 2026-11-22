@@ -12,6 +12,8 @@
 
 > **2026-11-21 (T05.3).** Historial permite consultar los máximos originales del archivo privado de BodyLab, incluidas las marcas de ejercicios que ya no aparecen en el catálogo. La fecha corresponde al resumen archivado. Implementación local en `81950f8`.
 
+> **2026-11-21 (T05.6).** Ajustes → Mis datos permite revisar y exportar una copia compatible con BodyLab. Incluye perfil, medidas e instantáneas. Series y máximos quedan en TrainingLab. El candidato local `942627b` pasó la importación por la pantalla Datos de BodyLab en Chromium.
+
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
 > terminar** (marcar hecho con fecha, añadir lo descubierto, reordenar).
