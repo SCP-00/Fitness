@@ -153,7 +153,8 @@ export function ProgressPerformanceCard({
   const visibleSessionId = candidates.length > 0 ? openSession?.id : undefined;
   useLayoutEffect(() => {
     if (visibleSessionId) {
-      detailRef.current?.focus();
+      detailRef.current?.focus({ preventScroll: true });
+      detailRef.current?.scrollIntoView({ block: "start" });
       return;
     }
 
@@ -253,7 +254,12 @@ export function ProgressPerformanceCard({
             Sin registros de carga en este periodo. No se dibuja una línea vacía.
           </p>
         ) : openSession ? (
-          <div ref={detailRef} tabIndex={-1} data-testid="u3-session-detail">
+          <div
+            ref={detailRef}
+            tabIndex={-1}
+            className="scroll-mt-24"
+            data-testid="u3-session-detail"
+          >
             <button
               type="button"
               onClick={() => setOpenSessionId(null)}

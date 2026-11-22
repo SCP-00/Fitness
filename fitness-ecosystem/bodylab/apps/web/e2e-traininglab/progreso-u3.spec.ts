@@ -507,6 +507,12 @@ test("U3 · móvil · demo de ocho semanas: Ver origen → volver conserva ejerc
     await expect(perf.getByTestId("u3-session-detail")).toBeVisible();
     const back = perf.getByRole("button", { name: "Volver al resumen" });
     await expect(back).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(() => back.evaluate((button) => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return document.elementFromPoint(x + width / 2, y + height / 2) === button;
+      }))
+      .toBe(true);
     await back.click();
     await expect(exercise).toHaveValue(chosen);
     await expect(period).toHaveAttribute("aria-pressed", "true");
