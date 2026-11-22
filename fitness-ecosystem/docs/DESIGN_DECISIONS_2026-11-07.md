@@ -18,7 +18,7 @@
 
 ---
 
-> **Ampliación para TrainingLab Unificado (2026-11-21).** El [plan de rediseño integral](PLAN_MAESTRO_TRAININGLAB.md#4-interfaz-de-escritorio-y-dirección-de-arte) convierte el registro agradable y la buena técnica en criterios de aceptación. Incluye medición rápida, guía contextual, seguimiento comparable y pruebas de los recorridos para entrenar y medir.
+> **Ampliación para TrainingLab Unificado (2026-11-21).** El [plan de rediseño integral](PLAN_MAESTRO_TRAININGLAB.md#4-rediseño-de-traininglab-unificado) convierte el registro agradable y la buena técnica en criterios de aceptación. Incluye medición rápida, guía contextual, seguimiento comparable y pruebas de los recorridos para entrenar y medir.
 
 ## 0. Qué se decidió en una página
 

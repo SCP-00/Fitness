@@ -4395,3 +4395,10 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 - **Cambios.** \`fitness-ecosystem/docs/traininglab-frontend-concepts/D-unificado-medidas-y-sesion.png\` y enlace en §4 del plan maestro. §2 registra a GPT‑6.2 Sol como orquestador y a OpenCode como agente principal.
 - **Verificación.** Revisión visual de la maqueta y \`git diff --cached --check\`. Es una propuesta visual de producto.
 - **Reanudación.** El prototipo navegable debe probar los dos recorridos de §4. La barra móvil y las ilustraciones de la maqueta son referencias visuales. Para las mediciones, usar las fichas revisadas.
+
+## 2026-11-22 — Nuevas referencias y distribución de TrainingLab Unificado
+
+- **Resultado.** §4 del plan maestro se reestructura con la distribución indicada por el dueño. Se guardan seis PNG originales y su índice en \`fitness-ecosystem/docs/traininglab-frontend-concepts/\`. Las siete imágenes anteriores de concepto se retiran del árbol vigente. El historial Git conserva las rondas previas.
+- **Recursos de Medidas.** El ZIP del dueño está en \`C:/Users/andyh/.codex/visualizations/2026/11/21/01a1fc20-e070-7393-8558-79638e57616c/antropometria-traininglab.zip\`. SHA-256 \`ac616cc23b30acd26d0a9161effdc88784b654c162cfbe24edde2caa18852e41\`. Contiene atlas, índice, revisión visual y fichas bilingües. Cada recurso se revisa antes de empaquetarlo.
+- **Verificación.** Seis imágenes de 1024 × 572 px, copias exactas por SHA-256 y destinos del índice comprobados. ZIP íntegro con \`ZipFile.testzip()\`. \`git diff --cached --check\`. Entrega de planificación y diseño.
+- **Reanudación.** Sol coordina. OpenCode es el agente principal. T03.1 define un prototipo navegable del shell e Inicio con las nuevas referencias y datos de ejemplo. Las tareas posteriores validan Rutinas, Sesión, Historial, Medidas, Progreso y Equipamiento contra el comportamiento real.
