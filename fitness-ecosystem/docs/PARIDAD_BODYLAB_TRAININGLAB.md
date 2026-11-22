@@ -1,6 +1,6 @@
 # Paridad BodyLab → TrainingLab (T05.1)
 
-**Avance local.** T05.2 compara dos instantáneas en Progreso desde `60e09d3`. Sigue pendiente crear instantáneas y mostrar sus evaluaciones originales. T05.3 muestra los máximos archivados en Historial desde `81950f8`. T05.4 registra y conserva el peso corporal desde `a2cc366` (sección 5).
+**Avance local.** T05.2 compara dos instantáneas en Progreso desde `60e09d3`. Sigue pendiente crear instantáneas y mostrar sus evaluaciones originales. T05.3 muestra los máximos archivados en Historial desde `81950f8`. T05.4 registra y conserva el peso corporal desde `a2cc366` (sección 5). T05.6 devuelve al usuario un `.bodylab` que BodyLab vuelve a abrir, con el aviso de importación actualizado en `0cad2ec` (sección 7).
 
 - **Base:** `c16d595` (rama `codex/traininglab-unificado`), worktree `buffy/t05-1-bodylab-parity`.
 - **Fecha:** 2026-11-21.
@@ -71,7 +71,7 @@ Estados: **Cubierta** = el dato se consulta o edita en TrainingLab con prueba; *
 
 | Capacidad | Dato original | TrainingLab | Prueba | Falta |
 | --- | --- | --- | --- | --- |
-| Exportar `.bodylab` (ZIP), JSON y CSV | Los seis almacenes de BodyLab | TrainingLab exporta su backup v1 y la copia privada; no reexporta el archivo de BodyLab ni CSV | `test_backup.test.ts`, `test_autobackup.test.ts` | Reexportar el archivo privado y CSV de medidas |
+| Exportar `.bodylab` (ZIP), JSON y CSV | Los seis almacenes de BodyLab | TrainingLab exporta su backup, la copia privada y un ZIP compatible con BodyLab | `test_backup.test.ts`, `test_autobackup.test.ts`, `bodylab-reexport.spec.ts` | Exportar medidas a CSV |
 | Exportar el enlace para TrainingLab (v1/v2) | `traininglab-export.ts` | El enlace se lee en Ajustes → Datos de BodyLab; v1 se acepta sin mapa de condición | `test_legacy_import.test.ts` (v1 y v2); `e2e-traininglab/legacy-migration.spec.ts` | Nada esencial en la lectura |
 | Importar con validación y recibo | Todos los almacenes | Vista previa por colección con nuevos/ya guardados/conflictos, `omitted`, y escritura transaccional que aborta si la vista previa cambió | `test_legacy_import.test.ts` (12 casos); `test_backup.test.ts`; `e2e-traininglab/legacy-migration.spec.ts` | Nada esencial; los conflictos conservan la versión guardada |
 | Restablecer onboarding y zona de peligro | `localStorage` + stores | — | — | Sin equivalente (TrainingLab no tiene onboarding); decidir si hace falta |
@@ -273,5 +273,46 @@ Se espera un candidato con `id: "a1"`, `sourceId: "a1"`, `day: "2026-11-20"`, `a
 
 - No se abrió la aplicación ni se generaron capturas: todas las afirmaciones salen del código y de las pruebas citadas.
 - No se ejecutó la suite completa; esta entrega es documental y no cambia comportamiento.
-- Quedan fuera, por depender de otros carriles: edición de medidas distintas de la cintura, perfiles de referencia con nombre, panel de simetría, borrador de sesión de medición y reexportación del archivo privado.
+- Quedan fuera, por depender de otros carriles: edición de medidas distintas de la cintura, perfiles de referencia con nombre, panel de simetría y borrador de sesión de medición.
 - La paridad completa de BodyLab y la prueba con Qwen real siguen pendientes según `PLAN_MAESTRO_TRAININGLAB.md`; este documento solo fija qué falta y en qué orden comprobarlo.
+
+## 7. T05.6 — El archivo de vuelta a BodyLab (cierre 2026-11-21)
+
+Ajustes → Mis datos tiene «Exportar para BodyLab (.bodylab)»: vista previa del recibo, edición de fecha y hora de cada medida propia nueva y descarga del ZIP. El ZIP sale del archivo privado de TrainingLab más la cintura y el peso gestionados, con el formato que el importador de BodyLab ya acepta (`manifest.json`, `profile.json`, `measurements.json`, `snapshots.json`, método 0 y CRC32).
+
+### 7.1 Qué vuelve a BodyLab
+
+| Contenido | Origen en TrainingLab | Resultado al importar en BodyLab |
+| --- | --- | --- |
+| Perfil (altura en m, peso en kg, fecha de nacimiento, sexo, unidades) | archivo privado, validado antes de escribir | Inserta o actualiza por ID. Un perfil previo puede quedar activo al reabrir BodyLab |
+| Medidas archivadas que BodyLab entiende | archivo privado | Inserta o actualiza por ID en la colección de medidas |
+| Cintura y peso propios | `meta/waist-measurements`, `meta/weight-measurements` | Se añaden; si corrigen una fila archivada del **mismo tipo e id**, la sustituyen conservando id y fecha originales |
+| Instantáneas | archivo privado | Inserta o actualiza por ID en la colección de instantáneas |
+| Recibo (incluidos, sustituidos, `aliased`, descartes, conversiones, filas solo-día, fechas editables) | se muestra en Ajustes | **No se serializa**: BodyLab ignora `metadata.json` y el recibo cumple esa función en TrainingLab |
+
+Reglas que el usuario nota: las unidades canónicas son cm/kg/%/m/bpm/mm y solo se convierten pulgadas y libras (factor exacto, sin redondear); una fila propia que solo tiene día toma por defecto el instante de preparación salvo que el usuario edite la fecha, y una fila que **sustituye** una medida archivada conserva el `timestamp` archivado aunque se edite su valor; sin perfil válido no hay archivo y el error nombra el campo.
+
+### 7.2 Qué se queda en TrainingLab
+
+- **Series (`exerciseSets`) y máximos (`maxEfforts`) propios:** la vista previa lo declara; BodyLab no los escribiría desde este ZIP y el archivo no los lleva. Siguen donde están.
+- **Sesiones, récords derivados, planeación y ajustes de TrainingLab**, junto con el *ledger* de acciones MCP y las tarjetas de salud: son de este producto, no del archivo compartido.
+- **Metadatos, preferencias locales y borrador de sesión** del archivo privado: se conservan pero no viajan.
+- **El recibo** de la exportación y el historial compartido por LAN.
+
+Para recuperar el perfil, las medidas y las instantáneas del archivo, Ajustes recomienda un BodyLab vacío. En una base poblada, BodyLab conserva los registros cuyos IDs no aparecen en el ZIP. Las series y los máximos quedan en TrainingLab.
+
+### 7.3 Estado de la verificación
+
+- **Prueba local: pasada** (relevo del 2026-11-21 (u), no re-ejecutada en esta ronda documental). Vitest focal `tests/training/test_bodylab_reexport.test.ts` **9/9**, incluida la colisión de id entre tipos, el recibo tras sustituciones (lb convertido y unidad ausente) y la instantánea sin `profileId`; `pnpm --filter traininglab-desktop typecheck` exit 0; `pnpm check` exit 0 (1.596 raíz, 135 web, 17 E2E BodyLab); `pnpm --filter web test:e2e:traininglab` **26/26**. Chromium a 1440 × 900 y 390 × 844: alta de peso con coma decimal, edición de fecha, descarga con CRC32 válido, importación en Datos de BodyLab y colecciones persistidas tras recargar, con series y máximos ausentes. Sin capturas propias y sin prueba en teléfono físico.
+- **QA independiente de OpenCode: ejecutado en `942627b`.** Chromium a 390 × 844, con importación desde Datos, CRC válido, omisiones declaradas y fecha editada en America/New_York conservada tras recargar. En una base poblada la primera importación dejó 2 perfiles, 5 medidas y 2 instantáneas. La segunda conservó los mismos IDs. El aviso se corrigió en `0cad2ec` y la prueba local del recorrido con el nuevo aviso pasó **2/2** a 1440 × 900 y 390 × 844. El relevo del 2026-11-21 (v) recoge las capturas y los artefactos.
+
+## 8. Siguiente tarjeta T05.7 — Guía para medir la cintura
+
+Se elige esta y no otra porque es el hueco de paridad que se cierra **sin esquema nuevo, sin fórmula nueva y sin tocar el mapa de fuerza**: el catálogo de protocolos ya vive en `bodylab/core/measurements/src/protocols.ts`, lo reexporta la app web y `test_measurement_protocols.test.ts` ya lo vigila. Hoy TrainingLab pide un número de cintura sin decir dónde va la cinta; BodyLab sí lo dice.
+
+- **Qué podrá hacer el usuario:** en Progreso, al registrar o corregir la cintura (y al revisar una medida archivada candidata), desplegar «Cómo se mide» y ver el punto anatómico, la orientación de la cinta, la postura, los dos o tres errores que más mueven la cifra, las condiciones estándar y la cita de la fuente — el mismo texto que BodyLab, en español o inglés según el idioma de la app. Cerrado por defecto, para no empujar el campo numérico fuera de pantalla en el móvil.
+- **Archivos que tocaría:** `traininglab/apps/desktop/src/features/stats/MeasurementProtocolHint.tsx` (nuevo, lee `protocolFor("waist")` de `@fitness/bodylab-measurements` y `getLanguage`), `traininglab/apps/desktop/src/features/stats/WaistCard.tsx` (montarlo una sola vez sobre el campo y reutilizarlo en la vista previa del candidato archivado), `traininglab/apps/desktop/src/index.css` (solo si hacen falta clases nuevas; `pnpm audit:css` debe seguir en 0) y `bodylab/apps/web/e2e-traininglab/waist-protocol.spec.ts` (nuevo).
+- **Cómo se comprobaría:** desde `fitness-ecosystem`, `pnpm exec vitest run tests/training/test_measurement_protocols.test.ts` sigue verde (el catálogo no cambia), `pnpm --filter traininglab-desktop typecheck` exit 0 y `pnpm audit:css` exit 0; desde `bodylab/apps/web`, `pnpm exec playwright test -c playwright.traininglab.config.ts waist-protocol.spec.ts` a 1440 × 900 y 390 × 844 comprueba que el bloque está cerrado al abrir, que al desplegarlo aparecen el punto anatómico y la fuente, que en inglés el texto es inglés, que abrir la guía no inicia peticiones y que, tras recargar, aparece cerrada y se puede volver a abrir. Nada de esto se da por bueno sin reconstruir el instalador y copiarlo al escritorio real (regla de cierre).
+- **Lo que esta tarjeta no hace:** no dibuja el esquema SVG (el dibujo es de la app web y compartirlo sería otro contrato), no captura medidas distintas de la cintura, no cambia protocolos, límites ni textos, y limita los cambios en BodyLab a la prueba de TrainingLab alojada en su runner.
+
+**Punto de entrada:** `WaistCard.tsx` es el punto de montaje de T05.7. Freebuff prepara la implementación y OpenCode revisa el candidato cuando tenga un SHA fijo.

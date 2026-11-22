@@ -4360,3 +4360,10 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 - **Git.** Rama local `codex/traininglab-t05-paridad` en `worktrees/t05-data-coordination`. Sin push ni merge. La tarjeta documental de Buffy sigue en su worktree separado y puede citar la evidencia anterior.
 - **Verificación del aviso.** `pnpm exec playwright test -c playwright.traininglab.config.ts bodylab-reexport.spec.ts` desde `fitness-ecosystem/bodylab/apps/web` pasó 2/2 en Chromium a 1440 × 900 y 390 × 844. Ambos recorridos verifican el aviso antes de descargar y la importación en BodyLab limpio.
 - **Windows desde `0cad2ec`.** Se verificaron los textos en ambos `dist/assets` y los hashes de las copias. TrainingLab exit 0, único instalador del Escritorio en `C:/Users/andyh/Desktop/TrainingLab-unificado-0cad2ec-setup.exe`, 17.689.473 bytes, 21:45:29, SHA-256 `D9DE280CBB2B100DD176DF4B930699413C2524C4FBFAF2F140B54E2EA043F449`. BodyLab generó el NSIS antes del exit 1 por falta de la clave del actualizador. Se archivó en `C:/Users/andyh/Documents/FreeBody-Installers-Archive/2026-11-21/BodyLab-transicion-0cad2ec-setup.exe`, 17.137.036 bytes, 21:45:40, SHA-256 `92B474BCF482488725B4A32456829465B1CB1A656569A00E08A18641F11D72C9`. Se archivó también el TrainingLab anterior. Instalación manual pendiente.
+
+## 2026-11-21 (w) — Cierre documental de T05.6 y preparación de T05.7
+
+- **Resultado.** La rama local `codex/traininglab-t05-paridad` integra la matriz de Freebuff (`5780ab5`) con el QA de OpenCode sobre `942627b` y el aviso corregido en `0cad2ec`. El detalle de las pruebas y los instaladores está en el relevo (v).
+- **Cambios.** Matriz de paridad y hoja de ruta. La matriz aclara qué queda en una base de BodyLab poblada y acota la guía de cintura.
+- **Verificación.** `git diff --cached --check` desde `worktrees/t05-data-coordination`. Entrega documental.
+- **Siguiente paso.** Freebuff puede implementar T05.7 en su worktree desde el cierre documental. OpenCode puede revisar la interfaz en PC y móvil cuando exista un SHA candidato. GPT‑6.2 Sol coordina la integración.
