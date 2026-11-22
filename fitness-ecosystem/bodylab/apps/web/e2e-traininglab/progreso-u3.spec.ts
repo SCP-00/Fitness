@@ -140,6 +140,12 @@ async function runU3Journey(page: Page): Promise<void> {
 
   const perf = page.getByRole("region", { name: "Rendimiento" });
   await expect(perf).toBeVisible();
+  const exercise = perf.getByRole("combobox", { name: "Ejercicio mostrado" });
+  await expect(exercise).toHaveValue("barbell-bench-press");
+  expect((await exercise.boundingBox())?.height).toBeLessThanOrEqual(60);
+  await exercise.selectOption("dumbbell-bench-press");
+  await expect(exercise).toHaveValue("dumbbell-bench-press");
+  await exercise.selectOption("barbell-bench-press");
   await expect(page.locator('a[href="#/sesion"]')).toHaveCount(0);
 
   // Only the two sessions of the same exerciseId and the same rep count are

@@ -76,7 +76,8 @@ export function MeasurementTrendChart({
         </p>
       )}
       <svg
-        className="w-full"
+        className="w-full self-center"
+        style={{ maxWidth: 512 }}
         viewBox={`0 0 ${TREND_VIEW.width} ${TREND_VIEW.height}`}
         role="img"
         aria-label={ariaLabel}

@@ -201,6 +201,9 @@ for (const [width, height] of [
     await expect(weight.getByText(/Whyte & Gallagher 2022/)).toBeVisible();
 
     const weightTrend = weight.getByTestId("measurement-trend");
+    const graph = await weightTrend.getByRole("img").boundingBox();
+    expect(graph?.width).toBeLessThanOrEqual(512);
+    expect(graph?.height).toBeLessThanOrEqual(320);
     await expect(
       weightTrend.getByRole("columnheader", { name: "Valor (kg)" }),
     ).toBeVisible();

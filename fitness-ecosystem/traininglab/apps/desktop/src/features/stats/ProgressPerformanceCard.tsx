@@ -12,10 +12,11 @@
  */
 
 import { useMemo, useState } from "react";
+import { getLanguage } from "../../lib/i18n";
 import { exerciseName } from "../../lib/plan";
 import type { TLSet, TLSession } from "../../lib/types";
 import { formatWeight, type WeightUnit } from "../../lib/units";
-import { Badge, Chip } from "../../ui/primitives";
+import { Badge } from "../../ui/primitives";
 import { exerciseHistory, type HistoryDay } from "./derive";
 
 interface ProgressPerformanceCardProps {
@@ -172,20 +173,25 @@ export function ProgressPerformanceCard({
       </div>
       <div className="card-body">
         {candidates.length > 1 && (
-          <div className="row-wrap mb-3" aria-label="Ejercicio mostrado">
-            {candidates.map((item) => (
-              <Chip
-                key={item.id}
-                active={item.id === activeId}
-                onClick={() => {
-                  setChosenId(item.id);
-                  setOpenSessionId(null);
-                }}
-              >
-                {exerciseName(item.id)}
-              </Chip>
-            ))}
-          </div>
+          <label className="field mb-3">
+            <span>
+              {getLanguage() === "es" ? "Ejercicio mostrado" : "Exercise shown"}
+            </span>
+            <select
+              data-testid="u3-exercise-select"
+              value={activeId ?? ""}
+              onChange={(event) => {
+                setChosenId(event.target.value);
+                setOpenSessionId(null);
+              }}
+            >
+              {candidates.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {exerciseName(item.id)}
+                </option>
+              ))}
+            </select>
+          </label>
         )}
 
         {candidates.length === 0 ? (
