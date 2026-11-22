@@ -62,7 +62,7 @@ test("Inicio → ZEN → registrar serie → volver → reanudar sin duplicar", 
     "Aún no hay récords. Registra tu primera serie.",
   );
   await expect(page.getByTestId("home-evolution")).toContainText(
-    "Hacen falta dos días registrados del mismo ejercicio para comparar.",
+    "Hacen falta dos días recientes con el mismo ejercicio y repeticiones para comparar.",
   );
   await expect(page.getByTestId("home-activity")).toContainText(
     "Todavía no hay sesiones registradas este mes.",

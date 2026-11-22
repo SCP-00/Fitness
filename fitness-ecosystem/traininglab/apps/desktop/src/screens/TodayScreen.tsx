@@ -74,11 +74,11 @@ import { familyLabel, formatAdvisory } from "../lib/format";
 import { getLanguage, t, tInterp } from "../lib/i18n";
 import { exerciseName, type PlannedRow, type TodayPlan } from "../lib/plan";
 import { marksByExercise } from "../lib/records";
-import { summariseExerciseDays } from "../lib/progression";
+import { fromKg, type WeightUnit } from "../lib/units";
 import { parseNumberInput } from "../lib/parse-num";
 import type { TLSet } from "../lib/types";
 import { summariseSession } from "../lib/session-summary";
-import { workingSets } from "../features/stats/derive";
+import { exerciseHistory, workingSets, type HistoryDay } from "../features/stats/derive";
 import { ExerciseThumb } from "../features/exercises/ExerciseThumb";
 import { ExercisePicker } from "../features/exercises/ExercisePicker";
 import { MIcons } from "../ui/mockup-icons";
@@ -143,7 +143,8 @@ export default function TodayScreen() {
   /* The three small cards below are read-only views of the same log; no demo
      numbers and no second source of truth for a record or a training day. */
   const records = useMemo(() => homeRecords(sets), [sets]);
-  const evolutions = useMemo(() => homeEvolutions(sets), [sets]);
+  const weightUnit = settings?.unit ?? "kg";
+  const evolutions = useMemo(() => homeEvolutions(sets, weightUnit), [sets, weightUnit]);
   const activity = useMemo(() => monthActivity(sets), [sets]);
 
   if (loading || !settings || !plan) {
@@ -726,7 +727,8 @@ interface HomeEvolution {
   name: string;
   from: number;
   to: number;
-  unit: string;
+  unit: WeightUnit;
+  reps: number;
 }
 
 function EvolutionCard({ evolutions }: { evolutions: HomeEvolution[] }) {
@@ -752,6 +754,7 @@ function EvolutionCard({ evolutions }: { evolutions: HomeEvolution[] }) {
                   from: fmtNum(item.from),
                   to: fmtNum(item.to),
                   unit: item.unit,
+                  reps: item.reps,
                 })}
               </p>
             ))}
@@ -1590,36 +1593,48 @@ function homeRecords(sets: TLSet[]): HomeRecord[] {
   return out.sort((a, b) => b.value - a.value).slice(0, 3);
 }
 
-/** Two comparable logged days of the same movement, straight from the log. */
-function homeEvolutions(sets: TLSet[]): HomeEvolution[] {
+/** Recent load changes at equal reps; matches the comparison in Progress. */
+function homeEvolutions(sets: TLSet[], unit: WeightUnit): HomeEvolution[] {
   const byExercise = new Map<string, TLSet[]>();
+  const now = new Date();
+  const fromDay = new Date(now);
+  fromDay.setDate(fromDay.getDate() - 29);
+  const lower = localDayKey(fromDay);
+  const upper = localDayKey(now);
   for (const set of workingSets(sets)) {
+    const day = localDayKey(set.timestamp);
+    if (day < lower || day > upper) continue;
     const list = byExercise.get(set.exerciseId) ?? [];
     list.push(set);
     byExercise.set(set.exerciseId, list);
   }
-  const lang = getLanguage();
-  const out: HomeEvolution[] = [];
+
+  const candidates: (HomeEvolution & { date: string })[] = [];
   for (const [id, list] of byExercise) {
-    const days = summariseExerciseDays(list);
-    if (days.length < 2) continue;
+    const groups = new Map<number, HistoryDay[]>();
+    for (const day of exerciseHistory(list, id).days) {
+      if (day.bestWeightKg === null || day.bestReps === null) continue;
+      const group = groups.get(day.bestReps) ?? [];
+      group.push(day);
+      groups.set(day.bestReps, group);
+    }
+    const best = [...groups].sort(([repsA, a], [repsB, b]) =>
+      b.length - a.length || repsA - repsB,
+    )[0];
+    if (!best || best[1].length < 2) continue;
+    const [reps, days] = best;
+    days.sort((a, b) => a.date.localeCompare(b.date));
     const first = days[0]!;
     const last = days[days.length - 1]!;
-    const loaded = first.topWeightKg !== null && last.topWeightKg !== null;
-    const from = loaded
-      ? first.topWeightKg!
-      : (first.lastReps ?? first.seconds);
-    const to = loaded ? last.topWeightKg! : (last.lastReps ?? last.seconds);
-    if (from === null || to === null || from === to) continue;
-    out.push({
-      id,
-      name: exerciseName(id, lang),
-      from: round1(from),
-      to: round1(to),
-      unit: loaded ? t("hoy.kg") : first.seconds !== null ? "s" : t("hoy.reps"),
-    });
+    const from = round1(fromKg(first.bestWeightKg!, unit));
+    const to = round1(fromKg(last.bestWeightKg!, unit));
+    if (from === to) continue;
+    candidates.push({ id, name: exerciseName(id, getLanguage()), from, to, unit, reps, date: last.date });
   }
-  return out.sort((a, b) => b.to - a.to).slice(0, 2);
+
+  return candidates
+    .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
+    .slice(0, 2);
 }
 
 /** The current month, with a mark on every day that has working sets. */

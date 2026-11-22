@@ -2425,12 +2425,12 @@ const DICT: Record<string, { en: string; es: string }> = {
   "home.records.all": { en: "See all PRs", es: "Ver todos los PR" },
   "home.evolution.title": { en: "My progress", es: "Mi evolución" },
   "home.evolution.empty": {
-    en: "Two logged days of the same exercise are needed to compare.",
-    es: "Hacen falta dos días registrados del mismo ejercicio para comparar.",
+    en: "Two recent days of the same exercise and reps are needed to compare.",
+    es: "Hacen falta dos días recientes con el mismo ejercicio y repeticiones para comparar.",
   },
   "home.evolution.line": {
-    en: "{name}: {from} → {to} {unit}",
-    es: "{name}: {from} → {to} {unit}",
+    en: "{name}: {from} → {to} {unit} at {reps} reps",
+    es: "{name}: {from} → {to} {unit} con {reps} repeticiones",
   },
   "home.evolution.detail": { en: "See breakdown", es: "Ver desglose" },
   "home.calendar.title": { en: "Activity calendar", es: "Calendario de actividad" },

@@ -11,7 +11,7 @@
 import { hashFor } from "../../app/router";
 
 /** Session-scoped: one tab's selection must not leak into another tab. */
-const HISTORY_SELECTION_KEY = "traininglab.history.selectedSession";
+const HISTORY_SELECTION_KEY = "traininglab:history:selectedSession";
 
 /** The canonical address of one closed session inside Historial. */
 export function historyHashForSession(sessionId: string): string {
