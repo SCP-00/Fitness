@@ -1,5 +1,7 @@
 # Referencias visuales para TrainingLab
 
+El dueño eligió la paleta Grafito y Cobre. El [prototipo navegable](../prototypes/grafito-cobre.html) explora una composición nueva a partir de esa paleta. Se abre directamente en el navegador y usa solo datos sintéticos y dos imágenes que ya estaban en el catálogo. Hoy permite abrir o retomar un bloque de remo. El registro, el descanso, la corrección y el cierre actualizan el estado local del prototipo. Progreso compara cargas por mancuerna a las mismas repeticiones. El botón «Volver a probar» reinicia esa sesión de ejemplo desde el resumen.
+
 Las tres láminas de GPT Image son propuestas originales para TrainingLab. Las capturas de ZEN de `74441d1`, Hoy y Progreso de la rama de unificación sirvieron de referencia del producto. Todas muestran la misma tarea y datos de ejemplo. El dueño elige una dirección antes de convertirla en referencia aprobada.
 
 | Dirección | Qué cambia al usarla | Lámina |
