@@ -34,3 +34,7 @@ El dueño aprobó la distribución de la maqueta f607bcd y pidió los ocho ajust
 1. OpenCode trabaja en frontend y Freebuff en el contrato desde el inicio. Las siete correcciones de interfaz y la presentación de «Mi evolución» con ejemplos pueden avanzar mientras se revisa el índice.
 2. Sol revisa el diff del prototipo y el contrato. La aprobación cubre la distribución de Inicio; el índice final pasa primero por evidencia y revisión de comparabilidad. El selector de equipo diario se conecta al producto tras confirmar su contrato.
 3. OpenCode lleva el shell y los recorridos a TrainingLab en cambios acotados desde la rama de coordinación. Preservar rutas actuales, historial, T03.3 peso y cintura y las funciones de equipo. Para la entrega de producto, verificar regresiones y construir ambos instaladores Tauri desde el mismo commit según AGENTS.md.
+
+## Propuesta de Sol tras las recomendaciones del dueño
+
+La [fórmula de trabajo](T03-1B_PROPUESTA_SOL_INDICE.md) amplía la comparación de rendimiento de Freebuff con continuidad y volumen. Es una propuesta para probar antes de integrar. OpenCode conserva los ejemplos en la maqueta.

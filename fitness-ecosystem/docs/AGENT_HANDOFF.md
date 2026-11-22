@@ -4442,3 +4442,9 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 - **OpenCode.** Rama opencode/t03-1-inicio-prototipo, worktree worktrees/t03-1-inicio-prototipo, base f607bcd. Primera pasada en el prototipo, con verificación en 4 tamaños. ZEN, legibilidad, barra lateral, disponibilidad y edición de equipo, anatomía 2D, gráfica y diseño de Mi evolución.
 - **Freebuff.** Worktree nuevo worktrees/t03-1b-indice-evolucion, rama freebuff/t03-1b-indice-evolucion, base 7254270. Propuesta matemática con ejemplos comparables, separada de la implementación de OpenCode.
 - **Verificación.** Git comprobó ambas bases y git diff --cached --check. Entrega documental. El mapa muscular independiente mantiene su aprobación de integración. Próxima acción: revisar las dos entregas y fijar el SHA de implementación de producto.
+
+## 2026-11-22 (h) — Propuesta de índice global de evolución
+
+- **Resultado.** Sol revisó 06522dd y preparó T03-1B_PROPUESTA_SOL_INDICE.md. Separa rendimiento, continuidad y volumen, ventanas 28/28, referencia antropométrica y pasos como contexto separado.
+- **Verificación.** Los ejemplos de escala y agregado se calcularon en JavaScript: P=72,9167; índice 78,0833 con 10/12 y volumen 90; 68,0833 con 7/12 y volumen 65; techo 100. Se revisaron dos capturas de OpenCode en 4a5c0c5, Evolución escritorio y Medidas móvil. Sin pruebas de motor en esta entrega documental.
+- **Reanudación.** Freebuff puede simular ambos enfoques y reportar sensibilidad, datos ausentes y vuelta de pausa. OpenCode mantiene ejemplos de demo hasta validar la métrica. Pendiente proponer montaje técnico del índice y probar su comparación con registros compatibles.
