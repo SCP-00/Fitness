@@ -4,6 +4,8 @@
 
 **Base:** `0a95e26` · rama `freebuff/t03-datos-verificacion` · worktree `worktrees/t03-datos-verificacion`.
 
+**Validación del candidato:** `53219ce` · rama `freebuff/t03-validacion-candidato` · worktree `worktrees/t03-validacion-candidato`. Añade los bloques §10 y §11 y siete comprobaciones; el resto del informe se conserva tal como se entregó en `b75d35f`.
+
 **Comando:**
 
 ```bash
@@ -11,7 +13,7 @@ cd fitness-ecosystem
 node scripts/evaluate-training-evolution.mjs
 ```
 
-**Resultado:** 29 comprobaciones, exit `0`. Todos los escenarios reproducen el valor esperado; los que no lo hacían al primer intento eran errores de la expectativa, no del arnés, y quedaron corregidos antes de esta entrega.
+**Resultado:** 37 comprobaciones, exit `0` sobre el candidato `53219ce` (29 escenarios + la lectura UTC + 7 comprobaciones adicionales). Todos reproducen el valor esperado; los que no lo hacían al primer intento eran errores de la expectativa, no del arnés, y quedaron corregidos antes de esta entrega.
 
 ## 0. Lo que hay que saber antes de leer la tabla
 
@@ -75,6 +77,7 @@ Los campos `assistanceKg` y `bodyMassByDay` son **solo de evaluación**: `TLSet`
 | `no_common_anchor` · banca 60 kg × 8 → 62,5 kg × 7 | — | 100 | 100 | — | OK |
 | `goal_lowered_before` · meta 4/16 con 3 días y 9 series | 50,00 | 75,00 | 56,25 | 57,19 | OK |
 | `goal_lowered` · la misma persona con meta 3/9 | 50,00 | 100 | 100 | 70,00 | OK |
+| `goal_lowered_versioned` · meta 4/16 hasta 11-01 y 3/9 desde 11-02 | 50,00 | 92,31 | 83,72 | 65,64 | OK |
 | `partial_2days` · banca con 2 días recientes | 65,28 | 100 | 75,00 | 75,42 | OK |
 | `partial_1day` · banca con 1 día reciente | 62,50 | 100 | 70,83 | 73,13 | OK |
 | `no_goal` · sin plan de días ni de series | 72,92 | — | — | — | OK |
@@ -270,3 +273,69 @@ Ninguna de estas decisiones se implementó. El arnés es de evaluación y no toc
 | Archivos tocados | `fitness-ecosystem/docs/T03_SIMULACION_INDICE.md`, `fitness-ecosystem/scripts/evaluate-training-evolution.mjs`, relevo |
 
 **Límites:** datos sintéticos; zona fija UTC−5; los modos de peso corporal, lastre y asistencia usan campos que el producto no tiene; los goals son un contrato candidato, no el plan actual; no se probó contra un historial real ni contra la UI. Las cifras describen la fórmula, no el comportamiento de la app.
+
+## 10. Meta rebajada · vigencia y lectura (validación de `53219ce`)
+
+El arnés ya medía los extremos: `goal_lowered_before` (meta 4/16) daba 57,19 y `goal_lowered` (meta 3/9 en todo el periodo) daba 70,00 sobre el mismo registro. Faltaba el caso realista: **una meta no se reescribe hacia atrás; rige desde su fecha de vigencia**.
+
+`goal_lowered_versioned` usa el mismo registro de 3 días y 9 series por semana, con 4/16 vigente hasta el 2026-11-01 y 3/9 desde el 2026-11-02. El bloque 10-26 → 11-01 conserva la meta vieja; los tres bloques siguientes usan la nueva.
+
+| Lectura del mismo registro | P | C | V | Índice |
+|---|---:|---:|---:|---:|
+| Meta 4/16 en todo el periodo (`goal_lowered_before`) | 50,00 | 75,00 | 56,25 | 57,19 |
+| 4/16 hasta 11-01 y 3/9 desde 11-02 (`goal_lowered_versioned`) | 50,00 | 92,31 | 83,72 | 65,64 |
+| Meta 3/9 en todo el periodo (`goal_lowered`) | 50,00 | 100 | 100 | 70,00 |
+
+Tres consecuencias:
+
+1. **P no se mueve.** El rendimiento medido es idéntico en las tres lecturas; los 12,81 puntos que separan 57,19 de 70,00 son C y V.
+2. **La vigencia reparte el efecto.** 65,64 no es un número «más justo»: es lo que sale cuando un bloque de la ventana se juzga con una meta y tres con otra. Sin verlo, el usuario no puede explicar el número.
+3. **Dos ventanas con metas distintas no son comparables como evolución.** `goalComparison()` marca `changed` cuando base y reciente no comparten una única versión; aquí la base es `4/16` y la reciente es `4/16 → 3/9`.
+
+Cómo mostrarlo sin atribuirlo a una mejora del rendimiento:
+
+- **Cabecera del índice:** `Meta v2 · 3 días / 9 series · desde 2026-11-02`; al abrir, `Antes: 4 días / 16 series`.
+- **Cambio dentro de la ventana:** `El objetivo cambió el 2 nov. El índice usa la meta vigente en cada semana.`
+- **Delta contra el periodo anterior:** se sustituye por `No comparable: cambió la meta`. Nunca `+12,81` ni «tu evolución subió».
+- **Gráfico:** la línea se parte en la fecha de vigencia (punto hueco) y no se dibuja una flecha de mejora entre versiones distintas.
+- **Etiquetas:** C y V se llaman `Cumplimiento de la meta`; solo P puede etiquetarse como rendimiento, porque es el único componente que no depende del objetivo.
+- **Si se quiere comparar de verdad:** recalcular el periodo entero con una sola versión y decirlo (`Con la meta actual, este periodo habría marcado 70,00`).
+
+Comprobaciones añadidas: `meta_p_igual` (P = 50 en las tres lecturas), `meta_orden` (57,19 < 65,64 < 70,00) y `meta_cambio_marcado` (la vigencia distinta entre ventanas se detecta).
+
+## 11. Doble progresión · ancla directa frente a 1RM estimado (validación de `53219ce`)
+
+`no_common_anchor` sigue siendo el fallo F1: banca 60 kg × 8 → 62,5 kg × 7 no tiene reps ni carga comunes, el ejercicio se excluye y P queda en hueco. El arnés añade una lectura candidata, **solo de evaluación**, para separar lo que la app puede afirmar de lo que no:
+
+- **e1RM de Epley** sobre la mejor serie de cada ventana: 76,00 kg (60 × 8) → 77,08 kg (62,5 × 7), **+1,43 %**.
+- **Umbral de una repetición:** `1/(30 + reps base)` = 1/38 = **2,63 %**. Es el cambio más pequeño que Epley puede distinguir de haber contado una repetición más; por debajo, el dato no es evidencia.
+
+| Base | Reciente | e1RM base → reciente | Δ | Umbral | Lectura | P |
+|---|---|---:|---:|---:|---|---:|
+| 60 × 8 | 62,5 × 7 | 76,00 → 77,08 | +1,43 % | 2,63 % | Sin comparación directa | — |
+| 60 × 8 | 67,5 × 6 | 76,00 → 81,00 | +6,58 % | 2,63 % | Mejora estimada | 66,45 |
+| 60 × 8 | 70 × 6 | 76,00 → 84,00 | +10,53 % → topado 10 % | 2,63 % | Mejora estimada, con tope | 75,00 |
+| 100 × 10 | 100 × 10 | 133,33 → 133,33 | 0 % | — | Estable (control) | 50,00 |
+
+Qué puede afirmar la app, en orden de fuerza:
+
+1. **Hecho, siempre:** `Subiste 2,5 kg y bajaste una repetición`, con las dos series, sus IDs y su sesión. No depende de ninguna fórmula.
+2. **Estimación, solo si |Δ| ≥ umbral:** `Rendimiento estimado +6,6 % (1RM Epley, no una marca medida)`. Nunca `récord` ni `mejoraste` sin esa etiqueta.
+3. **Sin comparación directa, si no hay ancla y |Δ| < umbral:** la tarjeta muestra las dos sesiones, la estimación con su margen y el motivo (`Cambió la carga y las repeticiones; la diferencia del 1,4 % es menor que una repetición, 2,6 %`). El ejercicio no desaparece ni entra en P.
+
+Lo que la app **no** puede afirmar con 60 × 8 → 62,5 × 7: que haya mejora demostrable. El e1RM sube 1,08 kg, pero el mismo cálculo produce un salto mayor (+2,63 %) si la base se cuenta con una repetición de más. Tampoco puede llamar récord a un e1RM: es un modelo, no una medición.
+
+**Control de series idénticas.** `sets_above_change` (3 → 5 series idénticas con la meta ya cubierta) mantiene P 50 e índice 70,00; `sets_below_3to5` mantiene P 50 y solo mueve V (50 → 83,33, índice 67,50). Añadir series idénticas no cambia el rendimiento.
+
+**Estado actual de la UI.** `ProgressPerformanceCard` agrupa por `exerciseId` y número exacto de repeticiones; 62,5 × 7 aparece en «Sin par · no comparable». Es honesto, pero no explica el motivo ni ofrece la estimación con su margen. La propuesta de copy de arriba cubre ese hueco sin cambiar la fórmula.
+
+Comprobaciones añadidas: `doble_progresion_directa_falta` (P en hueco), `doble_progresion_sin_comparacion` (+1,43 % < 2,63 %), `doble_progresion_estimada` (+6,58 % → P 66,45) y `series_control` (P 50 en los dos casos de 3 → 5 series).
+
+## 12. Verificación de la validación
+
+| Comprobación | Resultado |
+|---|---|
+| `node scripts/evaluate-training-evolution.mjs` sobre `53219ce` | exit `0`; 37 comprobaciones, todas OK |
+| Node | `v26.8.1` · Windows `win32 x64` |
+| `git diff --check` | ver el commit de este bloque |
+| Archivos | `scripts/evaluate-training-evolution.mjs`, este informe |

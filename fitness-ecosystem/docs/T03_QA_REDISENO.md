@@ -2,6 +2,8 @@
 
 **Estado:** baseline ejecutado sobre `0a95e26`, matriz preparada para repetir cuando Sol entregue el SHA integrado. **No se editó frontend, motor, store ni configuración.**
 
+**Actualización 2026-11-22:** el candidato `53219ce` ya contiene el Progreso v2 y las tarjetas de medidas. La §7 registra la QA visual de esos dos recorridos con datos de ejemplo; el baseline de las §0–§6 no cambia.
+
 **Base:** `0a95e26` · rama `freebuff/t03-datos-verificacion` · worktree `worktrees/t03-datos-verificacion`.
 
 **Entorno:** Windows `win32 x64` · Node `v26.8.1` · Playwright `1.62.1` · Chromium de escritorio (no WebView2) · servidores Vite de la configuración `playwright.traininglab.config.ts`.
@@ -135,3 +137,57 @@ Primer intento: `Error: http://127.0.0.1:5208 is already used…`. Se comprobó 
 | Comandos de §0 ejecutados en este worktree | sí; salidas arriba |
 | `git diff --check 0a95e26 HEAD` | ver commit |
 | Archivos tocados | este documento y el relevo; ningún archivo de producto |
+
+## 7. Candidato `53219ce` · QA visual de Progreso y Medidas
+
+**Base:** `53219ce` · rama `freebuff/t03-validacion-candidato` · worktree `worktrees/t03-validacion-candidato`.
+
+**Entorno:** Chromium de escritorio (no WebView2) a 1440 × 900 y 390 × 844, app servida con Vite desde `traininglab/apps/desktop` en el puerto 5199, datos de ejemplo de ocho semanas cargados desde Configuración, más dos medidas de cintura introducidas a mano: 2026-11-08 · 84 cm y 2026-11-15 · 82,5 cm, ambas en el ombligo.
+
+**Capturas:** `docs/screenshots/2026-11-22-t03-validacion/`. El panel guarda las imágenes a 1280 px de ancho, así que la captura de escritorio aparece recortada a la derecha; el layout se midió en el viewport real (`scrollWidth` 1430 ≤ 1440, sin desborde).
+
+### 7.1 Banca → sesión de origen → volver
+
+| Comprobación | 1440 × 900 | 390 × 844 |
+|---|---|---|
+| Elegir `Press con Barra` | 5 sesiones comparables · 70 kg → 75 kg × 10 · +5 kg | igual |
+| Abrir `Ver origen` de la última fila | `demo-sess-2026-11-22`, 6 series: 2 calentamientos (`…-w0` 45 × 10, `…-w1` 60 × 7), 2 de banca a 75 kg y 2 de press inclinado | igual (verificado en el DOM: `u3-session-detail` abierto, 6 filas) |
+| Volver al resumen | selección `Press con Barra` y periodo 30 d intactos | igual |
+| Cambiar 90 d → 7 d → 30 d | selección intacta; filas 8 / 1 / 5 | igual |
+| Salir a Inicio y volver | **se reinicia**: 30 d y el ejercicio con más series (`Remo con Barra`) | igual |
+| Desborde horizontal | ninguno (1430 ≤ 1440) | ninguno (380 ≤ 390) |
+
+Qué se conserva: dentro de Progreso, el periodo y el ejercicio elegidos sobreviven a abrir/cerrar el origen y a cambiar de periodo. Al abandonar la pantalla, ambos son `useState` y vuelven a su valor por defecto. No es un fallo de datos, pero el «volver» solo es fiel mientras no se salga de Progreso; si debe persistir, hay que guardarlo en `settings`.
+
+Los datos no tienen defectos: solo se comparan mismo `exerciseId` y mismas repeticiones, el calentamiento nunca es la mejor serie, las otras variantes aparecen como `No comparable` con su ID, y el origen conserva las series reales de la sesión, incluidos los calentamientos que la comparación excluyó.
+
+### 7.2 Cintura → fecha base, unidad y delta → registro
+
+| Comprobación | Resultado |
+|---|---|
+| Fecha base | `2026-11-08` (primera lectura) y `2026-11-15` |
+| Unidad | `cm` en la cabecera del gráfico, en el eje, en la tabla y en `Cambio en el periodo · -1,5 cm` |
+| Delta | `84 → 82,5` · `Cambio -1,5` |
+| Referencia y método | `Ombligo` · `Manual · F3/Navy` en cada fila |
+| Registro de origen | fecha y valor en el historial, con `Corregir`; **no se muestra el ID de la medida** |
+
+Discrepancia menor: la cadena de cintura termina en fecha + valor, no en un identificador estable. El rendimiento sí muestra `serie` y `sesión`. Para el contrato `ProgressEvidence` de D2, la fila manual necesita su `measurementId` visible (o en el `title`) para que dos medidas del mismo día sean distinguibles.
+
+### 7.3 Discrepancia visual · el gráfico de medidas escala con el ancho
+
+`MeasurementTrendChart` dibuja un SVG `viewBox="0 0 320 200"` con `className="w-full"` y sin alto máximo. A 390 px mide 318 × 199 (correcto); a 1440 mide **1107 × 692**, con las etiquetas del eje a ~35 px y una tarjeta de cintura de **1.379 px** de alto. No hay desborde ni error de datos, pero en escritorio la tarjeta domina la primera pantalla y empuja KPIs y rendimiento muy abajo.
+
+Pasos: 1440 × 900 → `#/progreso` → tarjeta «Medir cintura» con dos lecturas. Capturas: `progreso-cintura-1440x900.png` (1107 × 692) frente a `progreso-cintura-390-ancho.png` (318 × 199).
+
+No se corrigió: es frontend y esta tarjeta es de validación. Propuesta: alto máximo o `aspect-ratio` en el SVG, o ancho máximo de ~420 px conservando `preserveAspectRatio`.
+
+### 7.4 Discrepancia de uso · el selector de ejercicio en móvil
+
+`Press con Barra` es el octavo de 27 ejercicios. A 390 × 844 el selector `row-wrap` ocupa **876 px** (27 chips de 44 px en 14 filas) y deja la tabla comparable completa bajo el pliegue: hay que desplazarse una pantalla para ver el dato. No rompe nada y los chips cumplen el objetivo táctil de 44 px. Propuesta: lista desplegable o una fila con scroll horizontal cuando haya más de N ejercicios.
+
+### 7.5 Límites de esta pasada
+
+- Chromium de escritorio, no WebView2 ni teléfono físico; 390 × 844 es viewport emulado.
+- Las capturas profundas de móvil (> 2.900 px de scroll) salieron en negro por el compositor del panel; el detalle de origen móvil se verificó en el DOM y se capturó a 1440.
+- No se ejecutó `pnpm check`, build ni `tauri build`: pertenecen al SHA combinado.
+- No se revisaron zoom 200 %, tema/contraste ni movimiento reducido; son filas de la matriz del integrado (§5).

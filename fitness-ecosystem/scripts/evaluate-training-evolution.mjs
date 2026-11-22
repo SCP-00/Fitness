@@ -568,6 +568,133 @@ function continuityAndVolume(input, rows) {
   return { continuity, volume, blocks };
 }
 
+/**
+ * The distinct goal versions in force inside a window, in order of appearance.
+ * A version is `daysPerWeek/setsPerWeek`; two windows are comparable only when
+ * each holds a single version and both versions are the same one.
+ */
+function windowGoals(goals, from, to) {
+  const seen = [];
+  for (let day = from; day <= to; day = addDays(day, 1)) {
+    const goal = goalAt(goals, day);
+    const key = goal ? `${goal.daysPerWeek}/${goal.setsPerWeek}` : "sin meta";
+    if (!seen.includes(key)) seen.push(key);
+  }
+  return seen;
+}
+
+function goalComparison(goals) {
+  const base = windowGoals(goals, BASE_FROM, BASE_TO);
+  const recent = windowGoals(goals, RECENT_FROM, TODAY);
+  const changed = !(
+    base.length === 1 &&
+    recent.length === 1 &&
+    base[0] === recent[0]
+  );
+  return {
+    base,
+    recent,
+    changed,
+    verdict: changed
+      ? "meta distinta entre ventanas: el índice no es comparable como evolución"
+      : "misma meta en las dos ventanas",
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Double progression · Epley fallback (evaluation-only, not the proposal)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Epley's estimated 1RM, the same shape `epleyOneRm` uses in the product. */
+function epley(weight, reps) {
+  if (!Number.isFinite(weight) || !Number.isFinite(reps) || reps < 1) return null;
+  return weight * (1 + reps / 30);
+}
+
+/** Best estimated 1RM inside a window, with the set that produced it. */
+function bestE1rm(rows, from, to) {
+  let best = null;
+  for (const row of rows) {
+    if (!isBetween(row.day, from, to)) continue;
+    if (row.weight === null || row.reps === null) continue;
+    const estimate = epley(row.weight, row.reps);
+    if (estimate === null) continue;
+    if (best === null || estimate > best.estimate) {
+      best = {
+        estimate,
+        weight: row.weight,
+        reps: row.reps,
+        day: row.day,
+        id: row.id,
+      };
+    }
+  }
+  return best;
+}
+
+/**
+ * The smallest relative change Epley can express: one more repetition at the
+ * base set. `w(1+(r+1)/30) / w(1+r/30) - 1 = 1/(30+r)`. A delta below it cannot
+ * be separated from having counted one rep differently, so it is not evidence.
+ */
+function epleyGranularity(baseReps) {
+  return 1 / (30 + baseReps);
+}
+
+/**
+ * Candidate reading: when a loaded exercise has no exact anchor, fall back to
+ * the estimated 1RM — but only publish it when the change clears the estimator's
+ * own granularity. Otherwise the exercise stays visible as not comparable.
+ */
+function evaluateWithOneRmFallback(input) {
+  const rows = collectRows(input);
+  const base = evaluateIndex(input);
+  const deltas = base.performance.details
+    .filter((detail) => detail.status === "scored")
+    .map((detail) => detail.capped);
+  const details = base.performance.details.map((detail) => ({ ...detail }));
+  const groups = new Map();
+  for (const row of rows) {
+    const key = `${row.exerciseId}::${row.variant}`;
+    const list = groups.get(key) ?? [];
+    list.push(row);
+    groups.set(key, list);
+  }
+
+  for (const detail of details) {
+    if (detail.status !== "excluded" || detail.mode !== "loaded") continue;
+    const group = groups.get(detail.key) ?? [];
+    const first = bestE1rm(group, BASE_FROM, BASE_TO);
+    const last = bestE1rm(group, RECENT_FROM, TODAY);
+    if (!first || !last) continue;
+    const delta = last.estimate / first.estimate - 1;
+    const granularity = epleyGranularity(first.reps);
+    const demonstrable = Math.abs(delta) >= granularity;
+    detail.status = demonstrable ? "estimated" : "not_comparable";
+    detail.method = "1RM estimado (Epley)";
+    detail.baseSet = `${first.weight} kg × ${first.reps}`;
+    detail.recentSet = `${last.weight} kg × ${last.reps}`;
+    detail.baseEstimate = first.estimate;
+    detail.recentEstimate = last.estimate;
+    detail.delta = delta;
+    detail.capped = clamp(delta, -DELTA_CAP, DELTA_CAP);
+    detail.granularity = granularity;
+    detail.reason = demonstrable
+      ? "sin ancla directa; la estimación de 1RM supera el salto de una repetición"
+      : "sin ancla directa y cambio menor que el salto de una repetición: Sin comparación directa";
+    if (demonstrable) deltas.push(detail.capped);
+  }
+
+  const mean = deltas.length
+    ? deltas.reduce((acc, value) => acc + value, 0) / deltas.length
+    : null;
+  const value =
+    deltas.length >= MIN_EXERCISES
+      ? clamp(50 + (50 * mean) / DELTA_CAP, 0, 100)
+      : null;
+  return { ...base, performance: { ...base.performance, value, mean, details } };
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // The whole index
 // ─────────────────────────────────────────────────────────────────────────────
@@ -891,6 +1018,18 @@ function moveSession(input, fromDay, toDay, minuteOfDay = 600) {
     };
   });
   return { ...input, sets, sessions };
+}
+
+/** Rewrite the bench working sets of the recent window (same ids, new load/reps). */
+function withBenchSets(input, weight, reps) {
+  return {
+    ...input,
+    sets: input.sets.map((set) =>
+      set.exerciseId === "bench" && dayKeyAt(set.timestamp) >= RECENT_FROM
+        ? { ...set, weight, reps }
+        : set,
+    ),
+  };
 }
 
 function duplicateEverything(input) {
@@ -1293,6 +1432,27 @@ const SCENARIOS = [
       "Sin cambiar una serie, bajar la meta sube el índice de 57,19 a 70 (+12,81). El número mide cumplimiento relativo a la meta, no entrenamiento absoluto.",
   },
   {
+    id: "goal_lowered_versioned",
+    title: "La meta baja con fecha de vigencia (4/16 → 3/9 desde 2026-11-02)",
+    build: () => {
+      const week = {
+        0: [item("bench", 3, { weight: 60, reps: 8 }, { weight: 60, reps: 8 })],
+        1: [item("squat", 3, { weight: 100, reps: 10 }, { weight: 100, reps: 10 })],
+        3: [item("bench", 3, { weight: 60, reps: 8 }, { weight: 60, reps: 8 })],
+      };
+      return buildFixture({
+        week,
+        goals: [
+          { from: "2026-09-01", daysPerWeek: 4, setsPerWeek: 16 },
+          { from: "2026-11-02", daysPerWeek: 3, setsPerWeek: 9 },
+        ],
+      });
+    },
+    expect: { p: 50, c: 92.31, v: 83.72, index: 65.635 },
+    notes:
+      "El primer bloque de la ventana conserva 4/16 y los tres siguientes usan 3/9: el índice queda en 65,64, entre 57,19 (meta vieja) y 70,00 (meta nueva aplicada a todo).",
+  },
+  {
     id: "partial_2days",
     title: "Cobertura parcial: banca solo 2 días recientes (mínimo)",
     build: () => {
@@ -1421,6 +1581,11 @@ function run() {
   let failures = 0;
   const summary = [];
   const results = new Map();
+  const extraChecks = [];
+  const check = (id, ok, detail) => {
+    if (!ok) failures += 1;
+    extraChecks.push({ id, ok, detail });
+  };
 
   for (const scenario of SCENARIOS) {
     const input = scenario.build();
@@ -1507,6 +1672,131 @@ function run() {
   }
   console.log("");
 
+  // Goal lowered with an effective date: same log, three readings.
+  console.log("Meta con fecha de vigencia · mismo registro, tres lecturas");
+  const loweredInput = results.get("goal_lowered_before").input;
+  const loweredVersioned = results.get("goal_lowered_versioned");
+  const asV1 = evaluateIndex({
+    ...loweredInput,
+    goals: [{ from: "2026-09-01", daysPerWeek: 4, setsPerWeek: 16 }],
+  });
+  const asV2 = evaluateIndex({
+    ...loweredInput,
+    goals: [{ from: "2026-09-01", daysPerWeek: 3, setsPerWeek: 9 }],
+  });
+  const goalShift = goalComparison(loweredVersioned.input.goals);
+  console.log(
+    `  meta v1 4/16 en todo el periodo: P ${show(asV1.performance.value)} · C ${show(
+      asV1.continuity,
+    )} · V ${show(asV1.volume)} · I ${show(asV1.index)}`,
+  );
+  console.log(
+    `  meta v2 3/9 desde 2026-11-02: P ${show(
+      loweredVersioned.result.performance.value,
+    )} · C ${show(loweredVersioned.result.continuity)} · V ${show(
+      loweredVersioned.result.volume,
+    )} · I ${show(loweredVersioned.result.index)}`,
+  );
+  console.log(
+    `  meta v2 3/9 en todo el periodo: P ${show(asV2.performance.value)} · C ${show(
+      asV2.continuity,
+    )} · V ${show(asV2.volume)} · I ${show(asV2.index)}`,
+  );
+  console.log(
+    `  ventanas · base ${goalShift.base.join(" → ")} · reciente ${goalShift.recent.join(
+      " → ",
+    )} · ${goalShift.verdict}`,
+  );
+  check(
+    "meta_p_igual",
+    asV1.performance.value === 50 &&
+      loweredVersioned.result.performance.value === 50 &&
+      asV2.performance.value === 50,
+    "el rendimiento (P) no cambia al cambiar la meta",
+  );
+  check(
+    "meta_orden",
+    asV1.index < loweredVersioned.result.index &&
+      loweredVersioned.result.index < asV2.index,
+    `${show(asV1.index)} < ${show(loweredVersioned.result.index)} < ${show(
+      asV2.index,
+    )}`,
+  );
+  check(
+    "meta_cambio_marcado",
+    goalShift.changed === true,
+    goalShift.verdict,
+  );
+  console.log("");
+
+  // Double progression: direct anchor vs Epley estimate.
+  console.log("Doble progresión · ancla directa frente a 1RM estimado");
+  const doubleProgressionInput = results.get("no_common_anchor").input;
+  for (const [weight, reps] of [
+    [62.5, 7],
+    [67.5, 6],
+    [70, 6],
+  ]) {
+    const variant = withBenchSets(doubleProgressionInput, weight, reps);
+    const direct = evaluateIndex(variant);
+    const fallback = evaluateWithOneRmFallback(variant);
+    const bench = fallback.performance.details.find(
+      (detail) => detail.key === "bench::",
+    );
+    const label = `60 kg × 8 → ${weight} kg × ${reps}`;
+    console.log(
+      `  ${label} · directo P ${show(
+        direct.performance.value,
+      )} (banca ${bench?.status === "estimated" || bench?.status === "not_comparable" ? "sin ancla" : "…"}) · e1RM ${
+        show(bench?.baseEstimate)
+      } kg (${bench?.baseSet ?? "—"}) → ${show(
+        bench?.recentEstimate,
+      )} kg (${bench?.recentSet ?? "—"}) · ${pct(
+        bench?.delta ?? null,
+      )} · umbral ${pct(bench?.granularity ?? null)} · ${
+        bench?.status === "estimated"
+          ? `mejora estimada, P ${show(fallback.performance.value)}`
+          : "Sin comparación directa"
+      }`,
+    );
+  }
+  const dpNarrow = evaluateWithOneRmFallback(
+    withBenchSets(doubleProgressionInput, 62.5, 7),
+  );
+  const dpNarrowBench = dpNarrow.performance.details.find(
+    (detail) => detail.key === "bench::",
+  );
+  const dpClear = evaluateWithOneRmFallback(
+    withBenchSets(doubleProgressionInput, 67.5, 6),
+  );
+  const dpClearBench = dpClear.performance.details.find(
+    (detail) => detail.key === "bench::",
+  );
+  check(
+    "doble_progresion_directa_falta",
+    results.get("no_common_anchor").result.performance.value === null,
+    "la fórmula directa no tiene ancla y deja P en hueco",
+  );
+  check(
+    "doble_progresion_sin_comparacion",
+    dpNarrowBench?.status === "not_comparable" &&
+      dpNarrow.performance.value === null,
+    "+1,43 % no supera el umbral de 2,63 % (una repetición): Sin comparación directa",
+  );
+  check(
+    "doble_progresion_estimada",
+    dpClearBench?.status === "estimated" &&
+      matches(dpClear.performance.value, 66.45),
+    "+6,58 % sí supera el umbral: mejora estimada, P 66,45, nunca récord",
+  );
+  check(
+    "series_control",
+    results.get("sets_above_change").result.performance.value === 50 &&
+      results.get("sets_below_3to5").result.performance.value === 50,
+    "3 → 5 series idénticas: P queda igual en ambas metas",
+  );
+  console.log("");
+
   // Contrast with comparable pairs.
   console.log("Contraste · pares comparables (alternativa A del informe previo)");
   for (const id of ["base", "partial_1day", "body_modes", "timed"]) {
@@ -1550,6 +1840,14 @@ function run() {
   }
   console.log("");
 
+  if (extraChecks.length > 0) {
+    console.log("Comprobaciones adicionales");
+    for (const row of extraChecks) {
+      console.log(`  ${row.ok ? "OK" : "FALLA"} · ${row.id} · ${row.detail}`);
+    }
+    console.log("");
+  }
+
   console.log("Resumen");
   console.log(
     "  id · P · C · V · índice · esperado · estado",
@@ -1564,10 +1862,11 @@ function run() {
     );
   }
   console.log("");
+  const totalChecks = SCENARIOS.length + 1 + extraChecks.length;
   console.log(
     failures === 0
-      ? `Todos los escenarios reproducen lo esperado (${SCENARIOS.length + 1}).`
-      : `${failures} escenario(s) no reproducen lo esperado.`,
+      ? `Todos los escenarios reproducen lo esperado (${totalChecks}).`
+      : `${failures} de ${totalChecks} comprobaciones no reproducen lo esperado.`,
   );
   process.exitCode = failures === 0 ? 0 : 1;
 }

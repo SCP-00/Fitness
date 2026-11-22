@@ -293,6 +293,41 @@ export default function TodayScreen() {
                   {title}
                 </h1>
 
+                {/*
+                 * The two doors to today's work sit above the plan, not after
+                 * it: the first useful action must be reachable without
+                 * scrolling past six exercises (the owner's measured gate at
+                 * 1440×900, 1280×720 and 390×844). Both open the same store's
+                 * session — the quick view is the queue, ZEN is the logger.
+                 */}
+                {!isRestDay && (
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: 8,
+                      marginTop: 12,
+                    }}
+                  >
+                    <a
+                      className="btn btn-primary btn-lg tl-focusable"
+                      href={HASH.training}
+                      data-testid="home-start"
+                    >
+                      <MIcons.play />
+                      {inProgress ? t("home.hero.continue") : t("home.hero.cta")}
+                    </a>
+                    <a
+                      className="btn btn-lg tl-focusable"
+                      href={HASH.session}
+                      data-testid="home-zen"
+                    >
+                      <MIcons.target />
+                      {t("home.zen.open")}
+                    </a>
+                  </div>
+                )}
+
                 {!isRestDay && (
                   <div
                     className="row-wrap"
@@ -453,34 +488,6 @@ export default function TodayScreen() {
                       isCurrent={row.exerciseId === currentId}
                     />
                   ))}
-                </div>
-              )}
-
-              {!isRestDay && (
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: 8,
-                    padding: "0 16px 16px",
-                  }}
-                >
-                  <a
-                    className="btn btn-primary btn-lg tl-focusable"
-                    href="#/sesion"
-                    data-testid="home-start"
-                  >
-                    <MIcons.play />
-                    {inProgress ? t("home.hero.continue") : t("home.hero.cta")}
-                  </a>
-                  <a
-                    className="btn btn-lg tl-focusable"
-                    href="#/sesion"
-                    data-testid="home-zen"
-                  >
-                    <MIcons.target />
-                    {t("home.zen.open")}
-                  </a>
                 </div>
               )}
 
