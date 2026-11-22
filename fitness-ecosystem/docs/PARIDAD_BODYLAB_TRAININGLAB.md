@@ -1,6 +1,6 @@
 # Paridad BodyLab → TrainingLab (T05.1)
 
-**Avance local de T05.2.** Desde `60e09d3`, Progreso permite comparar medidas y notas de dos instantáneas originales del mismo perfil. Pruebas en `test_archived_snapshots.test.ts` y `archived-snapshots.spec.ts`. La matriz de abajo conserva el diagnóstico de T05.1. Sigue pendiente la creación de instantáneas y la visualización de sus evaluaciones originales. **T05.3** entregó el lector puro de `maxEfforts` (`91df342`), pendiente de conectarse a Historial; **T05.4** es la tarjeta de peso corporal de la sección 5.
+**Avance local.** T05.2 compara dos instantáneas en Progreso desde `60e09d3`. Sigue pendiente crear instantáneas y mostrar sus evaluaciones originales. T05.3 muestra los máximos archivados en Historial desde `81950f8`. T05.4 registra y conserva el peso corporal desde `a2cc366` (sección 5).
 
 - **Base:** `c16d595` (rama `codex/traininglab-unificado`), worktree `buffy/t05-1-bodylab-parity`.
 - **Fecha:** 2026-11-21.
@@ -101,7 +101,7 @@ El archivo privado es `meta/bodylab-private-archive` (`BODYLAB_ARCHIVE_KEY`), es
 | `measurements` | `measurements` | Sí | `ArchivedMeasurementsCard` (perfil, tipo, periodo, historial); cintura convertible en medición gestionada | `test_waist_import.test.ts`; `e2e-traininglab/archived-measurements.spec.ts` |
 | `snapshots` | `snapshots` | Sí | `ArchivedSnapshotsCard` (dos instantáneas del mismo perfil, con motivos cuando falta un dato comparable) | `test_archived_snapshots.test.ts`; `e2e-traininglab/archived-snapshots.spec.ts` |
 | `exerciseSets` | `exerciseSets` | Sí | Sí, mediante importación explícita a las series de TrainingLab, con procedencia e idempotencia | `test_bodylab_sets_import.test.ts`; `e2e-traininglab/bodylab-sets.spec.ts` |
-| `maxEfforts` | `maxEfforts` | Sí | **Lector puro entregado en `91df342`** (prueba en esa rama), sin montar en Historial todavía; los récords visibles se siguen derivando de las series y de `personalRecords` del enlace | `test_records_and_sounds.test.ts` (récords derivados) |
+| `maxEfforts` | `maxEfforts` | Sí | **Historial → Máximos de BodyLab**. Se muestran los campos del resumen archivado por separado de los récords derivados de TrainingLab. | `test_archived_max_efforts.test.ts` y `archived-max-efforts.spec.ts` |
 | `metadata` | `meta` (documento `app`) | Sí | Solo recuento en la vista previa | `test_legacy_import.test.ts` |
 | `localPreferences` | tema/onboarding/borrador | Sí, cuando el origen lo aporta | No | `test_legacy_import.test.ts` (`omitted`) |
 | Series y sesiones de TrainingLab | `sets`, `sessions` | No aplica | Fuente principal de Progreso | `test_session_history.test.ts`; `test_set_edit.test.ts` |

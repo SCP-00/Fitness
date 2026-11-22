@@ -8,7 +8,9 @@
 
 > **2026-11-21 (T05.2).** La rama local de paridad añade la comparación de medidas archivadas de BodyLab en Progreso. La [matriz de paridad](fitness-ecosystem/docs/PARIDAD_BODYLAB_TRAININGLAB.md) mantiene el diagnóstico y las funciones pendientes.
 
-> **2026-11-21 (T05.4).** En la rama local de paridad se integra peso corporal privado, importación confirmada desde BodyLab y copias manual/automática versionadas. El timestamp de BodyLab se muestra como fecha de registro del archivo porque no conserva el día elegido. Falta CI completo e instalador.
+> **2026-11-21 (T05.4).** En la rama local de paridad se integra peso corporal privado, importación confirmada desde BodyLab y copias manual y automática versionadas. El timestamp de BodyLab se muestra como fecha de registro del archivo porque no conserva el día elegido. CI e instalador verificados en `a2cc366`.
+
+> **2026-11-21 (T05.3).** Historial permite consultar los máximos originales del archivo privado de BodyLab, incluidas las marcas de ejercicios que ya no aparecen en el catálogo. La fecha corresponde al resumen archivado. Implementación local en `81950f8`.
 
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
