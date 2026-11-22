@@ -4388,3 +4388,10 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 - **Cambios.** Plan maestro §4, referencia desde las decisiones de diseño y entrada en la hoja de ruta. Trabajo documental en la rama local de paridad.
 - **Verificación.** Revisión de referencias y \`git diff --cached --check\`. Entrega documental.
 - **Siguiente paso.** Prototipar ambos recorridos con estados reales y verificar las tareas de registro, técnica y corrección antes de extender el sistema al resto de pantallas.
+
+## 2026-11-21 (aa) — Maqueta de Medidas y Sesión
+
+- **Resultado.** Maqueta de referencia en grafito y cobre. A la izquierda, Medidas en escritorio con historial y formulario de cintura. A la derecha, una serie activa en móvil con carga, repeticiones, descanso y acceso a técnica.
+- **Cambios.** \`fitness-ecosystem/docs/traininglab-frontend-concepts/D-unificado-medidas-y-sesion.png\` y enlace en §4 del plan maestro. §2 registra a GPT‑6.2 Sol como orquestador y a OpenCode como agente principal.
+- **Verificación.** Revisión visual de la maqueta y \`git diff --cached --check\`. Es una propuesta visual de producto.
+- **Reanudación.** El prototipo navegable debe probar los dos recorridos de §4. La barra móvil y las ilustraciones de la maqueta son referencias visuales. Para las mediciones, usar las fichas revisadas.

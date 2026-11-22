@@ -43,16 +43,14 @@ Cada fila comienza pendiente. La casilla se marca al adjuntar el resultado indic
 | [ ] | T09 | Distribución | T08 | TrainingLab pasa a ser la descarga principal. Se actualizan instalador, accesos directos, LAN, Pages, README y actualización. Queda publicada una vía para recuperar instalaciones antiguas. |
 | [ ] | X01 | Investigación visual | T06 | Evaluación opcional del 3D conforme a la sección 7. Independiente de la publicación de TrainingLab. |
 
-### Reparto de propiedad entre orquestadores (decisión del dueño, 2026-11-21)
+### Reparto vigente (decisión del dueño, 2026-11-21)
 
-La unificación corre en la rama **`codex/traininglab-unificado`**, donde **Astra 6.2 orquesta con Codex**. Para que dos agentes no se pisen los archivos, la propiedad se parte así y **no se cruza sin avisar**:
-
-| Carril | Quién | Archivos y tareas |
+| Rol | Responsable | Tarea |
 |---|---|---|
-| **Frontend** | **Codex / Astra 6.2** | Todo JSX y CSS de TrainingLab: `screens/`, `features/*/*.tsx`, `ui/`, `mockup.css`, `index.css`, tokens, rail, ZEN, Progreso, la maqueta de §4. Tareas T03, la parte de interfaz de T04/T05 y la revisión visual de T06. |
-| **Datos, motor y contratos** | **Buffy** (este carril) | `bodylab/core/**`, `bodylab/packages/contracts/**`, `traininglab/src/lib/**` puro (sin JSX), migración, copias, exportadores, catálogos, tests en `tests/**` y documentación en `docs/**`. T00, T01, T02, T07, X01. |
+| Orquestación | **GPT‑6.2 Sol** | Define alcance y criterios de cada entrega, fija el SHA inicial, revisa decisiones y coordina la integración. |
+| Agente principal | **OpenCode** | Implementa y verifica cada entrega en su worktree. Devuelve SHA, resultados y capturas cuando correspondan. |
 
-Regla práctica: si un cambio necesita tocar un archivo del otro carril, **para y devuélvelo como tarjeta** en vez de editarlo. Un archivo compartido tiene un solo dueño por ronda. La evidencia de cada carril va al mismo `AGENT_HANDOFF.md`, con su rama y su commit.
+Los nombres del anexo identifican responsables de rondas anteriores. Cada entrega vigente se asigna a OpenCode y queda registrada en el relevo.
 
 **Trabajo paralelo.** Tras T00 pueden avanzar datos, diseño, antropometría y biblioteca. El coordinador integra primero T01 y una sola medida de T02 con una sola pantalla de T03. Hasta demostrar ese recorrido, los demás agentes trabajan en componentes, pruebas o lotes aislados. Así se descubre pronto si la interfaz muestra un dato que el almacenamiento todavía no puede recuperar.
 
@@ -101,6 +99,8 @@ Hay una condición concreta para retirar BodyLab. Su archivo `.bodylab` actual e
 **Redondeo y vidrio.** Partir de tres radios en los tokens existentes, 10 px para controles, 16 px para tarjetas y 24 px para paneles flotantes. Reservar el efecto de vidrio para navegación y paneles superpuestos. Usar superficies sólidas debajo de tablas, formularios y gráficos. Definir alternativas opacas para alto contraste, reducción de transparencia y equipos donde el desenfoque afecte al desplazamiento. Probar contraste sobre el fondo compuesto real. Mantener foco visible, objetivos táctiles de 44 px y zoom al 200 %. Estas decisiones aplican la jerarquía visual de los materiales de Apple al entorno Windows y web. [Guía de materiales de Apple](https://developer.apple.com/design/human-interface-guidelines/materials) · [Criterios de accesibilidad WCAG](https://www.w3.org/WAI/WCAG22/quickref/)
 
 **Uso de GPT Image en frontend.** El agente de diseño producirá dos direcciones visuales de la misma pantalla de Sesión, con idénticos datos y jerarquía. Elegirá la que permita leer antes ejercicio, carga y siguiente acción, y traducirá la elegida a componentes reales. GPT Image también puede producir la ilustración de medición o un recurso editorial cuando ayude a completar una tarea. Texto, cifras, botones, gráficos, foco, estados y traducciones se implementan en React/CSS. La aceptación se hace sobre el prototipo navegable y las capturas del ejecutable.
+
+**Maqueta del rediseño unificado.** [Medidas en PC y registro de serie en móvil](traininglab-frontend-concepts/D-unificado-medidas-y-sesion.png). Ilustra la jerarquía, el estilo y la separación entre última lectura y dato nuevo. Las cifras, la disposición de navegación y las imágenes de técnica son ejemplos visuales. Para implementar, usar la navegación vigente, los protocolos revisados y los criterios de esta sección.
 
 ### Registro corporal y motivación
 
