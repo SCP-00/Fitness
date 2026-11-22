@@ -230,16 +230,16 @@ Fila del archivo privado de BodyLab:
 Se espera un candidato con `id: "a1"`, `sourceId: "a1"`, `day: "2026-11-20"`, `archivedTimestamp: "2026-11-20T07:12:00.000Z"` y `kg: toKg(176.4, "lb")` (aprox. `80.013694068`). Se muestra como `80,01 kg` con dos decimales, se permite confirmar/corregir el día derivado y el archivo conserva `176,4 lb` y su timestamp. Una fila de `0.5 kg` queda fuera del rango 30–250 kg.
 
 ```markdown
-### [ ] T05.4 — Registrar, corregir y restaurar el peso corporal en Progreso
+### [x] T05.4 — Registrar, corregir y restaurar el peso corporal en Progreso
 - Responsable / revisor: carril de datos (Freebuff) / Codex.
-- Estado: en curso — modelo puro y primera integración en la rama local; falta CI completo, instaladores y revisión manual.
+- Estado: implementado y verificado localmente en `a2cc366`; instalador TrainingLab generado. La instalación manual por el dueño sigue pendiente.
 - Depende de: T05.1 (este documento); reutiliza el patrón de cintura ya integrado.
 - Leer primero: `traininglab/apps/desktop/src/lib/waist.ts`, `lib/waist-db.ts`,
   `features/stats/WaistCard.tsx`, `lib/archived-measurements.ts`,
   `lib/backup.ts`, `lib/backup-db.ts`, `lib/private-autobackup.ts`,
   `features/stats/condition.ts`, `bodylab/core/measurements/src/model.ts`
   (`MEASUREMENT_RANGES`) y `bodylab/apps/web/src/lib/units.ts`.
-- Primer tramo, Freebuff: modelo puro `lib/weight.ts` y
+- Primer tramo, Freebuff/Codebuff: modelo puro `lib/weight.ts` y
   `tests/training/test_weight_measurements.test.ts`. Entregar firma, SHA y
   pruebas de modelo antes de editar almacenamiento o contratos compartidos.
 - Integración, Codex: IndexedDB, copias manual y privada, orquestación del
@@ -263,8 +263,8 @@ Se espera un candidato con `id: "a1"`, `sourceId: "a1"`, `day: "2026-11-20"`, `a
   a 1440 × 900 y 390 × 844.
 - Presupuesto de tiempo, tokens o imágenes: una tarjeta pequeña, sin
   dependencias nuevas, sin capturas ni recursos generados.
-- Resultado, commit y evidencia: primer tramo `1395103`; integración local en curso.
-- Punto de reanudación: revisar recuperación privada v1/v2 y completar CI/instaladores.
+- Resultado, commit y evidencia: implementación `a2cc366`; CI local, E2E a 1440 × 900 y 390 × 844, audit:css, lint y ambos builds Tauri verificados. TrainingLab instalador SHA-256 `D521877506A08F90A89581F4A4699B203C17515B662CAA09D88810E6ED2CA16D`.
+- Punto de reanudación: el dueño instala y prueba el ejecutable en el escritorio; después decidir si se integra esta rama en la rama de publicación.
 ```
 
 **Lo que esta tarjeta no hace:** no añade el peso al flujo de entrenamiento (Hoy y sesión pertenecen al rediseño del dueño), no toca BodyLab, no importa automáticamente las filas del archivo —las ofrece para confirmar, como la cintura—, no recalcula WHtR ni FFMI, no reescribe `Profile.weight` y no modifica `archived-measurements.ts` ni `maxEfforts`.
