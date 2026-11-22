@@ -9,12 +9,21 @@ import { BODYLAB_ARCHIVE_KEY } from "./bodylab-migration-db";
 import { openDB } from "./db";
 import { isWaistMeasurement, type WaistMeasurement } from "./waist";
 import { WAIST_MEASUREMENTS_KEY } from "./waist-db";
+import {
+  isWeightMeasurement,
+  type WeightMeasurement,
+  importWeightMeasurements,
+} from "./weight";
+import { WEIGHT_MEASUREMENTS_KEY } from "./weight-db";
 
 export interface PrivateBackup {
   format: "traininglab-private-backup";
-  version: 1;
+  version: 1 | 2;
   exportedAt: string;
   waistMeasurements: WaistMeasurement[];
+  weightMeasurements?: WeightMeasurement[];
+  /** Parse receipt only; never serialized into a backup. */
+  droppedWeightMeasurements?: number;
   bodyLabArchive: BodyLabArchive | null;
 }
 
@@ -25,11 +34,16 @@ export function parsePrivateBackup(text: string): PrivateBackup | null {
     const value = raw as Record<string, unknown>;
     if (
       value.format !== "traininglab-private-backup" ||
-      value.version !== 1 ||
+      (value.version !== 1 && value.version !== 2) ||
       typeof value.exportedAt !== "string" ||
       !Number.isFinite(Date.parse(value.exportedAt)) ||
       !Array.isArray(value.waistMeasurements) ||
       !value.waistMeasurements.every(isWaistMeasurement)
+    )
+      return null;
+    if (
+      (value.version === 1 && value.weightMeasurements !== undefined) ||
+      (value.version === 2 && !Array.isArray(value.weightMeasurements))
     )
       return null;
     if (
@@ -42,11 +56,22 @@ export function parsePrivateBackup(text: string): PrivateBackup | null {
         ? null
         : parseBodyLabArchive(value.bodyLabArchive);
     if (value.bodyLabArchive !== null && !archive) return null;
+    const rawWeights = value.weightMeasurements;
+    const weights = Array.isArray(rawWeights)
+      ? rawWeights.filter(isWeightMeasurement)
+      : undefined;
     return {
       format: "traininglab-private-backup",
-      version: 1,
+      version: value.version,
       exportedAt: value.exportedAt,
       waistMeasurements: value.waistMeasurements,
+      ...(weights ? { weightMeasurements: weights } : {}),
+      ...(Array.isArray(rawWeights)
+        ? {
+            droppedWeightMeasurements:
+              rawWeights.length - (weights?.length ?? 0),
+          }
+        : {}),
       bodyLabArchive: archive,
     };
   } catch {
@@ -55,20 +80,27 @@ export function parsePrivateBackup(text: string): PrivateBackup | null {
 }
 
 async function readCurrent(): Promise<
-  Pick<PrivateBackup, "waistMeasurements" | "bodyLabArchive">
+  Pick<
+    PrivateBackup,
+    "waistMeasurements" | "weightMeasurements" | "bodyLabArchive"
+  >
 > {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction("meta", "readonly");
     const store = tx.objectStore("meta");
     const waist = store.get(WAIST_MEASUREMENTS_KEY);
+    const weight = store.get(WEIGHT_MEASUREMENTS_KEY);
     const archive = store.get(BODYLAB_ARCHIVE_KEY);
     tx.oncomplete = () => {
       const rows: unknown = waist.result?.value ?? [];
+      const weights: unknown = weight.result?.value ?? [];
       const rawArchive: unknown = archive.result?.value ?? null;
       if (
         !Array.isArray(rows) ||
         !rows.every(isWaistMeasurement) ||
+        !Array.isArray(weights) ||
+        !weights.every(isWeightMeasurement) ||
         (rawArchive !== null && !parseBodyLabArchive(rawArchive))
       ) {
         reject(new Error("Invalid local private data"));
@@ -76,6 +108,7 @@ async function readCurrent(): Promise<
       }
       resolve({
         waistMeasurements: rows,
+        weightMeasurements: weights,
         bodyLabArchive: rawArchive as BodyLabArchive | null,
       });
     };
@@ -103,13 +136,17 @@ export function schedulePrivateAutobackup(): Promise<void> {
         .then(async () => {
           try {
             const current = await readCurrent();
-            if (!current.waistMeasurements.length && !current.bodyLabArchive)
+            if (
+              !current.waistMeasurements.length &&
+              !current.weightMeasurements?.length &&
+              !current.bodyLabArchive
+            )
               return;
             const signature = JSON.stringify(current);
             if (signature === lastSignature) return;
             const backup: PrivateBackup = {
               format: "traininglab-private-backup",
-              version: 1,
+              version: current.weightMeasurements?.length ? 2 : 1,
               exportedAt: new Date().toISOString(),
               ...current,
             };
@@ -148,6 +185,12 @@ export async function privateBackupHasMissingData(
   const existing = new Set(current.waistMeasurements.map((row) => row.id));
   if (backup.waistMeasurements.some((row) => !existing.has(row.id)))
     return true;
+  const weightIds = new Set(
+    (current.weightMeasurements ?? []).map((row) => row.id),
+  );
+  if (backup.weightMeasurements?.some((row) => !weightIds.has(row.id)))
+    return true;
+  if ((backup.droppedWeightMeasurements ?? 0) > 0) return true;
   if (!backup.bodyLabArchive) return false;
   const { receipt } = reconcileBodyLabArchive(
     current.bodyLabArchive,
@@ -156,7 +199,7 @@ export async function privateBackupHasMissingData(
   return Object.values(receipt).some((collection) => collection.added > 0);
 }
 
-/** Merge without overwriting local IDs, atomically across both private datasets. */
+/** Merge without overwriting local IDs, atomically across private datasets. */
 export async function restorePrivateAutobackup(
   backup: PrivateBackup,
 ): Promise<void> {
@@ -165,11 +208,12 @@ export async function restorePrivateAutobackup(
     const tx = db.transaction("meta", "readwrite");
     const store = tx.objectStore("meta");
     const waist = store.get(WAIST_MEASUREMENTS_KEY);
+    const weight = store.get(WEIGHT_MEASUREMENTS_KEY);
     const archive = store.get(BODYLAB_ARCHIVE_KEY);
     let failure: unknown;
     let completedReads = 0;
     function merge() {
-      if (++completedReads !== 2) return;
+      if (++completedReads !== 3) return;
       try {
         const local = waist.result?.value ?? [];
         if (!Array.isArray(local) || !local.every(isWaistMeasurement))
@@ -180,6 +224,18 @@ export async function restorePrivateAutobackup(
           ...backup.waistMeasurements.filter((row) => !existing.has(row.id)),
         ];
         if (rows.length) store.put({ id: WAIST_MEASUREMENTS_KEY, value: rows });
+        const localWeights = weight.result?.value ?? [];
+        if (
+          !Array.isArray(localWeights) ||
+          !localWeights.every(isWeightMeasurement)
+        )
+          throw new Error("Invalid local weight data");
+        const weights = importWeightMeasurements(
+          localWeights,
+          backup.weightMeasurements ?? [],
+        );
+        if (weights.length)
+          store.put({ id: WEIGHT_MEASUREMENTS_KEY, value: weights });
         const current = archive.result?.value ?? null;
         if (current !== null && !parseBodyLabArchive(current))
           throw new Error("Invalid local BodyLab archive");
@@ -196,6 +252,7 @@ export async function restorePrivateAutobackup(
       }
     }
     waist.onsuccess = merge;
+    weight.onsuccess = merge;
     archive.onsuccess = merge;
     tx.oncomplete = () => resolve();
     tx.onabort = () =>

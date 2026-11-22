@@ -14,7 +14,9 @@ export interface WeightMeasurement {
   sourceId?: string;
 }
 
-export function isWeightMeasurement(value: unknown): value is WeightMeasurement {
+export function isWeightMeasurement(
+  value: unknown,
+): value is WeightMeasurement {
   if (!value || typeof value !== "object") return false;
   const row = value as Partial<WeightMeasurement>;
   const { min, max } = MEASUREMENT_RANGES.weight;
@@ -38,7 +40,9 @@ export interface ArchivedWeightCandidate {
   day: string;
   kg: number;
   originalValue: number;
-  originalUnit: "kg" | "lb";
+  originalUnit: "kg" | "lb" | "lbs";
+  /** BodyLab stores save time, not the date chosen during the measurement flow. */
+  archivedTimestamp: string;
 }
 
 /**
@@ -57,7 +61,7 @@ export function archivedWeightCandidates(
   return records.flatMap((record) => {
     if (
       record.type !== "weight" ||
-      (record.unit !== "kg" && record.unit !== "lb") ||
+      (record.unit !== "kg" && record.unit !== "lb" && record.unit !== "lbs") ||
       typeof record.id !== "string" ||
       record.id.length === 0 ||
       typeof record.value !== "number" ||
@@ -67,7 +71,7 @@ export function archivedWeightCandidates(
       return [];
     const day = localDayKey(record.timestamp);
     if (!day || localDayStart(day) === null || day > latestDay) return [];
-    const kg = toKg(record.value, record.unit);
+    const kg = toKg(record.value, record.unit === "lbs" ? "lb" : record.unit);
     if (!isWeightMeasurement({ id: record.id, day, kg })) return [];
     return [
       {
@@ -77,6 +81,7 @@ export function archivedWeightCandidates(
         kg,
         originalValue: record.value,
         originalUnit: record.unit,
+        archivedTimestamp: record.timestamp,
       },
     ];
   });

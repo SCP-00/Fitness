@@ -12,6 +12,7 @@ import { describe, it, expect } from "vitest";
 import {
   BACKUP_APP,
   BACKUP_VERSION,
+  LEGACY_BACKUP_VERSION,
   buildBackup,
   mergeById,
   parseBackup,
@@ -56,7 +57,7 @@ describe("backup: build", () => {
     const now = new Date("2026-09-30T12:00:00.000Z");
     const backup = buildBackup(SOURCE, now);
     expect(backup.app).toBe(BACKUP_APP);
-    expect(backup.version).toBe(BACKUP_VERSION);
+    expect(backup.version).toBe(LEGACY_BACKUP_VERSION);
     expect(backup.exportedAt).toBe("2026-09-30T12:00:00.000Z");
     expect(backup.sets).toHaveLength(1);
     expect(backup.sessions).toHaveLength(1);
@@ -75,6 +76,38 @@ describe("backup: parse", () => {
     expect(parsed.dropped).toBe(0);
     expect(parsed.backup.sets[0]!.id).toBe("set-1");
     expect(parsed.backup.sessions[0]!.setIds).toEqual(["set-1"]);
+  });
+
+  it("keeps old backups at v1 and emits v2 when managed weights are present", () => {
+    const weightMeasurements = [{ id: "w1", day: "2026-09-29", kg: 78.4 }];
+    const backup = buildBackup({ ...SOURCE, weightMeasurements });
+    expect(BACKUP_VERSION).toBe(2);
+    expect(backup.version).toBe(2);
+    expect(backup.weightMeasurements).toEqual(weightMeasurements);
+    const parsed = parseBackup(JSON.stringify(backup));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok)
+      expect(parsed.backup.weightMeasurements).toEqual(weightMeasurements);
+    expect(parseBackup(JSON.stringify({ ...backup, version: 1 }))).toEqual({
+      ok: false,
+      error: "weight-version-required",
+    });
+  });
+
+  it("drops invalid weight rows individually while preserving the v2 copy", () => {
+    const valid = { id: "w1", day: "2026-09-29", kg: 78.4 };
+    const backup = buildBackup({ ...SOURCE, weightMeasurements: [valid] });
+    const parsed = parseBackup(
+      JSON.stringify({
+        ...backup,
+        weightMeasurements: [valid, { id: "bad", day: "2026-02-30", kg: 280 }],
+      }),
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.backup.weightMeasurements).toEqual([valid]);
+    expect(parsed.dropped).toBe(1);
+    expect(parsed.backup.sets).toHaveLength(1);
   });
 
   it("refuses text that is not a backup, with a specific reason", () => {

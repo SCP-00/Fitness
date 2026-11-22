@@ -37,7 +37,15 @@ export function PrivateBackupRecovery({ language }: { language: "es" | "en" }) {
     try {
       await restorePrivateAutobackup(backup);
       setBackup(null);
-      setMessage(es ? "Copia privada restaurada." : "Private backup restored.");
+      setMessage(
+        backup.droppedWeightMeasurements
+          ? es
+            ? `Copia privada restaurada. Se omitieron ${backup.droppedWeightMeasurements} pesos inválidos.`
+            : `Private backup restored. ${backup.droppedWeightMeasurements} invalid weight records were skipped.`
+          : es
+            ? "Copia privada restaurada."
+            : "Private backup restored.",
+      );
     } catch {
       setMessage(
         es

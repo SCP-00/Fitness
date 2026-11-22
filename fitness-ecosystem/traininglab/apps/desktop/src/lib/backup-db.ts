@@ -9,6 +9,8 @@ import type { HealthRecord } from "./shared";
 import type { TLSession, TLSet } from "./types";
 import { WAIST_MEASUREMENTS_KEY } from "./waist-db";
 import { isWaistMeasurement } from "./waist";
+import { importWeightMeasurements, isWeightMeasurement } from "./weight";
+import { WEIGHT_MEASUREMENTS_KEY } from "./weight-db";
 
 function read<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -31,16 +33,23 @@ export async function restoreTrainingLabBackup(backup: TrainingLabBackup) {
   const meta = tx.objectStore("meta");
 
   const prepare = async () => {
-    const [storedSets, storedSessions, healthRow, waistRow, archiveRow] =
-      await Promise.all([
-        read<TLSet[]>(sets.getAll()),
-        read<TLSession[]>(sessions.getAll()),
-        read<{ value: HealthRecord[] } | undefined>(meta.get("health-records")),
-        read<{ value: unknown } | undefined>(meta.get(WAIST_MEASUREMENTS_KEY)),
-        read<{ value: BodyLabArchive } | undefined>(
-          meta.get(BODYLAB_ARCHIVE_KEY),
-        ),
-      ]);
+    const [
+      storedSets,
+      storedSessions,
+      healthRow,
+      waistRow,
+      weightRow,
+      archiveRow,
+    ] = await Promise.all([
+      read<TLSet[]>(sets.getAll()),
+      read<TLSession[]>(sessions.getAll()),
+      read<{ value: HealthRecord[] } | undefined>(meta.get("health-records")),
+      read<{ value: unknown } | undefined>(meta.get(WAIST_MEASUREMENTS_KEY)),
+      read<{ value: unknown } | undefined>(meta.get(WEIGHT_MEASUREMENTS_KEY)),
+      read<{ value: BodyLabArchive } | undefined>(
+        meta.get(BODYLAB_ARCHIVE_KEY),
+      ),
+    ]);
     const nextSets = mergeById(backup.sets, storedSets).sort((a, b) =>
       a.timestamp.localeCompare(b.timestamp),
     );
@@ -63,6 +72,16 @@ export async function restoreTrainingLabBackup(backup: TrainingLabBackup) {
       meta.put({
         id: WAIST_MEASUREMENTS_KEY,
         value: mergeById(backup.waistMeasurements, local),
+      });
+    }
+    if (backup.weightMeasurements?.length) {
+      const local: unknown = weightRow?.value ?? [];
+      if (!Array.isArray(local) || !local.every(isWeightMeasurement)) {
+        throw new Error("Invalid local weight data");
+      }
+      meta.put({
+        id: WEIGHT_MEASUREMENTS_KEY,
+        value: importWeightMeasurements(local, backup.weightMeasurements),
       });
     }
     if (backup.bodyLabArchive) {

@@ -46,6 +46,7 @@ import { loadBodyLabArchive } from "../lib/bodylab-migration-db";
 import { schedulePrivateAutobackup } from "../lib/private-autobackup";
 import { restoreTrainingLabBackup } from "../lib/backup-db";
 import { loadWaistMeasurements } from "../lib/waist-db";
+import { loadWeightMeasurements } from "../lib/weight-db";
 import { localDayKey, todayKey } from "../lib/day";
 import { uid } from "../lib/uid";
 import { unassignedTodaySets } from "../lib/session-identity";
@@ -924,11 +925,11 @@ export function TrainingLabProvider({ children }: { children: ReactNode }) {
    */
   const exportBackup = useCallback(
     async (): Promise<string> => {
-      const [waistMeasurements, bodyLabArchive] = await Promise.all([
-        loadWaistMeasurements(), loadBodyLabArchive(),
+      const [waistMeasurements, weightMeasurements, bodyLabArchive] = await Promise.all([
+        loadWaistMeasurements(), loadWeightMeasurements(), loadBodyLabArchive(),
       ]);
       return JSON.stringify(buildBackup({
-        sets, sessions, health, settings, decisionModel: model, waistMeasurements,
+        sets, sessions, health, settings, decisionModel: model, waistMeasurements, weightMeasurements,
         ...(bodyLabArchive ? { bodyLabArchive } : {}),
       }), null, 2);
     },
@@ -954,7 +955,7 @@ export function TrainingLabProvider({ children }: { children: ReactNode }) {
         setSets(restored.sets);
         setSessions(restored.sessions);
         setHealth(restored.health);
-        if (parsed.backup.waistMeasurements || parsed.backup.bodyLabArchive) void schedulePrivateAutobackup();
+        if (parsed.backup.waistMeasurements || parsed.backup.weightMeasurements || parsed.backup.bodyLabArchive) void schedulePrivateAutobackup();
         if (parsed.backup.decisionModel) setModel(parsed.backup.decisionModel);
         if (restored.settings) {
           setSettings(restored.settings);
@@ -970,7 +971,7 @@ export function TrainingLabProvider({ children }: { children: ReactNode }) {
         ok: true,
         message: tInterp("backup.restored", {
           n: parsed.backup.sets.length,
-        }),
+        }) + (parsed.dropped > 0 ? ` ${tInterp("backup.dropped", { n: parsed.dropped })}` : ""),
       };
     },
     [],

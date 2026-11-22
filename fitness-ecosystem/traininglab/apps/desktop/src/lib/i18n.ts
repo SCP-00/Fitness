@@ -331,12 +331,16 @@ const DICT: Record<string, { en: string; es: string }> = {
   },
   "backup.restore": { en: "Restore backup", es: "Restaurar copia" },
   "backup.hint": {
-    en: "Series, sessions, health records, settings and the local model. Restoring merges by id — it never deletes what is already here.",
-    es: "Series, sesiones, salud, ajustes y modelo local. Restaurar fusiona por id: nunca borra lo que ya tienes.",
+    en: "Sets, sessions, measurements, settings and the local model. Restoring merges by id — it never deletes what is already here.",
+    es: "Series, sesiones, medidas, ajustes y modelo local. Restaurar fusiona por id: nunca borra lo que ya tienes.",
   },
   "backup.restored": {
     en: "Backup read: {n} sets merged.",
     es: "Copia leída: {n} series fusionadas.",
+  },
+  "backup.dropped": {
+    en: "Invalid records skipped: {n}.",
+    es: "Registros inválidos omitidos: {n}.",
   },
   "backup.error.app": {
     en: "That file is not a TrainingLab backup.",

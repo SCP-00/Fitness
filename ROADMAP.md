@@ -8,6 +8,8 @@
 
 > **2026-11-21 (T05.2).** La rama local de paridad añade la comparación de medidas archivadas de BodyLab en Progreso. La [matriz de paridad](fitness-ecosystem/docs/PARIDAD_BODYLAB_TRAININGLAB.md) mantiene el diagnóstico y las funciones pendientes.
 
+> **2026-11-21 (T05.4).** En la rama local de paridad se integra peso corporal privado, importación confirmada desde BodyLab y copias manual/automática versionadas. El timestamp de BodyLab se muestra como fecha de registro del archivo porque no conserva el día elegido. Falta CI completo e instalador.
+
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
 > terminar** (marcar hecho con fecha, añadir lo descubierto, reordenar).

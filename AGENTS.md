@@ -152,6 +152,13 @@ Verified 2026-10-05 (g): **los cuatro jobs de `.github/workflows/ci.yml` reprodu
 
 **Design consolidation 2026-11-07 (owner order).** Seven design/interface documents were retired: `UI_DESIGN.md`, `TRAININGLAB_UI_PLAN.md`, `plan_evaluacion_qa_ui_ux.md`, `REDESIGN_STORM.md`, `INTERFACE_REPORT_2026-10-16.md`, `FRONTEND_UX_PLAN_2026-11-06.md` and `REPORTE.md` (root). (The earlier 2026-10-09 note claimed some of these were already deleted; they were still in the tree, so this round actually removed them.) **The live design authority is now `fitness-ecosystem/docs/DESIGN_DECISIONS_2026-11-07.md`**: competitive analysis, current diagnosis, 12 interface invariants, screen decisions, P0/P1/P2, acceptance criteria and the open owner gates. Research, architecture, product, testing, MCP, decisions, handoffs, screenshots and `docs/reference/` were kept on purpose; `plan_optimizacion_ecosistema.md`, `PLAN_CSV_SQLITE_CLI.md` and `plan_ejecucion_llm_coach_qwen.md` are technical plans, not UI specs. BodyLab stays frozen.
 
+## Model routing for orchestration
+
+- At the start of a substantial task, recommend the model that fits its scope and explain the reason briefly. Use **GPT-6 Luna** as the economical default for narrow work with an explicit contract and mechanical acceptance: bounded file edits, focused tests, inventories, summaries, and routine follow-up.
+- Recommend **GPT-6.2 Sol** for competing data contracts, ambiguous requirements, cross-app/layer integration, migrations or backups, architecture/frontend direction, scientific or safety claims, difficult debugging, and publication/release consequences. Stronger synthesis does not replace tests, evidence, or owner approval.
+- “Freebuff” means the Codebuff agent/platform here. Treat both names as one actor. Never assign OpenCode a card already assigned to Freebuff/Codebuff. Every agent order names its base SHA, branch/worktree, owned files, exclusions, fixture, stop rule, and exact checks. OpenCode may use subagents for independent read-only QA or separate file sets; use a fixed SHA and prevent overlapping edits.
+- If Luna meets the same blocker twice, the contract changes, or review finds a data-loss/compatibility risk, stop and recommend escalation to Sol with the evidence. The owner makes the final model choice. Do not claim visibility into the owner's quota or exact token use.
+
 ## Agent session handoff (required)
 
 - At session start, read `knowledge.md`, this file, the relevant architecture/product plan, and `ROADMAP.md` when the task affects roadmap work.

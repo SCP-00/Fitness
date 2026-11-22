@@ -26,7 +26,13 @@ describe("isWeightMeasurement", () => {
 
   it("rejects out-of-range, non-numeric, impossible and untraceable rows", () => {
     const row = { id: "w1", day: "2026-11-20", kg: 78.4 };
-    for (const kg of [29.9, 250.1, Number.NaN, Number.POSITIVE_INFINITY, "78,4"])
+    for (const kg of [
+      29.9,
+      250.1,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      "78,4",
+    ])
       expect(isWeightMeasurement({ ...row, kg })).toBe(false);
     expect(isWeightMeasurement({ ...row, id: "" })).toBe(false);
     expect(isWeightMeasurement({ ...row, day: "2026-02-30" })).toBe(false);
@@ -74,10 +80,10 @@ describe("archivedWeightCandidates", () => {
           method: "scale",
         },
         {
-          id: "bad-unit",
+          id: "lbs-1",
           type: "weight",
           unit: "lbs",
-          value: 80,
+          value: 176.4,
           timestamp: "2026-11-20T12:00:00.000Z",
           method: "manual",
         },
@@ -92,9 +98,10 @@ describe("archivedWeightCandidates", () => {
       ],
       fixedNow,
     );
-    expect(candidates.map((row) => row.id)).toEqual(["kg-1", "lb-1"]);
+    expect(candidates.map((row) => row.id)).toEqual(["kg-1", "lb-1", "lbs-1"]);
     expect(candidates.map((row) => row.day)).toEqual([
       "2026-11-18",
+      "2026-11-20",
       "2026-11-20",
     ]);
   });
@@ -123,6 +130,7 @@ describe("archivedWeightCandidates", () => {
     expect(candidate.day).toBe("2026-11-20");
     expect(candidate.originalValue).toBe(176.4);
     expect(candidate.originalUnit).toBe("lb");
+    expect(candidate.archivedTimestamp).toBe("2026-11-20T12:00:00.000Z");
 
     // Real formatWeight rounds to one decimal with en-US separators: the card's
     // "80,01 kg" is not what this function prints.
@@ -146,6 +154,25 @@ describe("archivedWeightCandidates", () => {
     );
     expect(rows).toHaveLength(1);
     expect(rows[0].id).toBe("photo-1");
+  });
+
+  it("preserves the timestamp from BodyLab's declared lbs unit", () => {
+    const [candidate] = archivedWeightCandidates(
+      [
+        {
+          id: "lbs-row",
+          type: "weight",
+          unit: "lbs",
+          value: 176.4,
+          timestamp: "2026-11-20T07:12:00.000Z",
+          method: "manual",
+        },
+      ],
+      fixedNow,
+    );
+    expect(candidate.kg).toBe(176.4 / LB_PER_KG);
+    expect(candidate.originalUnit).toBe("lbs");
+    expect(candidate.archivedTimestamp).toBe("2026-11-20T07:12:00.000Z");
   });
 
   it("drops future rows against the injected now", () => {

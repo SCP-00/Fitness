@@ -21,12 +21,14 @@
 
 import type { DecisionModel, Readiness } from "@fitness/bodylab-training";
 import { isWaistMeasurement, type WaistMeasurement } from "./waist";
+import { isWeightMeasurement, type WeightMeasurement } from "./weight";
 import { parseBodyLabArchive, type BodyLabArchive } from "./bodylab-migration";
 import type { HealthRecord } from "./shared";
 import type { TLSet, TLSession, TLSettingsData } from "./types";
 
 export const BACKUP_APP = "traininglab";
-export const BACKUP_VERSION = 1;
+export const LEGACY_BACKUP_VERSION = 1;
+export const BACKUP_VERSION = 2;
 
 /**
  * One row of the plan the app is *showing* today, published for the agent
@@ -76,6 +78,7 @@ export interface TrainingLabBackup {
    *  user's own exports — every consumer must treat it as optional. */
   mirror?: TrainingLabMirror | null;
   waistMeasurements?: WaistMeasurement[];
+  weightMeasurements?: WeightMeasurement[];
   bodyLabArchive?: BodyLabArchive;
 }
 
@@ -87,6 +90,7 @@ export interface BackupSource {
   decisionModel: DecisionModel | null;
   mirror?: TrainingLabMirror | null;
   waistMeasurements?: WaistMeasurement[];
+  weightMeasurements?: readonly WeightMeasurement[];
   bodyLabArchive?: BodyLabArchive;
 }
 
@@ -96,14 +100,21 @@ export function buildBackup(
 ): TrainingLabBackup {
   return {
     app: BACKUP_APP,
-    version: BACKUP_VERSION,
+    version: source.weightMeasurements?.length
+      ? BACKUP_VERSION
+      : LEGACY_BACKUP_VERSION,
     exportedAt: now.toISOString(),
     sets: [...source.sets],
     sessions: [...source.sessions],
     health: [...source.health],
     settings: source.settings ?? null,
     decisionModel: source.decisionModel ?? null,
-    ...(source.waistMeasurements?.length ? { waistMeasurements: source.waistMeasurements } : {}),
+    ...(source.waistMeasurements?.length
+      ? { waistMeasurements: source.waistMeasurements }
+      : {}),
+    ...(source.weightMeasurements?.length
+      ? { weightMeasurements: [...source.weightMeasurements] }
+      : {}),
     ...(source.bodyLabArchive ? { bodyLabArchive: source.bodyLabArchive } : {}),
     ...(source.mirror ? { mirror: source.mirror } : {}),
   };
@@ -123,6 +134,7 @@ export type BackupError =
   | "wrong-app"
   | "no-version"
   | "future-version"
+  | "weight-version-required"
   | "missing-arrays";
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -181,23 +193,49 @@ export function parseBackup(text: string): BackupParseResult {
   ) {
     return { ok: false, error: "missing-arrays" };
   }
+  if (
+    raw.version === LEGACY_BACKUP_VERSION &&
+    raw.weightMeasurements !== undefined
+  ) {
+    return { ok: false, error: "weight-version-required" };
+  }
+  if (raw.version >= BACKUP_VERSION && !Array.isArray(raw.weightMeasurements)) {
+    return { ok: false, error: "missing-arrays" };
+  }
 
-  const archive = raw.bodyLabArchive === undefined ? null : parseBodyLabArchive(raw.bodyLabArchive);
-  if (raw.bodyLabArchive !== undefined && !archive) return { ok: false, error: "not-object" };
+  const archive =
+    raw.bodyLabArchive === undefined
+      ? null
+      : parseBodyLabArchive(raw.bodyLabArchive);
+  if (raw.bodyLabArchive !== undefined && !archive)
+    return { ok: false, error: "not-object" };
   const waist = raw.waistMeasurements;
-  if (waist !== undefined && (!Array.isArray(waist) || !waist.every(isWaistMeasurement))) {
+  if (
+    waist !== undefined &&
+    (!Array.isArray(waist) || !waist.every(isWaistMeasurement))
+  ) {
     return { ok: false, error: "not-object" };
   }
+  const rawWeights = raw.weightMeasurements;
+  const weights = Array.isArray(rawWeights)
+    ? rawWeights.filter(isWeightMeasurement)
+    : undefined;
   const sets = raw.sets.filter(isRestorableSet);
   return {
     ok: true,
-    dropped: raw.sets.length - sets.length,
+    dropped:
+      raw.sets.length -
+      sets.length +
+      (Array.isArray(rawWeights)
+        ? rawWeights.length - (weights?.length ?? 0)
+        : 0),
     backup: {
       app: BACKUP_APP,
       version: raw.version,
       exportedAt: typeof raw.exportedAt === "string" ? raw.exportedAt : "",
       sets,
       ...(waist ? { waistMeasurements: waist } : {}),
+      ...(weights ? { weightMeasurements: weights } : {}),
       ...(archive ? { bodyLabArchive: archive } : {}),
       sessions: raw.sessions.filter(isRestorableSession),
       health: raw.health.filter(isRestorableHealth),
