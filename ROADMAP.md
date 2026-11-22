@@ -20,7 +20,7 @@
 
 > **2026-11-22 (nueva distribución).** El dueño fijó seis referencias de escritorio para el rediseño de TrainingLab. Se conserva grafito y cobre y el plan maestro incorpora la nueva navegación, las pantallas, la Antropometría y las entregas de OpenCode.
 
-> **2026-11-22 (ronda de arranque).** OpenCode recibe T03.1, prototipo navegable de Inicio. Freebuff prepara el inventario de datos y recursos para T03.3 en paralelo. Sol integra los resultados y coordina la siguiente ronda.
+> **2026-11-22 (revisión del rediseño).** OpenCode entregó el prototipo T03.1 en `a700c66`. Inicio está disponible para revisión visual. Medidas requiere corregir el punto anatómico y la presentación de la fecha. El [inventario de Freebuff](fitness-ecosystem/docs/T03-3_INVENTARIO_MEDIDAS.md) quedó incorporado en `3f5e9a6` para preparar T03.3.
 
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al

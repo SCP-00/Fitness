@@ -4409,3 +4409,10 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 - **OpenCode · T03.1.** Rama \`opencode/t03-1-inicio-prototipo\`, worktree \`worktrees/t03-1-inicio-prototipo\`. Entrega limitada a \`fitness-ecosystem/docs/prototypes/traininglab-t03-1/\` y al relevo de su rama. Probar shell e Inicio con datos sintéticos en 1440 × 900, 1280 × 720 y 390 × 844. El prototipo vive en documentación.
 - **Freebuff · preparación de T03.3.** Rama \`freebuff/t03-3-inventario-medidas\`, worktree \`worktrees/t03-3-inventario-medidas\`. Entrega \`fitness-ecosystem/docs/T03-3_INVENTARIO_MEDIDAS.md\` y relevo. Distinguir funcionalidades reutilizables, huecos y recursos listos o pendientes de revisión. La integración de Medidas depende de esta auditoría y del shell.
 - **Verificación.** \`git worktree list\` confirmó ambas ramas en \`24139ba\`. Cambio documental de coordinación.
+
+## 2026-11-22 (c) — Revisión del prototipo e inventario de Medidas
+
+- **Resultado.** Inventario de Freebuff incorporado como 3f5e9a6 desde f9565bb. Prototipo de OpenCode en a700c66, rama opencode/t03-1-inicio-prototipo, disponible para el dueño. El código de producto sigue en su estado anterior.
+- **Verificación de Sol.** Ambos worktrees limpios y git diff --check 24139ba HEAD con exit 0. Inspección de las capturas de Inicio en Chromium a 1440 × 900, 1280 × 720 y 390 × 844 y de Medidas a 1440 × 900. Las comprobaciones interactivas corresponden a verificar.mjs, ejecutado por OpenCode.
+- **Hallazgo.** La guía del prototipo de cintura cita la última costilla. El catálogo compartido fija ombligo en hombres y el punto más estrecho del torso en mujeres para el método que usa BodyLab. La fecha visible aparece como 11/22/2026 en español. El enlace a la referencia en el README del prototipo también necesita un nivel adicional.
+- **Siguiente paso.** OpenCode corrige esos puntos en su rama, regenera capturas y deja listo el candidato para aprobación visual. Freebuff contrasta la colisión de hombros y prepara el caso de aceptación de peso desde la persistencia actual sin cambiar esquemas. Integrar el prototipo tras la revisión del dueño.
