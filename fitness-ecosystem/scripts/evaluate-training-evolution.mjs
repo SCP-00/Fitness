@@ -65,6 +65,14 @@ function isBetween(day, from, to) {
   return day >= from && day <= to;
 }
 
+/** Whole days from `fromDay` to `toDay` (positive when `toDay` is later). */
+function daysBetween(fromDay, toDay) {
+  return Math.round(
+    (Date.parse(`${toDay}T00:00:00Z`) - Date.parse(`${fromDay}T00:00:00Z`)) /
+      86400000,
+  );
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Small maths
 // ─────────────────────────────────────────────────────────────────────────────
@@ -850,8 +858,15 @@ function benchSquat({
   };
 }
 
-function buildFixture({ week, exercises = BASE_FIXTURE, goals, weeks = 8 }) {
-  const start = BASE_FROM;
+function buildFixture({
+  week,
+  exercises = BASE_FIXTURE,
+  goals,
+  weeks = 8,
+  start = BASE_FROM,
+  from = BASE_FROM,
+  until = TODAY,
+}) {
   const sets = [];
   const sessions = [];
   const weeklySets = Object.values(week)
@@ -863,7 +878,7 @@ function buildFixture({ week, exercises = BASE_FIXTURE, goals, weeks = 8 }) {
     const weekStart = addDays(start, 7 * w);
     for (const [weekday, items] of Object.entries(week)) {
       const day = addDays(weekStart, Number(weekday));
-      if (day < BASE_FROM || day > TODAY) continue;
+      if (day < from || day > until) continue;
       const recent = day >= RECENT_FROM;
       const daySets = [];
       let minute = 600;
@@ -1020,6 +1035,76 @@ function moveSession(input, fromDay, toDay, minuteOfDay = 600) {
   return { ...input, sets, sessions };
 }
 
+/**
+ * Read the same log as of an earlier date. The window constants stay fixed, so
+ * the log is shifted forward by the gap: what happened on `asOf` lands on TODAY,
+ * the 27 days before it land in the recent window, and anything after `asOf` is
+ * pushed past TODAY, where `collectRows` drops it — it had not happened yet.
+ * Goals shift with it, so a version's effective date keeps its distance.
+ */
+function replayAsOf(input, asOf) {
+  const shift = daysBetween(asOf, TODAY);
+  if (shift === 0) return input;
+  const moveIso = (iso) =>
+    new Date(Date.parse(iso) + shift * 86400000).toISOString();
+  const bodyMassByDay = input.bodyMassByDay
+    ? Object.fromEntries(
+        Object.entries(input.bodyMassByDay).map(([day, value]) => [
+          addDays(day, shift),
+          value,
+        ]),
+      )
+    : undefined;
+  return {
+    ...input,
+    sets: input.sets.map((set) => ({
+      ...set,
+      timestamp: moveIso(set.timestamp),
+    })),
+    sessions: input.sessions.map((session) => ({
+      ...session,
+      startedAt: moveIso(session.startedAt),
+      completedAt: moveIso(session.completedAt),
+    })),
+    goals: (input.goals ?? []).map((goal) => ({
+      ...goal,
+      from: addDays(goal.from, shift),
+    })),
+    bodyMassByDay,
+  };
+}
+
+function evaluateAsOf(input, asOf) {
+  return evaluateIndex(replayAsOf(input, asOf));
+}
+
+/** One row of a by-date replay: the components plus how much evidence is left. */
+function replayReading(input, asOf) {
+  const shifted = replayAsOf(input, asOf);
+  const result = evaluateIndex(shifted);
+  const scored = result.performance.details.filter(
+    (detail) => detail.status === "scored",
+  );
+  const scoredKeys = new Set(scored.map((detail) => detail.key));
+  const comparableDays = new Set();
+  for (const row of result.rows) {
+    if (row.day < RECENT_FROM) continue;
+    if (!scoredKeys.has(`${row.exerciseId}::${row.variant}`)) continue;
+    comparableDays.add(row.day);
+  }
+  const last = result.rows.reduce((acc, row) => (row.day > acc ? row.day : acc), "");
+  return {
+    result,
+    scored: scored.length,
+    excluded: result.performance.details.filter(
+      (detail) => detail.status === "excluded",
+    ).length,
+    comparableDays: comparableDays.size,
+    sinceLast: last ? daysBetween(last, TODAY) : null,
+    goals: goalComparison(shifted.goals),
+  };
+}
+
 /** Rewrite the bench working sets of the recent window (same ids, new load/reps). */
 function withBenchSets(input, weight, reps) {
   return {
@@ -1084,6 +1169,71 @@ function manualFixture(entries, { exercises = BASE_FIXTURE, goals = [] } = {}) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const baseline = () => buildFixture({ week: benchSquat() });
+
+/**
+ * 40 days without logging and a gradual return. Fourteen weeks of history from
+ * 2026-07-06 make both 28-day windows have data at every as-of date of the
+ * replay; the last pre-pause session is 2026-10-09, the gap runs 2026-10-10 →
+ * 2026-11-18, and the return is one lighter session on 2026-11-19 and a second
+ * one back at the old load on 2026-11-21.
+ */
+function fortyDayPauseFixture() {
+  const week = {
+    0: [item("bench", 3, { weight: 60, reps: 8 }, { weight: 60, reps: 8 })],
+    1: [item("squat", 3, { weight: 100, reps: 10 }, { weight: 100, reps: 10 })],
+    3: [item("bench", 3, { weight: 60, reps: 8 }, { weight: 60, reps: 8 })],
+    4: [item("squat", 3, { weight: 100, reps: 10 }, { weight: 100, reps: 10 })],
+  };
+  const history = buildFixture({
+    week,
+    weeks: 14,
+    start: "2026-07-06",
+    from: "2026-07-06",
+    goals: [{ from: "2026-07-01", daysPerWeek: 4, setsPerWeek: 12 }],
+  });
+  const first = addSession(
+    history,
+    "2026-11-19",
+    [
+      { id: "bench", sets: 3, weight: 55, reps: 8 },
+      { id: "squat", sets: 3, weight: 90, reps: 10 },
+    ],
+    600,
+  );
+  return addSession(
+    first,
+    "2026-11-21",
+    [
+      { id: "bench", sets: 3, weight: 60, reps: 8 },
+      { id: "squat", sets: 3, weight: 100, reps: 10 },
+    ],
+    600,
+  );
+}
+
+/**
+ * The same sessions and sets throughout; only the goal changes, on 2026-11-09.
+ * Twenty weeks from 2026-07-06 so a replay can start before the change with
+ * both windows populated. The goal versions are the candidate contract: the
+ * product stores a single `daysPerWeek` and no weekly set goal.
+ */
+function sameLogGoalFixture() {
+  const week = {
+    0: [item("bench", 3, { weight: 60, reps: 8 }, { weight: 60, reps: 8 })],
+    1: [item("squat", 3, { weight: 100, reps: 10 }, { weight: 100, reps: 10 })],
+    3: [item("bench", 3, { weight: 60, reps: 8 }, { weight: 60, reps: 8 })],
+  };
+  return buildFixture({
+    week,
+    weeks: 20,
+    start: "2026-07-06",
+    from: "2026-07-06",
+    goals: [
+      { from: "2026-07-01", daysPerWeek: 4, setsPerWeek: 16 },
+      { from: "2026-11-09", daysPerWeek: 3, setsPerWeek: 9 },
+    ],
+  });
+}
 
 const SCENARIOS = [
   {
@@ -1255,6 +1405,14 @@ const SCENARIOS = [
     expect: { p: null, c: 0, v: 0, index: null },
     notes:
       "C y V son 0 porque hay meta y no registros; P es hueco, no cero: no hay evidencia comparable.",
+  },
+  {
+    id: "pause_40_return",
+    title: "40 días sin registrar y vuelta gradual (2026-11-19 y 2026-11-21)",
+    build: fortyDayPauseFixture,
+    expect: { p: 27.08, c: 12.5, v: 25, index: 23.13 },
+    notes:
+      "La vuelta es más ligera que la base (55 y 60 kg de banca; 90 y 100 de sentadilla): P lee −4,17 % y −5 % frente a un historial previo a la pausa, y C/V solo cuentan dos días. El total vuelve a publicarse, pero a 23,13, no cerca de los 70 de antes.",
   },
   {
     id: "goal_change",
@@ -1451,6 +1609,14 @@ const SCENARIOS = [
     expect: { p: 50, c: 92.31, v: 83.72, index: 65.635 },
     notes:
       "El primer bloque de la ventana conserva 4/16 y los tres siguientes usan 3/9: el índice queda en 65,64, entre 57,19 (meta vieja) y 70,00 (meta nueva aplicada a todo).",
+  },
+  {
+    id: "goal_change_same_log",
+    title: "Cambio de meta con las mismas sesiones y series (4/16 → 3/9 desde 2026-11-09)",
+    build: sameLogGoalFixture,
+    expect: { p: 50, c: 85.71, v: 72, index: 62.23 },
+    notes:
+      "El registro no cambia: 180 series de trabajo y 60 sesiones en las dos versiones. Solo cambia la meta, y el total sube de 57,19 a 62,23 sin una repetición más.",
   },
   {
     id: "partial_2days",
@@ -1794,6 +1960,204 @@ function run() {
     results.get("sets_above_change").result.performance.value === 50 &&
       results.get("sets_below_3to5").result.performance.value === 50,
     "3 → 5 series idénticas: P queda igual en ambas metas",
+  );
+  console.log("");
+
+  // 40 days off and a gradual return: the same log read as of each date.
+  console.log("Pausa de 40 días y vuelta gradual · la misma historia leída por fecha");
+  const pauseInput = results.get("pause_40_return").input;
+  const pauseDates = [
+    "2026-10-09",
+    "2026-10-25",
+    "2026-11-01",
+    "2026-11-02",
+    "2026-11-05",
+    "2026-11-15",
+    "2026-11-19",
+    "2026-11-21",
+  ];
+  const pauseReadings = pauseDates.map((day) => ({
+    day,
+    ...replayReading(pauseInput, day),
+  }));
+  console.log(
+    "  fecha · P · C · V · índice · ejercicios comparables · días comparables · días desde el último registro",
+  );
+  for (const row of pauseReadings) {
+    console.log(
+      `  ${row.day} · ${show(row.result.performance.value)} · ${show(
+        row.result.continuity,
+      )} · ${show(row.result.volume)} · ${show(
+        row.result.index,
+      )} · ${row.scored} · ${row.comparableDays} · ${show(row.sinceLast)}`,
+    );
+  }
+  const loggedDays = [
+    ...new Set(collectRows(pauseInput).map((row) => row.day)),
+  ].sort();
+  let longestGap = 0;
+  let gapStart = null;
+  for (let i = 1; i < loggedDays.length; i += 1) {
+    const gap = daysBetween(loggedDays[i - 1], loggedDays[i]) - 1;
+    if (gap > longestGap) {
+      longestGap = gap;
+      gapStart = addDays(loggedDays[i - 1], 1);
+    }
+  }
+  const beforePause = pauseReadings.find((row) => row.day === "2026-10-09");
+  const duringPause = pauseReadings.find((row) => row.day === "2026-11-01");
+  const afterCoverage = pauseReadings.find((row) => row.day === "2026-11-02");
+  const emptyWindow = pauseReadings.find((row) => row.day === "2026-11-15");
+  const firstReturn = pauseReadings.find((row) => row.day === "2026-11-19");
+  const secondReturn = pauseReadings.find((row) => row.day === "2026-11-21");
+  console.log(
+    `  hueco real: ${longestGap} días sin una sola serie desde ${gapStart} · antes de la pausa el total era ${show(
+      beforePause.result.index,
+    )}`,
+  );
+  console.log(
+    `  Ejemplo engañoso: el 2026-11-01 llevan ${duringPause.sinceLast} días sin registrar y el total sigue publicándose en ${show(
+      duringPause.result.index,
+    )} porque P (${show(
+      duringPause.result.performance.value,
+    )}) se calcula con series de hace más de tres semanas.`,
+  );
+  check(
+    "pausa_40_sin_registro",
+    longestGap === 40,
+    `hueco de ${longestGap} días desde ${gapStart}`,
+  );
+  check(
+    "pausa_40_p_helado",
+    duringPause.result.performance.value === 50 && duringPause.sinceLast === 23,
+    `P ${show(duringPause.result.performance.value)} con el último registro ${duringPause.sinceLast} días antes`,
+  );
+  check(
+    "pausa_40_base_perdida",
+    afterCoverage.result.performance.value === null &&
+      afterCoverage.result.index === null &&
+      emptyWindow.result.continuity === 0 &&
+      emptyWindow.result.volume === 0,
+    "sin 2 días por ejercicio P se va a hueco y no hay total; C y V pueden ser 0",
+  );
+  check(
+    "pausa_40_total_vuelve",
+    firstReturn.result.index === null &&
+      secondReturn.result.index !== null &&
+      matches(secondReturn.result.index, 23.13),
+    `una sesión → sin total; dos sesiones → índice ${show(secondReturn.result.index)}`,
+  );
+  check(
+    "pausa_40_vuelta_no_es_mejora",
+    secondReturn.result.performance.value < 50 &&
+      secondReturn.result.index < beforePause.result.index,
+    `P ${show(secondReturn.result.performance.value)} e índice ${show(
+      secondReturn.result.index,
+    )} frente a ${show(beforePause.result.performance.value)} y ${show(
+      beforePause.result.index,
+    )} antes de la pausa`,
+  );
+  console.log("");
+
+  // Goal change on an unchanged log: the same sessions, read by date.
+  console.log("Cambio de meta con las mismas sesiones y series · lectura por fecha");
+  const goalSameInput = results.get("goal_change_same_log").input;
+  const goalV1 = evaluateIndex({
+    ...goalSameInput,
+    goals: [{ from: "2026-07-01", daysPerWeek: 4, setsPerWeek: 16 }],
+  });
+  const goalV2 = results.get("goal_change_same_log").result;
+  console.log(
+    `  mismo registro en las dos lecturas: ${goalSameInput.sets.length} series · ${goalSameInput.sessions.length} sesiones`,
+  );
+  console.log(
+    `  meta 4/16 en todo el periodo: P ${show(goalV1.performance.value)} · C ${show(
+      goalV1.continuity,
+    )} · V ${show(goalV1.volume)} · I ${show(goalV1.index)}`,
+  );
+  console.log(
+    `  meta 4/16 → 3/9 desde 2026-11-09: P ${show(goalV2.performance.value)} · C ${show(
+      goalV2.continuity,
+    )} · V ${show(goalV2.volume)} · I ${show(goalV2.index)}`,
+  );
+  const goalDates = [
+    "2026-10-25",
+    "2026-11-08",
+    "2026-11-09",
+    "2026-11-15",
+    "2026-11-22",
+  ];
+  const goalReadings = goalDates.map((day) => ({
+    day,
+    ...replayReading(goalSameInput, day),
+  }));
+  console.log(
+    "  fecha · P · C · V · índice · ejercicios comparables · días comparables · meta base / reciente · ¿comparable?",
+  );
+  for (const row of goalReadings) {
+    console.log(
+      `  ${row.day} · ${show(row.result.performance.value)} · ${show(
+        row.result.continuity,
+      )} · ${show(row.result.volume)} · ${show(row.result.index)} · ${
+        row.scored
+      } · ${row.comparableDays} · ${row.goals.base.join(" → ")} / ${row.goals.recent.join(
+        " → ",
+      )} · ${row.goals.changed ? "no" : "sí"}`,
+    );
+  }
+  const goalBefore = goalReadings.find((row) => row.day === "2026-11-08");
+  const goalOn = goalReadings.find((row) => row.day === "2026-11-09");
+  const goalAfter = goalReadings.find((row) => row.day === "2026-11-15");
+  const goalNow = goalReadings.find((row) => row.day === "2026-11-22");
+  console.log(
+    `  La meta rige desde 2026-11-09, pero un bloque se juzga con la meta vigente al inicio del bloque: el 11-09 los cuatro bloques siguen en 4/16 y el índice no se mueve (${show(
+      goalOn.result.index,
+    )}). El primer bloque que empieza después del cambio entra el 2026-11-15 (${show(
+      goalAfter.result.index,
+    )}).`,
+  );
+  check(
+    "meta_mismo_registro",
+    goalV1.rows.length === goalV2.rows.length &&
+      goalV1.rows.every((row, index) => row.id === goalV2.rows[index]?.id),
+    `mismas ${goalV1.rows.length} series de trabajo y ${goalSameInput.sessions.length} sesiones en las dos lecturas`,
+  );
+  check(
+    "meta_solo_suben_c_v",
+    goalV1.performance.value === goalV2.performance.value &&
+      goalV2.continuity > goalV1.continuity &&
+      goalV2.volume > goalV1.volume &&
+      goalV2.index > goalV1.index,
+    `P ${show(goalV2.performance.value)} igual; C ${show(
+      goalV1.continuity,
+    )} → ${show(goalV2.continuity)}; V ${show(goalV1.volume)} → ${show(
+      goalV2.volume,
+    )}`,
+  );
+  check(
+    "meta_replay_p_constante",
+    goalReadings.every((row) => row.result.performance.value === 50),
+    "P = 50 en las cinco fechas: el registro no cambia",
+  );
+  check(
+    "meta_bloque_anclado",
+    matches(goalOn.result.index, goalBefore.result.index),
+    `el índice no se mueve el día del cambio (${show(
+      goalBefore.result.index,
+    )} → ${show(goalOn.result.index)})`,
+  );
+  check(
+    "meta_replay_total_sube",
+    goalAfter.result.index > goalBefore.result.index &&
+      goalNow.result.index > goalAfter.result.index,
+    `${show(goalBefore.result.index)} → ${show(
+      goalAfter.result.index,
+    )} → ${show(goalNow.result.index)} sin tocar el registro`,
+  );
+  check(
+    "meta_comparable_marcada",
+    goalBefore.goals.changed === false && goalNow.goals.changed === true,
+    "antes del cambio las dos ventanas comparten 4/16; después, base 4/16 y reciente 4/16 → 3/9",
   );
   console.log("");
 
