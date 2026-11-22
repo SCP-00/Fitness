@@ -159,7 +159,7 @@ export function ProgressPerformanceCard({
 
     if (!originDay.current) return;
     const card = cardRef.current;
-    const origin = card?.querySelector<HTMLTableRowElement>(
+    const origin = card?.querySelector<HTMLButtonElement>(
       `[data-origin-day="${CSS.escape(originDay.current)}"]`,
     );
     originDay.current = null;
@@ -254,6 +254,13 @@ export function ProgressPerformanceCard({
           </p>
         ) : openSession ? (
           <div ref={detailRef} tabIndex={-1} data-testid="u3-session-detail">
+            <button
+              type="button"
+              onClick={() => setOpenSessionId(null)}
+              className="mb-2 min-h-11 text-sm text-[var(--tl-accent)] underline"
+            >
+              Volver al resumen
+            </button>
             <p className="text-xs text-[var(--tl-text-secondary)] mb-3">
               Sesión <code>{openSession.id}</code> · inicio {openSession.startedAt.slice(0, 10)} · carga en {unit}.
             </p>
@@ -291,13 +298,6 @@ export function ProgressPerformanceCard({
                 </tbody>
               </table>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpenSessionId(null)}
-              className="mt-3 text-sm text-[var(--tl-accent)] underline"
-            >
-              Volver al resumen
-            </button>
           </div>
         ) : (
           <>
@@ -334,8 +334,6 @@ export function ProgressPerformanceCard({
                           <tr
                             key={`${day.date}-${source.setId}`}
                             data-testid="u3-performance-row"
-                            data-origin-day={day.date}
-                            tabIndex={-1}
                             className="border-t border-[var(--tl-border)] align-top"
                           >
                             <td className="py-2 pr-2 tabular-nums font-medium">
@@ -363,6 +361,7 @@ export function ProgressPerformanceCard({
                               {source.sessionId && (
                                 <button
                                   type="button"
+                                  data-origin-day={day.date}
                                   onClick={() => {
                                     originDay.current = day.date;
                                     setOpenSessionId(source.sessionId);

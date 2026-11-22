@@ -293,12 +293,11 @@ async function runU3Journey(page: Page): Promise<void> {
   await page.keyboard.press("Tab");
   await expect(perf.getByRole("button", { name: "Volver al resumen" })).toBeFocused();
   await page.keyboard.press("Enter");
-  // 423700d restored focus to the "Ver origen" button; the row itself is the
-  // stable place to come back to (it carries the source set id).
-  await expect(originRow).toBeFocused();
+  await expect(origin).toBeFocused();
   const focusedSetId = await page.evaluate(
     () =>
       document.activeElement
+        ?.closest("tr")
         ?.querySelector('[data-testid="u3-performance-source"]')
         ?.getAttribute("data-set-id") ?? null,
   );
@@ -506,15 +505,17 @@ test("U3 · móvil · demo de ocho semanas: Ver origen → volver conserva ejerc
     expect(sourceId).not.toBeNull();
     await originRow.getByRole("button", { name: "Ver origen" }).click();
     await expect(perf.getByTestId("u3-session-detail")).toBeVisible();
-    await perf.getByRole("button", { name: "Volver al resumen" }).click();
+    const back = perf.getByRole("button", { name: "Volver al resumen" });
+    await expect(back).toBeInViewport({ ratio: 1 });
+    await back.click();
     await expect(exercise).toHaveValue(chosen);
     await expect(period).toHaveAttribute("aria-pressed", "true");
-    // Volver devuelve el foco a la fila de origen, nunca a <body>.
-    await expect(originRow).toBeFocused();
+    await expect(originRow.getByRole("button", { name: "Ver origen" })).toBeFocused();
     const focused = await page.evaluate(() => ({
-      testId: document.activeElement?.getAttribute("data-testid") ?? null,
+      testId: document.activeElement?.closest("tr")?.getAttribute("data-testid") ?? null,
       sourceId:
         document.activeElement
+          ?.closest("tr")
           ?.querySelector('[data-testid="u3-performance-source"]')
           ?.getAttribute("data-set-id") ?? null,
     }));
