@@ -4435,3 +4435,10 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 - **Resultado.** La prueba de Freebuff 7e351f3 se incorporó como 5e02a65 en codex/traininglab-t05-paridad. Registra 78,4 kg, corrige día y valor a 78,1 kg y verifica una sola fila, mismo ID, persistencia tras recarga y contenido de la copia v2. El cambio afecta solo a weight.spec.ts.
 - **Verificación de Sol.** Desde fitness-ecosystem/bodylab/apps/web, pnpm exec playwright test -c playwright.traininglab.config.ts weight.spec.ts dio 4/4 en Chromium a 1440 × 900 y 390 × 844. git diff --check HEAD^ HEAD pasó sobre 5e02a65.
 - **Reanudación.** La revisión visual de Inicio sigue en f607bcd. Tras la revisión del dueño, OpenCode puede preparar la integración del shell. Medidas reutiliza el contrato cubierto por la nueva prueba; hombros conserva su tarjeta independiente.
+
+## 2026-11-22 (g) — Inicio aprobado y órdenes de la revisión
+
+- **Resultado.** El dueño aprobó la distribución de f607bcd y anotó ocho cambios. Se registraron en T03-1_REVISION_FRONTEND.md, plan maestro y hoja de ruta.
+- **OpenCode.** Rama opencode/t03-1-inicio-prototipo, worktree worktrees/t03-1-inicio-prototipo, base f607bcd. Primera pasada en el prototipo, con verificación en 4 tamaños. ZEN, legibilidad, barra lateral, disponibilidad y edición de equipo, anatomía 2D, gráfica y diseño de Mi evolución.
+- **Freebuff.** Worktree nuevo worktrees/t03-1b-indice-evolucion, rama freebuff/t03-1b-indice-evolucion, base 7254270. Propuesta matemática con ejemplos comparables, separada de la implementación de OpenCode.
+- **Verificación.** Git comprobó ambas bases y git diff --cached --check. Entrega documental. El mapa muscular independiente mantiene su aprobación de integración. Próxima acción: revisar las dos entregas y fijar el SHA de implementación de producto.

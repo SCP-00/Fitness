@@ -24,6 +24,8 @@
 
 > **2026-11-22 (candidato visual).** T03.1 está disponible en f607bcd para la revisión del dueño. Las dos correcciones en la maqueta de Medidas están aplicadas. La prueba de corrección de peso sobre la app actual se incorporó en `5e02a65` y pasó en PC y móvil.
 
+> **2026-11-22 (Inicio aprobado).** El dueño aprobó la distribución de T03.1 y dejó ocho ajustes. OpenCode revisa la interfaz y Freebuff prepara el índice de evolución en paralelo. [Tarjetas y criterios](fitness-ecosystem/docs/T03-1_REVISION_FRONTEND.md).
+
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
 > terminar** (marcar hecho con fecha, añadir lo descubierto, reordenar).
