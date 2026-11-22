@@ -30,6 +30,8 @@
 
 > **2026-11-22 (en ejecución).** Las colas vigentes de OpenCode y Freebuff, sus dependencias y los criterios de salida están en el [plan de ejecución](fitness-ecosystem/docs/PLAN_EJECUCION_TRAININGLAB_UNIFICADO.md). El resto de las entradas conserva el historial del proyecto.
 
+> **2026-11-22 (candidato T03).** OpenCode y Freebuff quedaron incorporados en la rama local codex/t03-candidato. Producto verificado en 9a90ba8: pnpm check en verde, 42/42 E2E de TrainingLab y build web. Pendiente revisión visual; el índice y los contratos de datos siguen en evaluación.
+
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
 > terminar** (marcar hecho con fecha, añadir lo descubierto, reordenar).
