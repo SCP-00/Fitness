@@ -18,6 +18,7 @@ import {
   loadWaistMeasurements,
   saveWaistMeasurement,
 } from "../../lib/waist-db";
+import { MeasurementProtocolHint } from "./MeasurementProtocolHint";
 
 export function WaistCard({ firstDay }: { firstDay: string }) {
   const es = getLanguage() === "es";
@@ -166,6 +167,7 @@ export function WaistCard({ firstDay }: { firstDay: string }) {
         <h2 id="waist-title">{es ? "Medir cintura" : "Measure waist"}</h2>
       </div>
       <div className="card-body flex flex-col gap-3">
+        <MeasurementProtocolHint id="waist" es={es} />
         {available.length > 0 && (
           <div className="flex flex-col gap-3">
             <h3>{es ? "Medidas de BodyLab" : "BodyLab measurements"}</h3>
