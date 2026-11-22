@@ -37,6 +37,7 @@ import { summariseSession, type SummarySet } from "../lib/session-summary";
 import { setEditPatch } from "../lib/set-edit";
 import { sessionDeletePlan } from "../lib/session-delete";
 import { ExerciseThumb } from "../features/exercises/ExerciseThumb";
+import { ArchivedMaxEffortsCard } from "../features/stats/ArchivedMaxEffortsCard";
 import { MIcons } from "../ui/mockup-icons";
 import type { TLSet, TLSession } from "../lib/types";
 
@@ -174,6 +175,8 @@ export default function HistoryScreen() {
               : tInterp("hist.pageHint", { n: total })}
           </p>
         </div>
+
+        <ArchivedMaxEffortsCard />
 
         {undo && (
           <div
