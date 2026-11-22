@@ -46,6 +46,7 @@ for (const [width, height] of [
       card.getByText("Hodgdon & Beckett 1984 (US Navy method), F3"),
     ).toBeVisible();
     await expect(card.getByText(/Meter la barriga/)).toBeVisible();
+    await expect(card.getByText(/Por la mañana, en ayunas/)).toBeVisible();
 
     await card.getByLabel("Fecha").fill("2026-11-08");
     await card.getByLabel("Perímetro (cm)").fill("84");
@@ -96,6 +97,7 @@ for (const [width, height] of [
       .filter({ hasText: "How to measure" })
       .click();
     await expect(english.getByText(/Men: at the navel/)).toBeVisible();
+    await expect(english.getByText(/Morning, fasted/)).toBeVisible();
     await expect(
       english.getByText("Hodgdon & Beckett 1984 (US Navy method), F3"),
     ).toBeVisible();

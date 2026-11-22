@@ -1,4 +1,4 @@
-import { protocolFor } from "@fitness/bodylab-measurements";
+import { protocolFor, STANDARD_CONDITIONS } from "@fitness/bodylab-measurements";
 
 /**
  * The protocol behind a tape measurement, as BodyLab states it.
@@ -22,6 +22,8 @@ export function MeasurementProtocolHint({
   const protocol = protocolFor(id);
   if (!protocol) return null;
   const lang = es ? "es" : "en";
+  // The final catalogue entry only applies to paired left/right measurements.
+  const conditions = STANDARD_CONDITIONS.slice(0, -1);
   return (
     <details className="flex flex-col gap-3">
       <summary className="cursor-pointer">
@@ -46,6 +48,16 @@ export function MeasurementProtocolHint({
           </strong>
           <ul>
             {protocol.errors.map((entry) => (
+              <li key={entry.en}>{entry[lang]}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <strong>
+            {es ? "Condiciones de medición" : "Measurement conditions"}
+          </strong>
+          <ul>
+            {conditions.map((entry) => (
               <li key={entry.en}>{entry[lang]}</li>
             ))}
           </ul>
