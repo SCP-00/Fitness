@@ -174,13 +174,15 @@ Se elige **instantáneas** porque es la única colección completa que hoy se co
 
 ## 5. Tarjeta T05.4 — Peso corporal
 
+Esta es la única tarjeta activa de T05.4. El borrador alternativo conservado en `b337daf` aportó la trazabilidad por `sourceId`. La implementación usa un registro privado propio y la copia se amplía en la misma entrega. Así también se pueden recuperar los pesos introducidos en TrainingLab y las correcciones hechas después de importar.
+
 ### Cómo lo registra BodyLab hoy (leído en el código)
 
 - **El peso es una medida, no un campo del perfil.** La sesión guiada abre con el peso como primer paso (`bodylab/apps/web/src/pages/Measure.tsx`, `GUIDED_MEASUREMENTS`), convierte lo tecleado a canónico con `toCanonical` (lb → kg, dos decimales en `bodylab/apps/web/src/lib/constants.ts`) y lo guarda con `addMeasurement` (`bodylab/apps/web/src/pages/Measure.tsx` → `handleSave`).
 - **La fila resultante** (`bodylab/apps/web/src/lib/store.tsx:388`): `{ id: crypto.randomUUID(), profileId, type: "weight", value, unit: "kg", timestamp: new Date().toISOString(), method: "manual", confidence: "high", notes? }`. El archivo privado de TrainingLab ya la conserva tal cual (`lib/archived-measurements.ts`), y `ArchivedMeasurementsCard` ya la muestra como historial de solo lectura.
 - **Dos defectos que la tarjeta no debe heredar.** (1) `timestamp` es el instante de guardado: la fecha y la hora elegidas en la sesión se descartan, así que un peso de ayer queda fechado hoy. (2) `Profile.weight` **no** se actualiza al pesar y `createSnapshot` congela `bodyParameters.weight` desde el perfil (`bodylab/apps/web/src/lib/store.tsx:409`), de modo que una instantánea puede llevar un peso de perfil viejo aunque su lista de medidas tenga el nuevo; el enlace v2 sí toma la última medida (`bodylab/apps/web/src/lib/traininglab-export.ts:288`). BodyLab está congelado: se documenta, no se toca.
 - **Rango publicado:** `weight: { min: 30, max: 250 }` kg (`bodylab/core/measurements/src/model.ts:26`), repetido en `MEASUREMENT_TYPES` (`bodylab/apps/web/src/lib/constants.ts:116`). El alta rápida lo aplica (`getRange`, `bodylab/apps/web/src/pages/Measurements.tsx:83` y `:702`); **la sesión guiada no lo comprueba**. Por eso el lector tiene que validar: una errata de 780 kg no puede convertirse en «tu peso».
-- **El peso no tiene punto anatómico ni lado.** A diferencia de la cintura, comparar dos pesos solo exige kilogramos y una fecha.
+- **El peso no tiene punto anatómico ni lado.** Cada fila conserva el día de medición. Las filas archivadas conservan además su método, que sigue visible al consultar el original.
 
 ### Qué tiene TrainingLab hoy
 
@@ -197,8 +199,15 @@ Se elige **instantáneas** porque es la única colección completa que hoy se co
 | Unidades | `traininglab/.../lib/units.ts` → `toKg`, `fromKg`, `formatWeight` (`LB_PER_KG` exacto) | Guardar kg; mostrar lb si el ajuste lo pide |
 | Persistencia y corrección | patrón `lib/waist-db.ts` | Clave nueva `private-weight-measurements` en `meta`: guardar reemplaza por `id`, importar no pisa |
 | Archivo | `lib/archived-measurements.ts` (ya entregado) | Filtrar `type === "weight"`; convertir lb → kg una sola vez y conservar el original |
-| Copia y restauración | `lib/backup.ts`, `lib/backup-db.ts` (`mergeById`), `lib/private-autobackup.ts` | Campo aditivo `weightMeasurements`, unión por `id` |
-| Consumo | `features/stats/condition.ts` → `weightKgOf` | Peso propio primero, luego payload, luego perfil |
+| Copia y restauración | `lib/backup.ts`, `lib/backup-db.ts`, `lib/private-autobackup.ts` y sus puntos de entrada en el proveedor | `weightMeasurements` en copia manual y automática privada, unión por `id` en la propia transacción |
+| Consumo | `features/stats/condition.ts` → `weightKgOf` | Se mantiene el consumidor actual hasta verificar la comparación de fechas y la procedencia en una tarjeta de integración |
+
+### Contrato de copia y procedencia
+
+- **Unidad y fecha.** La fila gestionada guarda `id`, día local elegido y `kg` a la precisión de la conversión. La coma decimal se interpreta en la frontera de entrada. El redondeo se aplica al presentar. Si se incorpora una fila del archivo, conserva el mismo identificador y un `sourceId` explícito para encontrar el original. Editar la fila gestionada mantiene ID y procedencia. El archivo conserva valor, unidad, método, perfil y fecha originales.
+- **Compatibilidad.** Leer v1 y v2 en ambos formatos. Emitir v2 cuando se incluyan filas de peso y mantener v1 para copias sin peso. Así una versión anterior detecta la copia nueva en vez de aceptarla omitiendo el peso. Probar restauración de copias v1 y v2, detección de una copia solo con peso y recuperación del último valor corregido, incluso cuando el número de filas no cambió.
+- **Reimportación.** Ante un ID repetido conserva la fila local, incluida cualquier corrección. Si el archivo repite un ID, toma la primera fila válida. Si el array contiene una fila inválida, conserva el resto de la copia e informa del descarte por separado del recuento de series. Los pesos se guardan en el almacén privado y se excluyen de LAN, MCP y prompts del coach.
+- **Entrada en producto.** Montar la tarjeta cuando exista restauración manual y automática verificada. Para incorporar más adelante el peso a las métricas, comparar el día local con el de la última medida enlazada. Mantener la procedencia visible y probar que una medida local retroactiva no desplaza una enlazada más reciente. El peso del perfil queda como respaldo si faltan medidas fechadas.
 
 ### Entrada de ejemplo → salida esperada
 
@@ -208,7 +217,7 @@ Fila propia (la que escribe la tarjeta):
 { "id": "w-2026-11-22", "day": "2026-11-22", "kg": 78.4 }
 ```
 
-Se espera: se guarda; `formatWeight(78.4, "lb")` muestra `172.8 lb`; corregirla con el mismo `id` y `kg: 78.1` deja **una** fila, no dos.
+Se espera: se guarda; `formatWeight(78.4, "lb")` muestra `172.8 lb`; corregirla con el mismo `id` y `kg: 78.1` deja **una** fila. Fijar el reloj de la prueba a partir del día de la fixture para que el registro no sea futuro.
 
 Fila del archivo privado de BodyLab:
 
@@ -218,7 +227,7 @@ Fila del archivo privado de BodyLab:
   "method": "manual", "confidence": "high" }
 ```
 
-Se espera un candidato `{ id: "a1", day: "2026-11-20", kg: 80.01, originalValue: 176.4, originalUnit: "lb" }`: una sola conversión con `toKg` (libra exacta, 2 decimales) y el original conservado para poder mostrarlo. `{ "type": "weight", "value": 0.5, "unit": "kg" }` no produce candidato (fuera de 30–250 kg).
+Se espera un candidato con `id: "a1"`, `sourceId: "a1"`, `day: "2026-11-20"` y `kg: toKg(176.4, "lb")` (aprox. `80.013694068`). Se muestra como `80,01 kg` con dos decimales y el archivo conserva `176,4 lb`. Una fila de `0.5 kg` queda fuera del rango 30–250 kg.
 
 ```markdown
 ### [ ] T05.4 — Registrar, corregir y restaurar el peso corporal en Progreso
@@ -230,12 +239,12 @@ Se espera un candidato `{ id: "a1", day: "2026-11-20", kg: 80.01, originalValue:
   `lib/backup.ts`, `lib/backup-db.ts`, `lib/private-autobackup.ts`,
   `features/stats/condition.ts`, `bodylab/core/measurements/src/model.ts`
   (`MEASUREMENT_RANGES`) y `bodylab/apps/web/src/lib/units.ts`.
-- Archivos que puede modificar: `lib/weight.ts` (nuevo),
-  `lib/weight-db.ts` (nuevo), `tests/training/test_weight_measurements.test.ts`
-  (nuevo), `features/stats/WeightCard.tsx` (nuevo) y una línea de montaje en
-  `screens/ProgressScreen.tsx`, junto a `WaistCard`; campos aditivos en
-  `lib/backup.ts`, `lib/backup-db.ts` y `lib/private-autobackup.ts`;
-  `features/stats/condition.ts` solo para el orden de precedencia.
+- Primer tramo, Freebuff: modelo puro `lib/weight.ts` y
+  `tests/training/test_weight_measurements.test.ts`. Entregar firma, SHA y
+  pruebas de modelo antes de editar almacenamiento o contratos compartidos.
+- Integración, Codex: IndexedDB, copias manual y privada, orquestación del
+  proveedor, UI y pruebas de restauración y navegador. Reusar el patrón
+  de cintura. La reimportación preserva correcciones explícitas.
 - Entrada de ejemplo → salida esperada: las dos filas de arriba.
 - Criterio de aceptación y comando:
   `isWeightMeasurement` acepta 30 y 250 kg y rechaza 29.9, 250.1, `"78,4"`,
@@ -247,15 +256,14 @@ Se espera un candidato `{ id: "a1", day: "2026-11-20", kg: 80.01, originalValue:
   devuelve las mismas filas, una segunda restauración no duplica y **una fila
   inválida se descarta sin invalidar la copia** (la misma regla que el lector
   de `maxEfforts`), aunque la copia no traiga el campo y siga restaurando;
-  `weightKgOf(payload, ownKg)` prefiere el peso propio y no cambia ninguna
-  fórmula. Desde `fitness-ecosystem`:
+  La vista usa la fecha elegida y conserva su fuente. La selección del peso
+  para métricas se prueba aparte. Desde `fitness-ecosystem`:
   `pnpm exec vitest run tests/training/test_weight_measurements.test.ts` verde
   y `pnpm --filter traininglab-desktop typecheck` exit 0.
 - Presupuesto de tiempo, tokens o imágenes: una tarjeta pequeña, sin
   dependencias nuevas, sin capturas ni recursos generados.
 - Resultado, commit y evidencia: —
-- Bloqueo o punto exacto de reanudación: nada bloqueado. Empezar por
-  `lib/weight.ts` y su prueba; la UI es lo último.
+- Punto de reanudación: comenzar por `lib/weight.ts` y su prueba.
 ```
 
 **Lo que esta tarjeta no hace:** no añade el peso al flujo de entrenamiento (Hoy y sesión pertenecen al rediseño del dueño), no toca BodyLab, no importa automáticamente las filas del archivo —las ofrece para confirmar, como la cintura—, no recalcula WHtR ni FFMI, no reescribe `Profile.weight` y no modifica `archived-measurements.ts` ni `maxEfforts`.
