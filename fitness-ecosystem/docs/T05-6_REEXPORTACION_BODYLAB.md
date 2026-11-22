@@ -21,7 +21,7 @@ La reexportación produce **un `.bodylab` (ZIP sin compresión)** con exactament
 | Lado | Archivo | Qué se toma |
 | --- | --- | --- |
 | BodyLab | `bodylab/apps/web/src/pages/ExportImport.tsx` | Importador real: `manifest.format === "bodylab"`, `assertImportShape`, `importData` |
-| BodyLab | `bodylab/apps/web/src/lib/store.tsx` | `IMPORT_DATA` reemplaza perfil/medidas/instantáneas; no escribe series ni máximos |
+| BodyLab | `bodylab/apps/web/src/lib/store.tsx` | `IMPORT_DATA` guarda perfil, medidas e instantáneas por ID en IndexedDB. Series y máximos quedan fuera. |
 | BodyLab | `bodylab/apps/web/src/lib/types.ts` | `Profile` (altura en **metros**, peso en **kg**), `Measurement`, `BodySnapshot` |
 | BodyLab | `bodylab/apps/web/src/lib/constants.ts` | `MEASUREMENT_TYPES`: unidad canónica, mínimo y máximo por tipo |
 | BodyLab | `bodylab/packages/contracts/bodylab-zip.ts` | `readZipEntries`, `readBodyLabZip` (lector real, sin dependencias) |
@@ -181,7 +181,7 @@ interface ReexportReceipt {
 ### 3.7 Idempotencia y reimportación
 
 - Exportar dos veces el mismo estado con el mismo `now` produce bytes idénticos (incluido `createdAt`).
-- BodyLab importa con `IMPORT_DATA`, que **reemplaza** las tres colecciones. El archivo es un rescate puntual, no una sincronización: la interfaz debe nombrarlo con fecha y advertirlo antes de descargar.
+- BodyLab importa con `IMPORT_DATA` y persiste con `put`. Sobrescribe IDs coincidentes y conserva filas con otros IDs, incluido un perfil anterior que puede seguir activo al reabrir. La vista recomienda importar este archivo de rescate en un BodyLab sin datos.
 - El archivo no se reimporta a TrainingLab como copia: su lector lo acepta (`readBodyLabZip`) y lo marcaría como `omitted` en series y máximos, que es exactamente lo que ya se sabe.
 
 ## 4. Series y máximos

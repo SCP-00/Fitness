@@ -61,7 +61,7 @@ BodyLab solo importa desde **Datos → Importar** (`bodylab/apps/web/src/pages/E
 Consecuencias verificadas en el código:
 
 - La validación es `assertImportShape`: perfil objeto o `null`, y `measurements`/`snapshots` arrays de objetos con `id` string. Nada más.
-- El reducer `IMPORT_DATA` **reemplaza** perfil, medidas e instantáneas, y persiste solo esos tres almacenes (`saveProfile`, `saveMeasurements`, `saveSnapshots`). No toca `exerciseSets` ni `maxEfforts`.
+- El reducer `IMPORT_DATA` reemplaza el estado en memoria. IndexedDB guarda las tres colecciones con `put`, por lo que retiene registros con IDs distintos y sobrescribe las coincidencias. Series y máximos quedan fuera del importador.
 - El único escritor de `maxEfforts` es `ADD_EXERCISE_SET`, que recalcula el resumen al registrar una serie nueva. Ninguna importación lo escribe.
 - `bodylab-traininglab-migration` (el archivo canónico) **no** es aceptado por BodyLab: no tiene `format: "bodylab"` ni `data.profile/measurements/snapshots`.
 - `traininglab-private-backup` tampoco: es un envoltorio de TrainingLab con otro `format` y otro `version`.
@@ -126,7 +126,7 @@ Estados: **Vuelve** = BodyLab lo reabre con los mismos valores; **Degradado** = 
 Dos observaciones que afectan al diseño:
 
 - **BodyLab escribe unidades canónicas.** `Measure.tsx` guarda `unit: MEASUREMENT_TYPES.find(...).unit` (cm/kg) aunque el dueño escriba en pulgadas o libras. Pero `getLatestValue` devuelve `value` sin mirar `unit`: una fila archivada en `in`/`lbs` se leería como si fuera cm/kg. Cualquier reexportación debe normalizar con factor exacto (2,54 y 0,453592), nunca redondear.
-- **La importación de BodyLab reemplaza, no fusiona.** `IMPORT_DATA` sustituye las tres colecciones. Un archivo de reexportación viejo borraría medidas creadas en BodyLab después de la migración. La tarjeta debe advertirlo en la interfaz y en el nombre del archivo, o limitarse a un archivo de rescate explícito.
+- **En una base poblada, BodyLab mezcla registros por ID.** Las filas previas con otros IDs reaparecen al recargar. Si hay dos perfiles, BodyLab puede volver a abrir con el anterior. La exportación se presenta como archivo de rescate para un BodyLab sin datos.
 
 ## 5. La tarjeta única propuesta
 
@@ -177,7 +177,7 @@ pnpm --filter traininglab-desktop typecheck
 | 3 | **Unidades no canónicas en medidas archivadas.** | `getLatestValue` ignora `unit`; una fila en `in`/`lbs` se leería como cm/kg. | Normalizar a cm/kg con factor exacto al reexportar, conservando el valor original solo en la copia privada. |
 | 4 | **Duplicados por `sourceId`.** | Un peso incorporado desde una medida archivada apuntaría a la misma pesada que la medida original. | Omitir la fila propia cuando `sourceId` ya está en `measurements`; informarlo en el recibo. |
 | 5 | **Archivo sin perfil.** | Sin `profiles[0]` no hay `profileId` que BodyLab exija en cada medida. | Exportar solo instantáneas y metadatos, o rechazar con un mensaje claro. No inventar un perfil. |
-| 6 | **La importación de BodyLab reemplaza.** | Reimportar un archivo antiguo borra medidas posteriores creadas en BodyLab. | Nombre con fecha, aviso explícito antes de descargar y texto que lo describa como rescate, no como sincronización. |
+| 6 | **La importación de BodyLab persiste por ID.** | Sobrescribe IDs coincidentes, conserva los distintos y puede conservar el perfil anterior como activo. | Indicar antes de descargar que el rescate está destinado a un BodyLab sin datos. |
 
 Las decisiones 1 y 2 bloquean la tarjeta; 3–6 se pueden resolver dentro de ella sin cambiar contratos ajenos. Ninguna requiere tocar BodyLab si se acepta la recomendación de la decisión 1.
 

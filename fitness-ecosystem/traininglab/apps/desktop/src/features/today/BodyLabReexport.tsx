@@ -134,8 +134,13 @@ export function BodyLabReexport({ language }: { language: "en" | "es" }) {
           </p>
           <p className="text-sm">
             {es
-              ? `${preview.receipt.replaced.length} correcciones, ${preview.receipt.conversions} conversiones y ${preview.receipt.skipped.length} filas omitidas. BodyLab reemplaza el perfil, las medidas y las instantáneas al importar este archivo.`
-              : `${preview.receipt.replaced.length} corrections, ${preview.receipt.conversions} conversions and ${preview.receipt.skipped.length} skipped rows. BodyLab replaces the profile, measurements and snapshots when importing this file.`}
+              ? `${preview.receipt.replaced.length} correcciones, ${preview.receipt.conversions} conversiones y ${preview.receipt.skipped.length} filas omitidas.`
+              : `${preview.receipt.replaced.length} corrections, ${preview.receipt.conversions} conversions and ${preview.receipt.skipped.length} skipped rows.`}
+          </p>
+          <p className="text-sm">
+            {es
+              ? "Para recuperar esta copia, impórtala en un BodyLab sin datos. Si ya tiene datos, BodyLab conserva los registros con otros identificadores, sobrescribe los que coinciden y puede volver a abrir con el perfil anterior."
+              : "To restore this copy, import it into an empty BodyLab. If it already has data, BodyLab keeps records with different IDs, overwrites matching IDs, and may reopen with the previous profile."}
           </p>
           {preview.receipt.editableDates.length > 0 && (
             <p className="text-sm">

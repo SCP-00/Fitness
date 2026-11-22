@@ -99,6 +99,7 @@ for (const [width, height] of [
     await expect(
       reexport.getByText("Series y máximos quedan fuera del archivo .bodylab."),
     ).toBeVisible();
+    await expect(reexport.getByText(/conserva los registros con otros identificadores/)).toBeVisible();
     await expect(reexport.locator("input")).toHaveCount(1);
     await expect(reexport.getByLabel("Peso · 2026-11-15")).toHaveValue(
       /^2026-11-21T12:00/,
