@@ -28,7 +28,13 @@
  * @module screens/ProgressScreen
  */
 
-import { useMemo, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { Bike, CalendarDays, Dumbbell, Flame, Trophy } from "lucide-react";
 import { localDayKey } from "../lib/day";
 import { familyLabel } from "../lib/format";
@@ -65,10 +71,22 @@ import {
 } from "../features/stats/derive";
 
 const PERIODS = [7, 30, 90] as const;
+const PHONE_LAYOUT = "(width < 900px)";
+
+function subscribeToPhoneLayout(onChange: () => void) {
+  const media = window.matchMedia(PHONE_LAYOUT);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function isPhoneLayout() {
+  return window.matchMedia(PHONE_LAYOUT).matches;
+}
 
 export default function ProgressScreen() {
   const { sets, sessions, payload, settings, patch } = useStore();
   const [days, setDays] = useState<(typeof PERIODS)[number]>(30);
+  const phone = useSyncExternalStore(subscribeToPhoneLayout, isPhoneLayout);
   const unit = settings?.unit ?? "kg";
 
   // The map's lens (2026-09-29 e): training stimulus by default, goal
@@ -143,6 +161,62 @@ export default function ProgressScreen() {
   const maxFamily = Math.max(1, ...families.map((f) => f.total));
 
   const hasData = workingSets(sets).length > 0;
+  const measurements = (
+    <Fragment key="measurements">
+      <WaistCard firstDay={buckets[0].date} />
+      <WeightCard firstDay={buckets[0].date} unit={settings?.unit ?? "kg"} />
+      <ArchivedMeasurementsCard firstDay={buckets[0].date} />
+      <ArchivedSnapshotsCard />
+    </Fragment>
+  );
+  const kpis = hasData && (
+    <section key="kpis" className="tl-metrics" data-testid="u3-kpis">
+      <MetricTile
+        icon={<Dumbbell className="w-4 h-4" />}
+        label={t("progress.kpi.sets")}
+        value={String(periodSets.length)}
+        info={tInterp("progress.kpi.setsHint", { n: days })}
+      />
+      <MetricTile
+        icon={<Bike className="w-4 h-4" />}
+        label={t("progress.kpi.volume")}
+        value={formatWeight(periodVolume, unit)}
+        info={t("progress.kpi.volumeHint")}
+      />
+      <MetricTile
+        icon={<Flame className="w-4 h-4" />}
+        label={t("progress.kpi.perSet")}
+        value={
+          periodSets.length > 0
+            ? formatWeight(periodVolume / periodSets.length, unit)
+            : "—"
+        }
+        info={t("progress.kpi.perSetHint")}
+      />
+      <MetricTile
+        icon={<Trophy className="w-4 h-4" />}
+        label={t("progress.kpi.days")}
+        value={String(periodDays)}
+        info={tInterp("progress.kpi.consistencyHint", { pct: stats.pct })}
+      />
+    </section>
+  );
+  const performance = hasData ? (
+    <ProgressPerformanceCard
+      key="performance"
+      sets={sets}
+      sessions={sessions}
+      fromDay={buckets[0]?.date ?? ""}
+      unit={unit}
+    />
+  ) : (
+    <EmptyState
+      key="empty"
+      icon={<Dumbbell size={28} />}
+      title={t("progress.empty")}
+      body={t("progress.emptyHint")}
+    />
+  );
 
   return (
     <>
@@ -164,68 +238,12 @@ export default function ProgressScreen() {
       </header>
 
       <div className="content">
-        <WaistCard firstDay={buckets[0].date} />
-        <WeightCard firstDay={buckets[0].date} unit={settings?.unit ?? "kg"} />
-        <ArchivedMeasurementsCard firstDay={buckets[0].date} />
-        <ArchivedSnapshotsCard />
-        {!hasData ? (
-          /*
-           * On a phone the answer to «am I improving?» must be the first thing
-           * on the screen. `.content` is a flex column, so ordering this card
-           * (and its empty counterpart below) needs no new CSS and leaves the
-           * desktop document order untouched.
-           */
-          <div className="min-w-0 max-[899px]:order-first">
-            <EmptyState
-              icon={<Dumbbell size={28} />}
-              title={t("progress.empty")}
-              body={t("progress.emptyHint")}
-            />
-          </div>
-        ) : (
+        {/* Match reading and keyboard order to the visible order on each layout. */}
+        {phone
+          ? [performance, measurements, kpis]
+          : [measurements, kpis, performance]}
+        {hasData && (
         <>
-          {/* ── KPIs ─────────────────────────────────────────────────────── */}
-          <section className="tl-metrics" data-testid="u3-kpis">
-            <MetricTile
-              icon={<Dumbbell className="w-4 h-4" />}
-              label={t("progress.kpi.sets")}
-              value={String(periodSets.length)}
-              info={tInterp("progress.kpi.setsHint", { n: days })}
-            />
-            <MetricTile
-              icon={<Bike className="w-4 h-4" />}
-              label={t("progress.kpi.volume")}
-              value={formatWeight(periodVolume, unit)}
-              info={t("progress.kpi.volumeHint")}
-            />
-            <MetricTile
-              icon={<Flame className="w-4 h-4" />}
-              label={t("progress.kpi.perSet")}
-              value={
-                periodSets.length > 0
-                  ? formatWeight(periodVolume / periodSets.length, unit)
-                  : "—"
-              }
-              info={t("progress.kpi.perSetHint")}
-            />
-            <MetricTile
-              icon={<Trophy className="w-4 h-4" />}
-              label={t("progress.kpi.days")}
-              value={String(periodDays)}
-              info={tInterp("progress.kpi.consistencyHint", { pct: stats.pct })}
-            />
-          </section>
-
-          {/* ── U3: one question answered with the log itself ─────────────── */}
-          <div className="min-w-0 max-[899px]:order-first">
-            <ProgressPerformanceCard
-              sets={sets}
-              sessions={sessions}
-              fromDay={buckets[0]?.date ?? ""}
-              unit={unit}
-            />
-          </div>
-
           {/* ── Physical condition: you vs the published norms ───────────── */}
           <ConditionCard axes={condition.axes} mean={condition.mean} />
 

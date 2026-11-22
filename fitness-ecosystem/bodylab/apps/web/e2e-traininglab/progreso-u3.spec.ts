@@ -315,10 +315,8 @@ test("U3 · móvil · demo de ocho semanas: Ver origen → volver conserva ejerc
   await demo.getByTestId("load-demo").getByRole("button").click();
 
   await page.goto("/#/progreso");
-  // 30 d is the period that stays inside a 390 px viewport. The 90 d activity
-  // grid overflows to 478 px on this same base SHA (measured from 0894d8d),
-  // so that separate finding is reported to Sol instead of pinned here.
-  const period = page.getByRole("button", { name: "30 d", exact: true });
+  const period = page.getByRole("button", { name: "90 d", exact: true });
+  await period.click();
   await expect(period).toHaveAttribute("aria-pressed", "true");
 
   const perf = page.getByRole("region", { name: "Rendimiento" });
@@ -334,6 +332,21 @@ test("U3 · móvil · demo de ocho semanas: Ver origen → volver conserva ejerc
   const chosen = options.find((id) => id !== initial)!;
   await exercise.selectOption(chosen);
   await expect(exercise).toHaveValue(chosen);
+  const weight = page.getByRole("region", { name: "Peso corporal" });
+  await expect(weight).toBeAttached();
+  const performancePrecedesWeight = () =>
+    weight.evaluate((node) => {
+      const performance = document.querySelector('[aria-labelledby="u3-performance-title"]');
+      return performance !== null &&
+        (performance.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    });
+  await expect.poll(performancePrecedesWeight).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(performancePrecedesWeight).toBe(false);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(performancePrecedesWeight).toBe(true);
+  await expect(exercise).toHaveValue(chosen);
+
 
   const originRow = perf
     .getByTestId("u3-performance-row")
@@ -346,6 +359,8 @@ test("U3 · móvil · demo de ocho semanas: Ver origen → volver conserva ejerc
   await expect(exercise).toHaveValue(chosen);
   await expect(period).toHaveAttribute("aria-pressed", "true");
 
+  const activity = page.getByRole("region", { name: "Actividad" });
+  await expect(activity.getByTestId("u3-activity-list").locator("li")).toHaveCount(90);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );

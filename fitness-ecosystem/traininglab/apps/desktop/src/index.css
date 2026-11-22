@@ -950,6 +950,15 @@ textarea {
   transition: 0.2s ease;
 }
 
+/* Keep every daily bar within the card on narrow 90-day views. */
+.tl-chart.tl-activity-chart {
+  gap: clamp(1px, 0.3vw, 3px);
+}
+
+.tl-chart.tl-activity-chart span {
+  min-width: 0;
+}
+
 .tl-chart span.is-empty {
   min-height: 4px;
 }

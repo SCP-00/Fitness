@@ -65,7 +65,7 @@ export function ProgressActivityCard({
             Sin registros de series en este periodo.
           </p>
         )}
-        <div className="tl-chart" aria-hidden>
+        <div className="tl-chart tl-activity-chart" aria-hidden>
           {buckets.map((bucket, index) => {
             const state = states[index];
             return (
