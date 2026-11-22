@@ -34,6 +34,8 @@
 
 > **2026-11-22 (cierre del candidato T03).** Inicio muestra las dos entradas al entrenamiento antes de la lista. Progreso usa un selector compacto y Medidas limita el ancho del gráfico. Producto e instaladores desde `3738b32`. Verificación: 1.596 pruebas raíz, 135 web, 44 E2E TrainingLab y 17 E2E BodyLab en puerto aislado. Pendiente la instalación manual y la revisión de Progreso en un teléfono físico. El índice de evolución sigue en simulación.
 
+> **2026-11-22 (Progreso móvil).** Rendimiento abre la vista móvil y Actividad cabe a 90 días. `be8876c` tiene 46 E2E de TrainingLab y 967 pruebas de entrenamiento verificadas, con instaladores reconstruidos. El 60/25/15 sigue como simulación de 50 comprobaciones.
+
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
 > terminar** (marcar hecho con fecha, añadir lo descubierto, reordenar).
