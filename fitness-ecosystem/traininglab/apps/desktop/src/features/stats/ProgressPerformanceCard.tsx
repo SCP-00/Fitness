@@ -11,7 +11,7 @@
  * @module features/stats/ProgressPerformanceCard
  */
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getLanguage } from "../../lib/i18n";
 import { exerciseName } from "../../lib/plan";
 import type { TLSet, TLSession } from "../../lib/types";
@@ -58,6 +58,9 @@ export function ProgressPerformanceCard({
 }: ProgressPerformanceCardProps) {
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [openSessionId, setOpenSessionId] = useState<string | null>(null);
+  const originDay = useRef<string>(null);
+  const cardRef = useRef<HTMLElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
 
   const sessionBySetId = useMemo(() => {
     const index = new Map<string, TLSession>();
@@ -147,6 +150,21 @@ export function ProgressPerformanceCard({
 
   const variants = candidates.filter((item) => item.id !== activeId);
   const openSession = sessions.find((session) => session.id === openSessionId);
+  const visibleSessionId = candidates.length > 0 ? openSession?.id : undefined;
+  useLayoutEffect(() => {
+    if (visibleSessionId) {
+      detailRef.current?.focus();
+      return;
+    }
+
+    if (!originDay.current) return;
+    const card = cardRef.current;
+    const origin = card?.querySelector<HTMLButtonElement>(
+      `[data-origin-day="${CSS.escape(originDay.current)}"]`,
+    );
+    originDay.current = null;
+    (origin ?? card?.querySelector("select") ?? card)?.focus();
+  }, [visibleSessionId]);
   const openSets = openSession
     ? sets.filter((set) => (openSession.setIds ?? []).includes(set.id))
     : [];
@@ -159,7 +177,7 @@ export function ProgressPerformanceCard({
       : null;
 
   return (
-    <section className="card" aria-labelledby="u3-performance-title">
+    <section ref={cardRef} tabIndex={-1} className="card" aria-labelledby="u3-performance-title">
       <div className="card-head">
         <div className="min-w-0">
           <h2 id="u3-performance-title">Rendimiento</h2>
@@ -181,6 +199,7 @@ export function ProgressPerformanceCard({
               data-testid="u3-exercise-select"
               value={activeId ?? ""}
               onChange={(event) => {
+                originDay.current = null;
                 setChosenId(event.target.value);
                 setOpenSessionId(null);
               }}
@@ -202,7 +221,7 @@ export function ProgressPerformanceCard({
             Sin registros de carga en este periodo. No se dibuja una línea vacía.
           </p>
         ) : openSession ? (
-          <div data-testid="u3-session-detail">
+          <div ref={detailRef} tabIndex={-1} data-testid="u3-session-detail">
             <p className="text-xs text-[var(--tl-text-secondary)] mb-3">
               Sesión <code>{openSession.id}</code> · inicio {openSession.startedAt.slice(0, 10)} · carga en {unit}.
             </p>
@@ -310,7 +329,11 @@ export function ProgressPerformanceCard({
                               {source.sessionId && (
                                 <button
                                   type="button"
-                                  onClick={() => setOpenSessionId(source.sessionId)}
+                                  data-origin-day={day.date}
+                                  onClick={() => {
+                                    originDay.current = day.date;
+                                    setOpenSessionId(source.sessionId);
+                                  }}
                                   className="text-xs text-[var(--tl-accent)] underline whitespace-nowrap"
                                 >
                                   Ver origen

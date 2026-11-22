@@ -214,13 +214,19 @@ async function runU3Journey(page: Page): Promise<void> {
 
   // Every plotted point opens the session that produced it, with all of its
   // real sets (including the warm-up that was excluded from the comparison).
-  await rows.last().getByRole("button", { name: "Ver origen" }).click();
+  const origin = rows.last().getByRole("button", { name: "Ver origen" });
+  await origin.focus();
+  await page.keyboard.press("Enter");
   const detail = perf.getByTestId("u3-session-detail");
+  await expect(detail).toBeFocused();
   await expect(detail).toContainText("u3-session-banca-new");
   await expect(detail.getByTestId("u3-detail-set")).toHaveCount(3);
   await expect(detail).toContainText("Calentamiento");
   await expect(detail).toContainText("u3-set-banca-new-warmup");
-  await perf.getByRole("button", { name: "Volver al resumen" }).click();
+  await page.keyboard.press("Tab");
+  await expect(perf.getByRole("button", { name: "Volver al resumen" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(origin).toBeFocused();
   await expect(perf.getByTestId("u3-performance-row")).toHaveCount(2);
 
   // Activity separates trained days from days without a record.
