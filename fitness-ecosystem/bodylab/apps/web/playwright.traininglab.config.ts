@@ -28,11 +28,19 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command:
-      "pnpm --dir ../../../traininglab/apps/desktop exec vite --port 5198 --strictPort --host 127.0.0.1",
-    url: "http://127.0.0.1:5198",
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command:
+        "pnpm --dir ../../../traininglab/apps/desktop exec vite --port 5198 --strictPort --host 127.0.0.1",
+      url: "http://127.0.0.1:5198",
+      reuseExistingServer: true,
+      timeout: 120_000,
+    },
+    {
+      command: "pnpm exec vite --port 5208 --strictPort --host 127.0.0.1",
+      url: "http://127.0.0.1:5208",
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+  ],
 });

@@ -60,6 +60,7 @@ import { MobileCard } from "../features/today/MobileCard";
 import { BodyLabSetsImport } from "../features/today/BodyLabSetsImport";
 import { BodyLabMigration } from "../features/today/BodyLabMigration";
 import { PrivateBackupRecovery } from "../features/today/PrivateBackupRecovery";
+import { BodyLabReexport } from "../features/today/BodyLabReexport";
 
 /**
  * Shown in "Acerca de". Kept in sync by hand with `src-tauri/tauri.conf.json`:
@@ -617,6 +618,7 @@ export default function SettingsScreen() {
             {t("backup.hint")}
           </span>
         </div>
+        <BodyLabReexport language={settings.language} />
         {backupNote && (
           <p
             role="status"

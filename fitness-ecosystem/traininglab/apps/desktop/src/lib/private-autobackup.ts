@@ -117,6 +117,16 @@ async function readCurrent(): Promise<
   });
 }
 
+/** Read the current private rows for a user initiated export. */
+export async function readPrivateArchiveForExport(): Promise<
+  Pick<
+    PrivateBackup,
+    "waistMeasurements" | "weightMeasurements" | "bodyLabArchive"
+  >
+> {
+  return readCurrent();
+}
+
 let pending: ReturnType<typeof setTimeout> | null = null;
 let pendingResolvers: Array<() => void> = [];
 let chain: Promise<void> = Promise.resolve();

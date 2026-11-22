@@ -112,6 +112,7 @@ export interface ReexportReceipt {
   }[];
   conversions: number;
   dayOnlyRows: number;
+  editableDates: { id: string; day: string; type: "waist" | "weight" }[];
   /** Rows whose missing `unit`/`method`/`confidence` took a canonical default. */
   defaulted: { unit: number; provenance: number };
 }
@@ -260,7 +261,7 @@ function normaliseArchived(
     return { ok: false, id, reason: "missing_profile" };
   if (raw.profileId !== profileId)
     return { ok: false, id, reason: "other_profile" };
-  if (typeof raw.type !== "string" || !(raw.type in CANONICAL_UNIT_BY_TYPE))
+  if (typeof raw.type !== "string" || !Object.hasOwn(CANONICAL_UNIT_BY_TYPE, raw.type))
     return { ok: false, id, reason: "unknown_type" };
   if (typeof raw.value !== "number" || !Number.isFinite(raw.value))
     return { ok: false, id, reason: "invalid_value" };
@@ -347,8 +348,8 @@ function resolveTimestamp(
   timestamps: Readonly<Record<string, string>> | undefined,
   fallback: string,
 ): string {
-  const override = timestamps?.[row.id];
-  if (override === undefined) return fallback;
+  if (!timestamps || !Object.hasOwn(timestamps, row.id)) return fallback;
+  const override = timestamps[row.id];
   if (!validTimestamp(override))
     throw new BodyLabReexportError("invalid_timestamp", row.id);
   return override;
@@ -373,6 +374,7 @@ export function buildBodyLabReexport(input: ReexportInput): ReexportResult {
     skipped: [],
     conversions: 0,
     dayOnlyRows: 0,
+    editableDates: [],
     defaulted: { unit: 0, provenance: 0 },
   };
 
@@ -489,6 +491,7 @@ export function buildBodyLabReexport(input: ReexportInput): ReexportResult {
       confidence: "high",
     });
     receipt.dayOnlyRows += 1;
+    receipt.editableDates.push({ id: row.id, day: row.day, type: row.type });
   }
 
   // 3. Snapshots are frozen records: copied verbatim for the exported profile.
