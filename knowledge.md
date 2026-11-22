@@ -5,7 +5,8 @@
 > are Spanish; code identifiers/comments are English.
 >
 > Source of truth for architecture: `fitness-ecosystem/docs/ARCHITECTURE.md`.
-> Live design authority: `fitness-ecosystem/docs/DESIGN_DECISIONS_2026-11-07.md`.
+> Active TrainingLab redesign: fitness-ecosystem/docs/PLAN_EJECUCION_TRAININGLAB_UNIFICADO.md.
+> UX and accessibility background: fitness-ecosystem/docs/DESIGN_DECISIONS_2026-11-07.md.
 > Owner-facing status: root `ROADMAP.md` + `fitness-ecosystem/docs/AGENT_HANDOFF.md`.
 >
 > Facts below verified **2026-11-06** on this checkout (HEAD `227b460`, dirty tree).

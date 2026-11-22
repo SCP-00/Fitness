@@ -4455,3 +4455,10 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 - **Evidencia.** Hojas de contacto locales para lectura. Contraste con ProgressScreen, derive, BodyMap, ExerciseDetailScreen, HistoryScreen, SessionSummaryScreen y la maqueta 4a5c0c5. No se ejecutó Symmetry. El material visual de terceros permanece fuera del repositorio.
 - **Reanudación.** OpenCode prepara Progreso v2 en el carril documental. Usa el 2D interno como referencia y mantiene la aprobación independiente del prototipo muscular. El índice de evolución pertenece a su carril de validación, con referencia en bf56324.
 - **Verificación.** Recuento y revisión visual de las 36 capturas, lectura de código y git diff --cached --check. Entrega documental.
+
+## 2026-11-22 (j) — Plan operativo único y colas independientes
+
+- **Resultado.** PLAN_EJECUCION_TRAININGLAB_UNIFICADO.md contiene las colas actuales. OpenCode cubre prototipo Progreso v2, shell/Inicio e interfaz de producto. Freebuff simula el índice, audita contratos y prepara QA. Sol coordina, resuelve cruces y verifica el candidato.
+- **Cambios.** Plan maestro, notas UX, brief de Buffy, revisión anterior de T03.1, auditoría, knowledge.md y hoja de ruta apuntan al plan activo. Encargos terminados se conservan como historia y se retiraron copias operativas de órdenes antiguas.
+- **Git y reanudación.** Base de producto d430a0a en codex/traininglab-t05-paridad antes del plan. Prototipo OpenCode 4a5c0c5; propuesta Freebuff 06522dd. Worktrees de producto y datos previstos desde el commit del plan: worktrees/t03-ui-producto y worktrees/t03-datos-verificacion.
+- **Verificación.** Lectura de las bases Git, referencias Markdown y git diff --cached --check. Entrega documental. Integración del mapa independiente, uso de números experimentales en producto, cambios de esquema y publicación siguen en sus tarjetas.

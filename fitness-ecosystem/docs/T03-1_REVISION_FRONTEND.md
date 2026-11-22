@@ -1,12 +1,6 @@
-# T03.1 · Revisión de Inicio y preparación de la integración
+# Historial de T03.1 · Ocho anotaciones del dueño
 
-El dueño aprobó la distribución de la maqueta f607bcd y pidió los ocho ajustes siguientes. Se conserva la composición general en grafito y cobre. GPT‑6.2 Sol coordina la revisión e integración.
-
-## OpenCode · T03.1 revisión de frontend
-
-- Rama local opencode/t03-1-inicio-prototipo, worktree worktrees/t03-1-inicio-prototipo, base f607bcd.
-- Propiedad de index.html, styles.css, app.js, verificar.mjs, README.md, recursos locales nuevos y capturas dentro de fitness-ecosystem/docs/prototypes/traininglab-t03-1/. El relevo se anota en su rama. Esta pasada verifica interacciones con datos sintéticos en el prototipo. La integración de producto se corta desde la rama de coordinación cuando Sol revise esta entrega.
-- Orden recomendado: navegación y legibilidad, Inicio con ZEN y equipo, Medidas y gráficos. Confirmar cada bloque antes de pasar al siguiente.
+El dueño aprobó la distribución de Inicio en f607bcd. OpenCode respondió a las ocho anotaciones en 7246ea7 y registró la verificación en 4a5c0c5. La tabla recoge los criterios de aquella revisión. Las tareas vigentes, incluidas Progreso v2 y la validación del índice, están únicamente en el [plan de ejecución](PLAN_EJECUCION_TRAININGLAB_UNIFICADO.md).
 
 | Nota | Cambio | Criterio comprobable |
 |---|---|---|
@@ -19,22 +13,4 @@ El dueño aprobó la distribución de la maqueta f607bcd y pidió los ocho ajust
 | 7 · Anatomía 2D | Inventariar el prototipo anatómico 2D disponible y las fichas revisadas del ZIP de Antropometría. Para la maqueta, usar una referencia de medición con puntos claros de cintura y brazo. Si se propone una mejora, entregar una comparación de legibilidad y aciertos con datos sintéticos. | Pulsar o enfocar un punto actualiza el nombre y la guía. Mantener separados la guía anatómica de Medidas y el prototipo muscular de fuerza/exposición. Cualquier traslado de ese prototipo independiente al producto mantiene su aprobación propia. |
 | 8 · Gráfica de Medidas | Añadir eje X con fechas, eje Y con escala y unidad, periodo, valor inicial y final, delta absoluto y registro de referencia. Ejemplo coherente: 85,5 cm el 12 oct → 84,5 cm el 8 nov, −1,0 cm frente al 12 oct. Mostrar objetivo solo si el usuario definió uno. | La cifra del delta se obtiene de los dos puntos identificados. Sin objetivo: «La cintura bajó 1,0 cm» en estilo neutro. Con objetivo explícito: indicar si se acerca o se aleja comparando la distancia al objetivo o al rango. Con una lectura o métodos distintos: indicar que faltan datos comparables. Añadir alternativa textual o tabla. |
 
-**Verificación.** Desde la carpeta del prototipo, ejecutar node verificar.mjs. Extender las comprobaciones para ZEN nuevo y reanudado, barra lateral, sincronización de Rutinas, disponibilidad, edición de equipo, selección de anatomía y delta de Medidas. Usar 1440 × 900, 1280 × 720, 390 × 844 y añadir la captura de 1868 × 939 usada en la revisión. Comprobar foco, ancho de contenido, CTA visible y textos de datos de ejemplo. Entregar SHA, capturas, resultados y git diff --check f607bcd HEAD. La fecha del prototipo sigue estática; la del producto reutiliza validación y persistencia ya cubiertas en el spec de peso.
-
-## Freebuff · Contrato del índice de evolución (en paralelo)
-
-- Rama freebuff/t03-1b-indice-evolucion, worktree worktrees/t03-1b-indice-evolucion, base 7254270. Editar solo fitness-ecosystem/docs/T03-1B_INDICE_EVOLUCION.md y el relevo propio. La salida de esta ronda es la propuesta y sus ejemplos calculados, con revisión de Sol antes de tocar el motor o presentar el número en Inicio.
-- Inventariar progression.ts, records.ts y set-proposal.ts, y la forma de las series y prescripciones. Identificar qué se puede reutilizar para carga, repeticiones, 1RM estimada, esfuerzo, peso corporal, lastre, asistencia y series de trabajo. Proponer un índice propio comparando el rendimiento de una persona contra su historial reciente. Explicar qué muestra, cómo se calcula, cuándo no hay datos suficientes y por qué cambió.
-- Definir ventanas y mínimos de comparación, base del índice, normalización por ejercicio, agregación entre ejercicios, significado de sus pesos y estabilidad al cambiar de rutina. Separar señal de rendimiento, esfuerzo y volumen. Añadir series idénticas, calentamiento o más ejercicios por sí solos no debe subir el valor interpretado como rendimiento. Trabajo extra puede aparecer como contexto de exposición o contribuir si el contrato demuestra una mejora comparable y lo explica.
-- Comparar con casos reproducibles: press 60 kg × 8 → 62,5 kg × 8; 60 × 8 → 60 × 10; 3 → 5 series idénticas; solo más tonelaje por variar el ejercicio; rendimiento igual con menor esfuerzo registrado; peso corporal con lastre o asistencia; equipos, variantes o rangos de movimiento incompatibles; historial parcial e importación duplicada. Indicar los casos donde faltan datos y qué explicación devuelve.
-- Entregar dos alternativas de cálculo y una recomendación con número, desglose y límites. La ficha de UI debe poder responder «qué ejercicios cambiaron» y mostrar cantidad de ejercicios comparables. Es una métrica interna de evolución de entrenamiento; la fuerza frente a normas externas conserva su contrato propio. Validar ejemplos con una hoja o un script puntual y ejecutar git diff --check 7254270 HEAD. Devolver SHA y resultados.
-
-## Orden de integración
-
-1. OpenCode trabaja en frontend y Freebuff en el contrato desde el inicio. Las siete correcciones de interfaz y la presentación de «Mi evolución» con ejemplos pueden avanzar mientras se revisa el índice.
-2. Sol revisa el diff del prototipo y el contrato. La aprobación cubre la distribución de Inicio; el índice final pasa primero por evidencia y revisión de comparabilidad. El selector de equipo diario se conecta al producto tras confirmar su contrato.
-3. OpenCode lleva el shell y los recorridos a TrainingLab en cambios acotados desde la rama de coordinación. Preservar rutas actuales, historial, T03.3 peso y cintura y las funciones de equipo. Para la entrega de producto, verificar regresiones y construir ambos instaladores Tauri desde el mismo commit según AGENTS.md.
-
-## Propuesta de Sol tras las recomendaciones del dueño
-
-La [fórmula de trabajo](T03-1B_PROPUESTA_SOL_INDICE.md) amplía la comparación de rendimiento de Freebuff con continuidad y volumen. Es una propuesta para probar antes de integrar. OpenCode conserva los ejemplos en la maqueta.
+**Evidencia de OpenCode.** node verificar.mjs en 1440 × 900, 1280 × 720, 390 × 844 y 1868 × 939. La entrega corresponde al prototipo con datos sintéticos; los resultados están en su worktree. La [propuesta del índice de Sol](T03-1B_PROPUESTA_SOL_INDICE.md) sigue en evaluación.

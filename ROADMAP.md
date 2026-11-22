@@ -28,6 +28,8 @@
 
 > **2026-11-22 (Progreso).** La [auditoría de Symmetry](fitness-ecosystem/docs/AUDITORIA_SYMMETRY_TRAININGLAB_2026-11-22.md) revisó 36 capturas. Próxima tarjeta: prototipo de Progreso enlazado con evidencia de sesiones, con modelo 2D de referencia interna y datos sintéticos.
 
+> **2026-11-22 (en ejecución).** Las colas vigentes de OpenCode y Freebuff, sus dependencias y los criterios de salida están en el [plan de ejecución](fitness-ecosystem/docs/PLAN_EJECUCION_TRAININGLAB_UNIFICADO.md). El resto de las entradas conserva el historial del proyecto.
+
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
 > terminar** (marcar hecho con fecha, añadir lo descubierto, reordenar).

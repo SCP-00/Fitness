@@ -1,6 +1,6 @@
 # Fitness UX/UI — decisiones consolidadas (2026-11-07)
 
-> **Autoridad única de diseño y experiencia.** Sustituye a `REDESIGN_STORM.md`,
+> **Decisiones de diseño y experiencia de noviembre.** Sustituye a `REDESIGN_STORM.md`,
 > `UI_DESIGN.md`, `TRAININGLAB_UI_PLAN.md`, `plan_evaluacion_qa_ui_ux.md`,
 > `INTERFACE_REPORT_2026-10-16.md`, `FRONTEND_UX_PLAN_2026-11-06.md` y `REPORTE.md`, retirados el
 > 2026-11-07 por orden del dueño. No sustituye a `ARCHITECTURE.md`, `PRODUCT_SPEC.md`,
@@ -18,7 +18,7 @@
 
 ---
 
-> **Ampliación para TrainingLab Unificado (2026-11-21).** El [plan de rediseño integral](PLAN_MAESTRO_TRAININGLAB.md#4-rediseño-de-traininglab-unificado) convierte el registro agradable y la buena técnica en criterios de aceptación. Incluye medición rápida, guía contextual, seguimiento comparable y pruebas de los recorridos para entrenar y medir.
+> **Rediseño vigente.** El [plan de ejecución de TrainingLab Unificado](PLAN_EJECUCION_TRAININGLAB_UNIFICADO.md) define la distribución y las tareas actuales. Este documento conserva principios de UX, accesibilidad y las decisiones históricas de pantallas.
 
 ## 0. Qué se decidió en una página
 

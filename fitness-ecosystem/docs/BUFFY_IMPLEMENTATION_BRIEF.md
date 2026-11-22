@@ -1,6 +1,6 @@
 # Buffy AI — plan de ejecución para TrainingLab usable y de alta calidad
 
-**Prioridad:** instrucciones operativas vigentes para el siguiente trabajo de Buffy en TrainingLab.  
+**Uso actual:** referencia técnica histórica y restricciones del mapa. La cola vigente de Freebuff está en el [plan de ejecución](PLAN_EJECUCION_TRAININGLAB_UNIFICADO.md).
 **Fecha de preparación:** 2026-09-30.  
 **Modelo previsto:** DeepSeek V4.1 Flash + Images.  
 **Alcance:** TrainingLab PC/escritorio y móvil; el prototipo del mapa 2D se mantiene independiente.  

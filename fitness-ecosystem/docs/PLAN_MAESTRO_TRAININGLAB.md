@@ -6,6 +6,8 @@
 >
 > **Este archivo guarda tareas, dependencias y decisiones. La evidencia numérica de cada ronda va en `AGENT_HANDOFF.md`.**
 
+> **Orden de trabajo vigente.** El [plan de ejecución](PLAN_EJECUCION_TRAININGLAB_UNIFICADO.md) contiene responsables, bases, archivos, pruebas y dependencias del rediseño. Este plan maestro conserva objetivos y criterios generales.
+
 **Objetivo.** Una persona que instala TrainingLab en Windows puede preparar su semana, registrar una sesión con el teclado, tomar medidas corporales guiadas y entender qué ha cambiado desde el mes pasado. Todo funciona en una sola aplicación gratuita, local y sin cuenta. TrainingLab sustituirá por completo a BodyLab cuando pueda recuperar sus datos y reproducir sus funciones. El teléfono conserva una experiencia cómoda para registrar en el gimnasio.
 
 **La primera entrega que probaría con el dueño** es un recorrido completo con datos de ejemplo de ocho semanas. El usuario registra su cintura, abre su rutina, ve qué hizo la última vez, acepta o corrige la carga sugerida, registra una serie y encuentra ambos cambios en Progreso. Ese recorrido permite juzgar la unificación mucho antes de terminar todas las pantallas.
@@ -27,7 +29,7 @@ Las cifras del catálogo proceden del código y el manifiesto de la revisión in
 
 ## 2. Tablero maestro y orden de ejecución
 
-Cada fila comienza pendiente. La casilla se marca al adjuntar el resultado indicado. Los responsables son **roles** que pueden desempeñar agentes pequeños distintos en sesiones sucesivas.
+Este es el mapa de hitos completos del producto. Las casillas representan el cierre global de cada hito. Los entregables parciales se registran en el relevo. Las tareas que se pueden ejecutar hoy están en el plan de ejecución enlazado arriba.
 
 | Hecho | ID | Responsable | Depende de | Entrega verificable |
 |---|---|---|---|---|
@@ -43,17 +45,9 @@ Cada fila comienza pendiente. La casilla se marca al adjuntar el resultado indic
 | [ ] | T09 | Distribución | T08 | TrainingLab pasa a ser la descarga principal. Se actualizan instalador, accesos directos, LAN, Pages, README y actualización. Queda publicada una vía para recuperar instalaciones antiguas. |
 | [ ] | X01 | Investigación visual | T06 | Evaluación opcional del 3D conforme a la sección 7. Independiente de la publicación de TrainingLab. |
 
-### Reparto vigente (decisión del dueño, 2026-11-22)
+### Reparto vigente
 
-| Rol | Responsable | Tarea |
-|---|---|---|
-| Orquestación | **GPT‑6.2 Sol** | Define alcance y criterios de cada entrega, fija el SHA inicial, revisa decisiones y coordina la integración. |
-| Agente principal | **OpenCode** | Implementa y verifica las entregas de interfaz en su worktree. Devuelve SHA, resultados y capturas. |
-| Apoyo de datos y revisión | **Freebuff (Codebuff)** | Prepara inventarios y contratos acotados en un worktree propio. En esta ronda audita el estado de Medidas. |
-
-Los nombres del anexo identifican responsables de rondas anteriores. Sol asigna un responsable y un conjunto de archivos por entrega. La evidencia queda registrada en el relevo.
-
-**Trabajo paralelo.** Tras T00 pueden avanzar datos, diseño, antropometría y biblioteca. OpenCode implementa por entregas acotadas y Sol verifica el alcance y la integración. T03 arranca con el shell y los dos recorridos de §4 sobre los contratos de datos existentes.
+Sol coordina e integra. OpenCode implementa el frontend y Freebuff valida datos y regresiones. Los carriles, archivos y órdenes vigentes están en el [plan de ejecución](PLAN_EJECUCION_TRAININGLAB_UNIFICADO.md).
 
 ## 3. Unificación de datos, antropometría y progresión
 
@@ -117,18 +111,9 @@ Hay una condición concreta para retirar BodyLab. Su archivo `.bodylab` actual e
 
 La [auditoría de las 36 capturas](AUDITORIA_SYMMETRY_TRAININGLAB_2026-11-22.md) orienta el próximo prototipo de Progreso. Cada resumen enlaza con ejercicios y registros de origen. El adjunto del dueño fija como referencia el modelo 2D interno con frente, espalda y zonas inspeccionables. Exposición, fuerza frente a referencia y objetivos antropométricos conservan su significado. La interfaz y los datos son locales.
 
-### Revisión del dueño: Inicio aprobado y ocho ajustes
+### Ejecución y criterios de aceptación
 
-La distribución de T03.1 queda aprobada desde el candidato f607bcd. La [tarjeta operativa de la ronda](T03-1_REVISION_FRONTEND.md) define los cambios detallados, los responsables y su comprobación. Incluye legibilidad, navegación lateral plegable, acceso a ZEN, equipo, evolución de entrenamiento y los dos ajustes de Medidas. La puntuación de evolución y el prototipo muscular independiente conservan revisiones separadas.
-
-### Entregas para OpenCode y aceptación
-
-1. **T03.1 · Sistema visual e Inicio.** Crear un prototipo navegable con sidebar, colores, superficies, tarjetas y estados compartidos. Reproducir primero la composición de Inicio y los accesos a Rutinas, Equipamiento y Medidas. Validar el orden de lectura y la acción principal en PC y móvil.
-2. **T03.2 · Rutinas → Sesión → Historial.** Probar selección, edición, inicio y reanudación. Registrar una serie con teclado en PC y tacto en móvil, corregirla, finalizar y encontrarla en Historial. Confirmar descanso y previsualización de técnica.
-3. **T03.3 · Medidas → Progreso.** Registrar peso o cintura, abrir la guía, guardar con coma decimal, corregir fecha o valor y localizar la lectura tras recargar. Asegurar que el selector de periodo y las unidades se entienden. Conectar solo cálculos y protocolos existentes o validados.
-4. **T03.4 · Equipamiento, Ajustes y paridad.** Editar equipo real y ver su efecto en los ejercicios disponibles. Confirmar acceso restante, filtros, copias, importación, restauración y navegación anterior. Extender la interfaz a estados vacíos y registros densos.
-
-Probar con datos de ejemplo y con el flujo real, sin que los ejemplos del mockup se conviertan en datos de producción. Capturar 1440 × 900 y 390 × 844, comprobar 1280 × 720 y verificar que una persona nueva puede registrar, encontrar técnica y corregir sin ayuda. La [guía de UX y accesibilidad](DESIGN_DECISIONS_2026-11-07.md) conserva los requisitos transversales. El [relevo](AGENT_HANDOFF.md) registra el paquete de Antropometría y los archivos de referencia.
+La distribución de Inicio quedó aprobada. Las correcciones posteriores se entregaron en 4a5c0c5. La cola operativa continúa en el [plan de ejecución](PLAN_EJECUCION_TRAININGLAB_UNIFICADO.md). Las anotaciones ya atendidas se conservan en la [revisión de T03.1](T03-1_REVISION_FRONTEND.md).
 
 ## 5. Biblioteca de ejercicios con GPT Image
 
@@ -153,9 +138,11 @@ Probar con datos de ejemplo y con el flujo real, sin que los ejemplos del mockup
 5. Comprimir los recursos aprobados, regenerar el manifiesto con el script existente y comprobarlo con `node scripts/build-exercise-media-manifest.mjs --check`. Probar las rutas en biblioteca, sesión, instalador y LAN. Guardar las hojas maestras y descartes fuera del paquete distribuido.
 6. **Control de gasto elegido por el dueño.** Ejecutar primero los tres pilotos. Informar coste total, coste por ejercicio aprobado, reintentos, tamaño y defectos. Calcular el siguiente presupuesto con el coste **por aprobado**, incluidos los descartes. Solicitar el techo de cada lote antes de generarlo y detener la cola al alcanzarlo. Nunca activar GPT Image desde la aplicación del usuario.
 
-## 6. Cómo dirigir modelos pequeños sin sacrificar calidad
+## 6. Método general para encargos y uso de modelos
 
 ### Agentes que construyen el producto
+
+Para el rediseño actual, el plan de ejecución asigna lotes de tarjetas con ownership por archivo y avance continuo. La plantilla siguiente se puede usar para un resultado dentro de cada lote.
 
 El coordinador conserva contratos, decisiones y orden de integración. Cada agente pequeño recibe **una tarjeta, un ejemplo correcto y un criterio de parada**. Asignaciones adecuadas incluyen migrar un componente, verificar una fórmula ya documentada, preparar tres fichas visuales, añadir una fixture o comprobar una ruta del manifiesto. Reservar para el coordinador los cambios de esquema, los conflictos entre apps, las afirmaciones científicas nuevas y la decisión de publicar.
 
@@ -209,11 +196,11 @@ Probar ambas versiones con cinco practicantes, alternando el orden. Registrar si
 - [ ] **Entrega de escritorio.** Durante la transición, construir los dos instaladores Tauri desde el mismo commit, comprobar contenido de `dist/assets`, instalar, abrir y completar el recorrido de migración. Copiar ambos al escritorio real y registrar versión, hora, tamaño y hash.
 - [ ] **Retirada.** Tras superar T08, publicar TrainingLab como aplicación principal, conservar el descargable de transición y documentar recuperación y reversión. Actualizar en el mismo cambio CI, lanzadores, accesos directos, documentación y la regla de cierre para que las rondas siguientes verifiquen el instalador unificado.
 
-**Primera tarjeta para entregar a un agente pequeño:** `T00.1 — Sembrar un perfil de prueba en cada app y construir la matriz de conservación`. Su resultado debe mostrar, para cada tipo de registro, dónde vive, en qué exportación aparece, cómo se comprobará después de importar y qué dato se perdería con el mecanismo actual. Es una tarea pequeña que descubre el principal riesgo de toda la unificación.
+## Anexo histórico · tablero del 20 de noviembre
 
-## Anexo · estado heredado del tablero del 20 de noviembre
+> Registro de encargos y resultados de rondas anteriores. El [plan de ejecución](PLAN_EJECUCION_TRAININGLAB_UNIFICADO.md) contiene las tareas que se pueden tomar hoy.
 
-El tablero anterior tenía trabajo empezado. **Las casillas de la sección 2 empiezan en blanco a propósito** (así lo pide el plan), pero quien retome esto debe saber qué existe, para no rehacerlo ni duplicarlo:
+El tablero anterior conserva entregables parciales para poder verificar su origen y evitar duplicaciones:
 
 - **T00.1 · matriz de conservación (hecha).** Revisada en `bodylab/apps/web/src/lib/db.ts`, `bodylab/apps/web/src/pages/ExportImport.tsx`, `bodylab/apps/web/src/lib/traininglab-export.ts`, `traininglab/apps/desktop/src/lib/db.ts` y `traininglab/apps/desktop/src/lib/backup.ts`. Falta el ensayo con perfiles sintéticos y la línea base de contraste, tiempos e instaladores.
 - **T01 (parcial).** El archivo de transición de BodyLab se puede revisar e importar como archivo privado; la copia manual de TrainingLab incluye ese archivo y las medidas de cintura. Faltan la incorporación a las funciones activas y el recibo de restauración unificada. **Avance 2026-11-21 (carril de datos):** los lectores históricos ya existen y comparten el mismo archivo canónico y el mismo recibo: `bodylab/packages/contracts/bodylab-legacy.ts` convierte el JSON antiguo (`{format:"bodylab", data}`) y el envoltorio `bodylab-backup`, `bodylab-zip.ts` lee el `.bodylab` real (ZIP stored y DEFLATE, sin dependencias nuevas) y `readLinkPayload`/`normalizeLinkPayload` aceptan el enlace v1 (sin el mapa `conditioning`, que queda `null`). Gate `tests/training/test_legacy_import.test.ts` (12 casos). Lo que un formato no trae se declara en `omitted`; no se inventan filas. Pendiente la conexión al selector de archivo (tarjeta T01.2, carril frontend).
@@ -275,7 +262,7 @@ No sustituye a la línea base de T00 —esa exige el ejecutable instalado— per
 - `scripts/audit-contrast.mjs`: 19 PASS / 0 FAIL. `build-exercise-media-manifest.mjs --check`: 115 entradas, sin cambios.
 - Sigue ausente lo que piden T00 y T08: arranque en frío del `.exe` instalado, tamaño real del instalador, WebView2 y Safari de iPhone físico.
 
-### Reparto operativo · 2026-11-21
+### Reparto histórico · 2026-11-21
 
 | Carril | Responsable | Archivos y entrega | Dependencia |
 | --- | --- | --- | --- |
@@ -285,45 +272,23 @@ No sustituye a la línea base de T00 —esa exige el ejecutable instalado— per
 | T04.2 · Recorrido vertical | Codex | Conectar la fixture de Buffy con el flujo de Ajustes, comprobar sesión y Progreso tras recarga. | Cerrada con la prueba de Buffy en `4a157ca` y los textos integrados en `74441d1`. |
 | T07 · Modelo local | Buffy y Codex | T07.1–T07.5 integradas. Semana ofrece el resumen opcional con el coach local activado. | Queda evaluar el modelo real. |
 
-Para cada encargo entregar el ID de tarea, SHA de partida, rutas permitidas, caso de aceptación y comando de verificación. El constructor devuelve el SHA local, pruebas y alcance. Codex revisa y coordina la integración. OpenCode queda disponible para una comprobación aislada cuando la revisión paralela tenga un caso reproducible.
-
-**Orden de QA para Antigravity.** Desde `1ed98a0`, abre las capturas `.tmp-verify/traininglab-shell/zen-1ed98a0-1440x900.png` y `.tmp-verify/traininglab-shell/zen-1ed98a0-390x844.png`. La maqueta usada en esa ronda se conserva en el historial Git anterior al rediseño del 22 de noviembre. Comprueba edición de carga y repeticiones, Enter, orden de foco, botón fijo, descanso y cierre. Confirma específicamente cuánto tiempo el aviso de récord se superpone al botón móvil. Devuelve hasta cinco hallazgos con resolución, pasos y captura. Trabaja en lectura y usa solo datos sintéticos.
-
 ### T07.1 · Cancelación del coach local
-
-Buffy parte de `74441d1`. Puede editar `traininglab/apps/desktop/src/lib/llm.ts`, `traininglab/apps/desktop/src/lib/coach-run.ts` y sus pruebas en `tests/training/`. Añadir un `AbortSignal` opcional que cancele la petición en curso y frene intentos y llamadas a herramientas posteriores. La cancelación se distingue de un timeout en el resultado. Probar señal ya abortada, abortar durante la exploración y cancelar antes de confirmar una propuesta tardía. El plan determinista sigue disponible. Entregar SHA local, resultados de las pruebas del coach y de typecheck, y contrato para Codex. Antigravity repite los cuatro casos de ZEN en paralelo y trabaja con datos sintéticos.
 
 T07.1 queda integrada en `9beab06`, sobre los commits de Buffy `43a6070`, `0b8b070` y `050384a`. Ajustes permite cancelar la consulta activa. El navegador confirmó que se recupera el control y el plan de Hoy conserva sus ejercicios ante una respuesta final tardía simulada.
 
 ### T07.2 · Datos del resumen semanal sin modelo
 
-Buffy parte de `9beab06`. Entregar una función pura en `traininglab/apps/desktop/src/lib/coach-weekly-summary.ts` y sus pruebas en `tests/training/test_coach_weekly_summary.test.ts`. Recibe series, sesiones y un intervalo inclusivo de días locales. Devuelve fechas, número de sesiones cerradas y número de series de trabajo, más referencias a los IDs de origen para que Codex pueda presentar los hechos. Reutiliza las reglas de historial y fecha existentes. Prueba periodo vacío, límites en días locales, calentamientos y sesiones sin cerrar. El resultado se obtiene con datos sintéticos, incluso con el modelo apagado. Entregar resultado de `pnpm exec vitest run tests/training/test_coach_weekly_summary.test.ts`, typecheck de TrainingLab y SHA local.
-
-**QA de Antigravity.** Desde `9beab06`, verificar en modo lectura que el botón de cancelar funciona durante una consulta activa a 1440 × 900 y 390 × 844. Usar un endpoint simulado y datos sintéticos. Comprobar confirmación accesible, que se pueda volver a consultar y que el plan de Hoy permanezca disponible cuando el servidor esté apagado.
-
 T07.2 integrada en `fbc0ba5` sobre `07f6efa`. La tarjeta «Actividad semanal» navega de lunes a domingo y usa el registro local. Las copias antiguas con una sesión cerrada sin IDs aportan la sesión y cero series vinculadas. El recorrido de ocho semanas verifica los recuentos al retroceder y volver a la semana actual.
 
 ### T07.3 · Evaluación reproducible del coach
-
-Buffy parte de `fbc0ba5`. Reutilizar `runCoach`, las reglas de validación y los casos sintéticos existentes para preparar un comando de evaluación con salida JSON. Archivos de alcance: `scripts/benchmark-coach.mjs`, una fixture sintética si hace falta y una entrada en el plan de ejecución del coach. Cubrir historial vacío, equipo y tiempo limitados, veto de movimiento, petición en español y respuesta inválida. Registrar duración, propuestas válidas/rechazadas y motivo por caso. El modo simulado debe funcionar sin modelo. El modo real debe apuntar a un servidor loopback indicado explícitamente y reportar si está apagado. Una propuesta se evalúa sin escribir el log. Entregar comando reproductible, prueba del modo simulado y SHA local.
-
-Antigravity puede revisar «Actividad semanal» en paralelo desde `fbc0ba5` a 1440 × 900 y 390 × 844. Usar los datos de ejemplo con reloj fijo en lunes 16/11/2026. Verificar semana actual, anterior, regreso, exclusión de sesiones abiertas y ausencia de peticiones al modelo. Entregar incidencias reproducibles en modo lectura.
 
 T07.3 queda integrada con `4a4b1a4` y `43043fc`. El banco simulado pasa 6/6 y separa cuatro propuestas aceptadas, un rechazo y una respuesta sin propuesta. El modo real exige loopback y bloquea redirecciones. El sondeo local devuelve `endpoint-offline`, por lo que falta medir Qwen. La confirmación de una propuesta aceptada muestra los minutos con descansos incluidos. Antigravity confirmó que Actividad semanal excluye sesiones abiertas y que navegar por sus semanas produce cero peticiones al modelo.
 
 ### T07.4 · Cola de inferencia local
 
-Buffy parte de `43043fc`. Trabajar en `traininglab/apps/desktop/src/lib/coach-inference-queue.ts` y `tests/training/test_coach_inference_queue.test.ts`. El módulo recibe trabajos interactivos y resúmenes con una revisión de datos y entrega una forma explícita de cancelar. Solo ejecuta un trabajo a la vez. El siguiente trabajo interactivo sale antes que un resumen pendiente. Si una revisión invalida un resumen activo, se aborta y se descarta su salida tardía. Probar con promesas controladas, sin reloj ni servidor. Entregar firmas para integrar en Codex, SHA local, typecheck y `pnpm exec vitest run tests/training/test_coach_inference_queue.test.ts`.
-
-Antigravity parte del mismo commit. Comprueba «Validar y aplicar» y el resultado del coach con propuestas sintéticas. La duración debe concordar con el cálculo del validador, aparecer con coma decimal en español y quedar ausente para una propuesta rechazada. Probar a 1440 × 900 y 390 × 844, en modo lectura.
-
 T07.4 integrada en `ab69914` a partir de `499877d`. El coach de Ajustes y Coach usa una sola cola en el proveedor. Cuando cambia el historial, se actualiza la revisión para futuros resúmenes. La revisión de integración corrigió el caso de un resumen que entra con revisión vencida y añadió una prueba para que su promesa siempre se resuelva como obsoleta. Antigravity confirmó la aceptación y el rechazo de la duración a 1440 × 900 y 390 × 844 en `43043fc`.
 
 ### T07.5 · Resumen semanal opcional de solo lectura
-
-Buffy parte de `ab69914` o de su sucesor documental en un worktree aparte. Modifica solo `traininglab/apps/desktop/src/lib/coach-summary-run.ts` y `tests/training/test_coach_summary_run.test.ts`. La entrada contiene los recuentos de `coachWeeklySummary`, idioma y configuración local. Reutiliza el transporte existente con señal de cancelación, sin herramientas ni acceso a registros individuales. Devuelve texto breve o un resultado explícito que permita usar la tarjeta determinista si se cancela, vence el tiempo, el servidor está apagado o devuelve texto vacío. Probar con transporte inyectado. Ejecutar el archivo Vitest nuevo y el typecheck TrainingLab. Entregar el SHA local y las firmas para conectar a la cola.
-
-OpenCode parte de `ab69914` en modo lectura. Ejecutar `pnpm exec vitest run tests/training/test_coach_inference_queue.test.ts` desde `fitness-ecosystem` y `pnpm exec playwright test -c playwright.traininglab.config.ts coach-cancel.spec.ts coach-minutes.spec.ts` desde `bodylab/apps/web`. Comprobar que la cancelación bloquea la propuesta tardía y que se puede volver a consultar. Usar un worktree aparte y el puerto local de la configuración indicada. Devolver SHA, comandos, resultados y pasos de cualquier incidencia.
 
 OpenCode cerró ese QA en `ab69914` con 14/14 pruebas de cola, 2/2 E2E y una comprobación temporal adicional. La segunda consulta llegó al transporte y una propuesta válida tardía de la primera dejó intacto el plan de Hoy.
 
