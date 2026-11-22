@@ -32,6 +32,8 @@
 
 > **2026-11-22 (candidato T03).** OpenCode y Freebuff quedaron incorporados en la rama local codex/t03-candidato. Producto verificado en 9a90ba8: pnpm check en verde, 42/42 E2E de TrainingLab y build web. Pendiente revisión visual; el índice y los contratos de datos siguen en evaluación.
 
+> **2026-11-22 (cierre del candidato T03).** Inicio muestra las dos entradas al entrenamiento antes de la lista. Progreso usa un selector compacto y Medidas limita el ancho del gráfico. Producto e instaladores desde `3738b32`. Verificación: 1.596 pruebas raíz, 135 web, 44 E2E TrainingLab y 17 E2E BodyLab en puerto aislado. Pendiente la instalación manual y la revisión de Progreso en un teléfono físico. El índice de evolución sigue en simulación.
+
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
 > terminar** (marcar hecho con fecha, añadir lo descubierto, reordenar).
