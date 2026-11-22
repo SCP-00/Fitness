@@ -251,9 +251,9 @@ export function ProgressPerformanceCard({
         ) : (
           <>
             <p className="text-xs text-[var(--tl-text-secondary)] mb-3">
-              Se compara solo el mismo <code>exerciseId</code> con el mismo número de
-              repeticiones. Cada fila conserva su fecha, su unidad y el ID de la serie y
-              de la sesión que la origina.
+              {getLanguage() === "es"
+                ? "Comparamos solo el mismo ejercicio con el mismo número de repeticiones."
+                : "We only compare the same exercise with the same number of reps."}
             </p>
             {comparable.length === 0 ? (
               <p className="text-sm text-[var(--tl-text-muted)]">
@@ -285,29 +285,33 @@ export function ProgressPerformanceCard({
                             data-testid="u3-performance-row"
                             className="border-t border-[var(--tl-border)] align-top"
                           >
-                            <td className="py-2 pr-2 tabular-nums">{day.date}</td>
-                            <td className="py-2 pr-2 tabular-nums">
+                            <td className="py-2 pr-2 tabular-nums font-medium">
+                              {day.date}
+                            </td>
+                            <td className="py-2 pr-2 tabular-nums text-[var(--tl-text-secondary)]">
                               {previous
                                 ? `${formatWeight(previous.bestWeightKg!, unit)} × ${previous.bestReps}`
                                 : "Primera lectura"}
                             </td>
-                            <td className="py-2 pr-2 tabular-nums">
+                            <td className="py-2 pr-2 tabular-nums font-medium">
                               {formatWeight(day.bestWeightKg!, unit)} × {day.bestReps} repeticiones
                             </td>
                             <td className="py-2">
-                              <code
+                              <span
                                 data-testid="u3-performance-source"
                                 data-set-id={source.setId}
                                 data-session-id={source.sessionId ?? ""}
-                                className="block break-all text-[11px] text-[var(--tl-text-muted)]"
+                                className="sr-only"
                               >
-                                serie {source.setId || "sin ID"} · sesión {source.sessionId ?? "sin ID"}
-                              </code>
+                                {getLanguage() === "es"
+                                  ? "Origen registrado en el historial"
+                                  : "Source recorded in the log"}
+                              </span>
                               {source.sessionId && (
                                 <button
                                   type="button"
                                   onClick={() => setOpenSessionId(source.sessionId)}
-                                  className="text-xs text-[var(--tl-accent)] underline"
+                                  className="text-xs text-[var(--tl-accent)] underline whitespace-nowrap"
                                 >
                                   Ver origen
                                 </button>
@@ -344,12 +348,16 @@ export function ProgressPerformanceCard({
                   {otherDays.map((day) => {
                     const source = sourceOf(day, sessionBySetId);
                     return (
-                      <li key={`${day.date}-${source.setId}`}>
+                      <li
+                        key={`${day.date}-${source.setId}`}
+                        data-set-id={source.setId}
+                        data-session-id={source.sessionId ?? ""}
+                      >
                         {day.date} ·{" "}
                         {day.bestWeightKg !== null
                           ? `${formatWeight(day.bestWeightKg, unit)} × ${day.bestReps ?? "—"}`
                           : "sin carga (serie cronometrada)"}{" "}
-                        · serie {source.setId || "sin ID"} · sesión {source.sessionId ?? "sin ID"}
+                        · sin par comparable
                       </li>
                     );
                   })}
@@ -370,15 +378,20 @@ export function ProgressPerformanceCard({
                     );
                     const source = day ? sourceOf(day, sessionBySetId) : null;
                     return (
-                      <li key={item.id} className="break-all">
-                        <strong>No comparable</strong> · {exerciseName(item.id)} ·{" "}
-                        <code>{item.id}</code>
-                        {day && source
+                      <li
+                        key={item.id}
+                        data-exercise-id={item.id}
+                        data-set-id={source?.setId ?? ""}
+                        data-session-id={source?.sessionId ?? ""}
+                        className="break-all"
+                      >
+                        <strong>No comparable</strong> · {exerciseName(item.id)}
+                        {day
                           ? ` · ${day.date} · ${
                               day.bestWeightKg !== null
                                 ? formatWeight(day.bestWeightKg, unit)
                                 : "sin carga"
-                            } · serie ${source.setId} · sesión ${source.sessionId ?? "sin ID"}`
+                            }`
                           : ""}
                       </li>
                     );

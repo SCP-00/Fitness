@@ -171,23 +171,46 @@ async function runU3Journey(page: Page): Promise<void> {
   await expect(rows.first()).toContainText("2026-11-02");
   await expect(rows.first()).toContainText("60 kg");
   await expect(rows.first()).toContainText("8 repeticiones");
-  await expect(rows.first()).toContainText("u3-set-banca-old-a");
-  await expect(rows.first()).toContainText("u3-session-banca-old");
+  await expect(rows.first().getByTestId("u3-performance-source")).toHaveAttribute(
+    "data-set-id",
+    "u3-set-banca-old-a",
+  );
+  await expect(rows.first().getByTestId("u3-performance-source")).toHaveAttribute(
+    "data-session-id",
+    "u3-session-banca-old",
+  );
   await expect(rows.last()).toContainText("2026-11-12");
   await expect(rows.last()).toContainText("62.5 kg");
   await expect(rows.last()).toContainText("60 kg × 8");
-  await expect(rows.last()).toContainText("u3-set-banca-new-a");
-  await expect(rows.last()).toContainText("u3-session-banca-new");
+  await expect(rows.last().getByTestId("u3-performance-source")).toHaveAttribute(
+    "data-set-id",
+    "u3-set-banca-new-a",
+  );
+  await expect(rows.last().getByTestId("u3-performance-source")).toHaveAttribute(
+    "data-session-id",
+    "u3-session-banca-new",
+  );
   await expect(perf.getByTestId("u3-performance-conclusion")).toContainText(
     "60 kg → 62.5 kg × 8 repeticiones",
   );
+
+  // The summary reads as a human story; the technical ids are evidence and
+  // belong only to the origin detail opened below.
+  await expect(perf.getByText("exerciseId")).toHaveCount(0);
+  for (const row of await rows.all()) {
+    expect(await row.innerText()).not.toMatch(/u3-(?:set|session)-/);
+  }
 
   // A different exerciseId is a different variant, never a point on the line.
   const incompatible = perf.getByTestId("u3-performance-incompatible");
   await expect(incompatible).toBeVisible();
   await expect(incompatible).toContainText("No comparable");
-  await expect(incompatible).toContainText("dumbbell-bench-press");
-  await expect(incompatible).toContainText("u3-set-variant");
+  const variant = incompatible.locator("li").first();
+  await expect(variant).toHaveAttribute("data-exercise-id", "dumbbell-bench-press");
+  await expect(variant).toHaveAttribute("data-set-id", "u3-set-variant");
+  expect(await incompatible.innerText()).not.toMatch(
+    /u3-(?:set|session)-|dumbbell-bench-press/,
+  );
 
   // Every plotted point opens the session that produced it, with all of its
   // real sets (including the warm-up that was excluded from the comparison).
@@ -347,12 +370,37 @@ test("U3 · móvil · demo de ocho semanas: Ver origen → volver conserva ejerc
   await expect.poll(performancePrecedesWeight).toBe(true);
   await expect(exercise).toHaveValue(chosen);
 
-
   const originRow = perf
     .getByTestId("u3-performance-row")
     .filter({ has: page.getByRole("button", { name: "Ver origen" }) })
     .first();
-  await expect(originRow).toBeVisible();
+
+  const measureFirstRow = async (width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(originRow).toBeVisible();
+    const metrics = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(metrics.innerWidth).toBe(width);
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth);
+    const box = await originRow.boundingBox();
+    expect(box, "primera comparación visible sin desplazarse").not.toBeNull();
+    if (width <= 899) {
+      expect(box!.y).toBeGreaterThanOrEqual(0);
+      expect(box!.y + box!.height).toBeLessThanOrEqual(height);
+    }
+    return {
+      ...metrics,
+      y: box!.y,
+      bottom: box!.y + box!.height,
+    };
+  };
+
+  const phone = await measureFirstRow(390, 844);
+  expect(phone.scrollWidth).toBe(390);
+
   await originRow.getByRole("button", { name: "Ver origen" }).click();
   await expect(perf.getByTestId("u3-session-detail")).toBeVisible();
   await perf.getByRole("button", { name: "Volver al resumen" }).click();
@@ -361,12 +409,13 @@ test("U3 · móvil · demo de ocho semanas: Ver origen → volver conserva ejerc
 
   const activity = page.getByRole("region", { name: "Actividad" });
   await expect(activity.getByTestId("u3-activity-list").locator("li")).toHaveCount(90);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    390,
-  );
-  await page.evaluate(() => window.scrollTo(0, 0));
-  const box = await originRow.boundingBox();
-  expect(box, "comparación de vuelta visible sin desplazarse").not.toBeNull();
-  expect(box!.y).toBeGreaterThanOrEqual(0);
-  expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+
+  // The same 90-day demo journey must stay intact and unclipped on desktop.
+  const desktop = await measureFirstRow(1440, 900);
+  expect(desktop.scrollWidth).toBeLessThanOrEqual(1440);
+  await originRow.getByRole("button", { name: "Ver origen" }).click();
+  await expect(perf.getByTestId("u3-session-detail")).toBeVisible();
+  await perf.getByRole("button", { name: "Volver al resumen" }).click();
+  await expect(exercise).toHaveValue(chosen);
+  await expect(period).toHaveAttribute("aria-pressed", "true");
 });
