@@ -16,6 +16,8 @@
 
 > **2026-11-21 (T05.7).** Progreso incorpora una guía desplegable de cintura en español e inglés, con punto anatómico, condiciones de medición y fuente compartidos con BodyLab. Integración local en `3a3c8e8`.
 
+> **2026-11-21 (rediseño integral).** El [plan maestro](fitness-ecosystem/docs/PLAN_MAESTRO_TRAININGLAB.md#4-interfaz-de-escritorio-y-dirección-de-arte) prioriza dos recorridos: entrenar y registrar, y medir y seguir el cambio. Las pantallas actuales se rediseñarán con un sistema visual compartido y criterios de facilidad de uso en PC y móvil.
+
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
 > terminar** (marcar hecho con fecha, añadir lo descubierto, reordenar).

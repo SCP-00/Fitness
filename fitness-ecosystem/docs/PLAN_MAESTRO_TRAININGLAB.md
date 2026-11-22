@@ -84,6 +84,8 @@ Hay una condición concreta para retirar BodyLab. Su archivo `.bodylab` actual e
 
 ## 4. Interfaz de escritorio y dirección de arte
 
+**Objetivo del rediseño integral.** Las interfaces actuales de TrainingLab Unificado necesitan un rediseño que haga agradable volver a la app, registrar lo que se hizo y entrenar con buena técnica. Grafito y cobre marca la dirección visual. El trabajo abarca el flujo, la jerarquía, los formularios, el seguimiento y la ayuda de cada pantalla. Las tareas de hoy deben estar claras, los controles deben sentirse predecibles y cada registro debe dar una respuesta útil. Una mejora visual se aprueba cuando mejora también la tarea.
+
 **Diseñar primero la pantalla que se usa con las manos ocupadas.** En una ventana de 1440 × 900, la sesión tendrá navegación lateral plegable, tabla central de ejercicios y series, y panel contextual para técnica, última sesión y explicación de la carga. La acción **Registrar serie** permanece visible. A 1280 × 720 el panel contextual se puede plegar. A 390 × 844 la entrada y la acción principal preceden a la demostración, respetando la navegación inferior existente.
 
 **Maqueta de referencia de esa pantalla (1440 × 900):** `docs/screenshots/plan-sesion-1440.webp`. Llegó adjunta al plan; es la copia re-codificada por la app de chat, no el archivo original del autor.
@@ -99,6 +101,27 @@ Hay una condición concreta para retirar BodyLab. Su archivo `.bodylab` actual e
 **Redondeo y vidrio.** Partir de tres radios en los tokens existentes, 10 px para controles, 16 px para tarjetas y 24 px para paneles flotantes. Reservar el efecto de vidrio para navegación y paneles superpuestos. Usar superficies sólidas debajo de tablas, formularios y gráficos. Definir alternativas opacas para alto contraste, reducción de transparencia y equipos donde el desenfoque afecte al desplazamiento. Probar contraste sobre el fondo compuesto real. Mantener foco visible, objetivos táctiles de 44 px y zoom al 200 %. Estas decisiones aplican la jerarquía visual de los materiales de Apple al entorno Windows y web. [Guía de materiales de Apple](https://developer.apple.com/design/human-interface-guidelines/materials) · [Criterios de accesibilidad WCAG](https://www.w3.org/WAI/WCAG22/quickref/)
 
 **Uso de GPT Image en frontend.** El agente de diseño producirá dos direcciones visuales de la misma pantalla de Sesión, con idénticos datos y jerarquía. Elegirá la que permita leer antes ejercicio, carga y siguiente acción, y traducirá la elegida a componentes reales. GPT Image también puede producir la ilustración de medición o un recurso editorial cuando ayude a completar una tarea. Texto, cifras, botones, gráficos, foco, estados y traducciones se implementan en React/CSS. La aceptación se hace sobre el prototipo navegable y las capturas del ejecutable.
+
+### Registro corporal y motivación
+
+El primer recorrido de Antropometría cubre dos hábitos: **anotar una medida en segundos** y **volver a medir con la misma técnica**. En Progreso → Medidas, peso y cintura tienen acceso directo, con última entrada, fecha y unidad. «Más medidas» agrupa el resto por zona o tipo. Quien mide varias zonas puede avanzar de una a la siguiente, saltar las que no tenga y volver al historial. Cada medida se guarda por separado para poder retomar la sesión sin repetir lo ya registrado.
+
+- **Una medida desde el móvil.** «Registrar peso» o «Registrar cintura» lleva a un campo visible con unidad y teclado decimal. La fecha inicia en hoy y se puede cambiar. Aceptar coma o punto decimal según las convenciones de la app. El valor anterior se muestra como referencia, con el campo listo para la lectura nueva. Confirmar el guardado en el lugar y ofrecer corregir la entrada desde el historial.
+- **Guía en el momento adecuado.** Al registrar o corregir, «Cómo se mide» abre instrumento, postura, punto anatómico, método y fuente. Las primeras fichas cubren cintura masculina y natural femenina, cadera y perímetro del brazo relajado, en español e inglés. Aprovechar las ilustraciones en grafito y cobre con marcadores editables y dos recursos comunes: comparación de tensión de cinta y secuencia de plicómetro. Presentar el perímetro del brazo relajado como una sola guía, conservando los IDs históricos. Brazo flexionado y pliegue tricipital tienen guías propias. Revisar cada cuadro antes de incorporarlo y cerrar los protocolos de torso en axilas y pliegues suprailiaco y pectoral antes de ilustrarlos como instrucciones.
+- **Retroalimentación que invita a volver.** Tras guardar, mostrar lo registrado y el cambio frente a la última lectura comparable, con unidad y fecha. Reforzar la constancia y los hitos elegidos por la persona, sin asignar un juicio a que el peso o la cintura suban o bajen. Mantener visibles las lecturas históricas y sus métodos. Dar sugerencias opcionales de técnica, nunca inferir cambios de músculo o grasa de una sola medida.
+- **Entrenar con confianza.** Hoy muestra cómo empezar o continuar. En sesión, carga, repeticiones, descanso y registro de serie se leen de un vistazo. La técnica explica la preparación, ejecución y errores comunes; queda a un gesto desde el ejercicio. El resumen reconoce el trabajo registrado y permite consultar mejoras comparables, como más repeticiones con la misma carga. Al terminar, la persona sabe qué hizo y qué puede retomar la próxima vez.
+
+### Orden de rediseño y criterios de aceptación
+
+| Alcance | Entrega verificable |
+|---|---|
+| Sistema visual compartido | Aplicar grafito y cobre a navegación, botones, formularios, tarjetas, gráficas y estados de confirmación y error. Mostrar los mismos patrones en PC y móvil y documentar los componentes reutilizables. |
+| Dos recorridos iniciales en paralelo | Prototipar Hoy → Sesión → Resumen y Progreso → Registrar medida → Historial. Usar datos realistas, estados vacíos y registros existentes. Probar ambos antes de extender el sistema. |
+| Extensión al resto de pantallas | Rediseñar Semana, Historial, Rutinas, Ejercicios, Ajustes y Coach con la misma jerarquía y los mismos controles. Comprobar que los recorridos existentes siguen siendo alcanzables. |
+| Registro y corrección | Desde Progreso, abrir peso o cintura con una acción. Guardar en un único formulario. Probar alta con coma decimal, corrección de fecha y valor, cancelación, teclado abierto y persistencia tras recargar. Mostrar fecha y unidad al confirmar. |
+| Técnica y uso real | En PC y móvil, una persona nueva localiza la ayuda, explica dónde medir o cómo preparar el ejercicio, registra un dato y encuentra cómo corregirlo sin instrucciones externas. Preguntar qué parte le resultó agradable o incómoda y corregir las fricciones repetidas. |
+
+Esta ampliación aplica las [decisiones de UX y accesibilidad](DESIGN_DECISIONS_2026-11-07.md) al producto unificado. Las [referencias visuales del frontend](traininglab-frontend-concepts/README.md) sirven para fijar la dirección. El [relevo de las fichas ilustradas](AGENT_HANDOFF.md) recoge los recursos y la revisión visual.
 
 ## 5. Biblioteca de ejercicios con GPT Image
 

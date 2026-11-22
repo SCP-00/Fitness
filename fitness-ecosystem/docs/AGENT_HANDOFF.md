@@ -4381,3 +4381,10 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 - **Artefactos.** `C:/Users/andyh/.codex/visualizations/2026/11/21/01a1fc20-e070-7393-8558-79638e57616c/antropometria-traininglab/guia-v1/` contiene `index.html`, `fichas.json`, `recursos/` y las capturas `vista-1440.png` y `vista-390.png`. La revisión de los 48 cuadros está en `revision-visual.json`, en la carpeta superior.
 - **Verificación.** Playwright Chromium con URL local en 1440 y 390 px. Seis fichas, nueve imágenes cargadas, cambio de idioma por teclado, sin desbordamiento ni errores de página. La prueba cubre la vista previa y los archivos.
 - **Reanudación.** El torso en axilas y los pliegues suprailiaco y pectoral necesitan un protocolo preciso antes del dibujo final. Las fichas están fuera del bundle de TrainingLab. Base de producto `bb5eef3`.
+
+## 2026-11-21 (z) — Prioridad del rediseño completo de TrainingLab Unificado
+
+- **Resultado.** El plan maestro recoge la petición del dueño de que volver, registrar, corregir y entrenar con buena técnica resulte agradable. Añade el flujo corporal, el uso de las fichas ya preparadas y criterios para validar los dos recorridos iniciales.
+- **Cambios.** Plan maestro §4, referencia desde las decisiones de diseño y entrada en la hoja de ruta. Trabajo documental en la rama local de paridad.
+- **Verificación.** Revisión de referencias y \`git diff --cached --check\`. Entrega documental.
+- **Siguiente paso.** Prototipar ambos recorridos con estados reales y verificar las tareas de registro, técnica y corrección antes de extender el sistema al resto de pantallas.
