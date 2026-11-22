@@ -38,6 +38,8 @@
 
 > **2026-11-22 (lectura de Rendimiento).** `423700d` simplifica la tabla y devuelve el foco a «Ver origen» al cerrar el detalle. Instalador actualizado, pruebas de navegador 46 TrainingLab y 17 BodyLab. El índice sigue en simulación con 56 comprobaciones y evidencia de cobertura por ventana.
 
+> **2026-11-22 (resumen de Rendimiento).** `abb4f86` muestra la comparación antes de la tabla y sitúa «Volver al resumen» al inicio del detalle. Instaladores reconstruidos, 47 E2E de TrainingLab y 17 de BodyLab. La próxima comprobación del índice es la restauración de metas fechadas.
+
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
 > terminar** (marcar hecho con fecha, añadir lo descubierto, reordenar).

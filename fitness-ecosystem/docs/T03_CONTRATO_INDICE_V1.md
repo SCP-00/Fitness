@@ -382,3 +382,11 @@ La fixture tiene 2 ejercicios y 12 días comparables por ventana (3 sesiones sem
 - **Umbrales sin calibrar.** 4 y 14 son propuestas de producto; el arnés solo demuestra que 2 es el mínimo de la fórmula y que 23 días es demasiado.
 - **Datos ausentes.** `setsPerWeek`, historial de metas, variante/equipo, masa corporal por día, asistencia, `recordedAt` y versión de fórmula no existen en el producto; el contrato los registra como ausentes o condicionales, no los inventa.
 - **Sin implementación.** No se probó almacenamiento, migración, restauración ni interfaz. Las rutas citadas corresponden a `fc7362b`.
+
+## Decisión de integración de Sol · 2026-11-22
+
+El próximo prototipo debe demostrar primero la restauración del historial de metas. Cada versión conserva su inicio inclusivo en día civil y su identificador. Una copia antigua sin historial deja intactas las versiones locales y no crea versiones retroactivas. Una meta de series desconocida se representa con null.
+
+La unión se limita al historial de metas. El resto de Ajustes conserva la semántica actual de restauración. El prototipo debe comprobar idempotencia, el límite del día efectivo, copias antiguas y colisiones del mismo ID con distinto contenido o de distintas versiones con el mismo día. Una colisión debe quedar explícita para evitar que cambie en silencio la meta efectiva. Con este resultado se podrá decidir dónde persistir la colección y cómo actualizar la meta vigente.
+
+Cuatro días comparables por ventana y catorce días de frescura son parámetros provisionales de evaluación. La espera cercana a 55 días tras cambiar de meta es una consecuencia del criterio estricto del simulador y queda por comparar con alternativas antes de publicarla. Por ahora continúa la comparación observada por ejercicio y la actividad registrada. El 60/25/15 queda en el simulador.
