@@ -1105,6 +1105,52 @@ function replayReading(input, asOf) {
   };
 }
 
+/**
+ * How much evidence supports one as-of reading: the distinct comparable
+exercises and days inside each 28-day window, the newest comparable day in
+each window, and the newest day with any work set at all. An exercise counts
+only when it has a scored pair; a day counts once no matter how many sessions
+or sets it holds.
+ */
+function coverageOf(input, asOf) {
+  const shift = daysBetween(asOf, TODAY);
+  const result = evaluateIndex(replayAsOf(input, asOf));
+  const scored = new Set(
+    result.performance.details
+      .filter((detail) => detail.status === "scored")
+      .map((detail) => detail.key),
+  );
+  const windowOf = (from, to) => {
+    const rows = result.rows.filter(
+      (row) =>
+        row.day >= from &&
+        row.day <= to &&
+        scored.has(`${row.exerciseId}::${row.variant}`),
+    );
+    const days = [...new Set(rows.map((row) => row.day))].sort();
+    return {
+      exercises: new Set(rows.map((row) => `${row.exerciseId}::${row.variant}`))
+        .size,
+      days: days.length,
+      // Back to the real calendar: the replay shifted the whole log forward.
+      last: days.length ? addDays(days[days.length - 1], -shift) : null,
+      lastShifted: days.length ? days[days.length - 1] : null,
+    };
+  };
+  const lastShifted = result.rows.reduce(
+    (acc, row) => (acc === null || row.day > acc ? row.day : acc),
+    null,
+  );
+  return {
+    base: windowOf(BASE_FROM, BASE_TO),
+    recent: windowOf(RECENT_FROM, TODAY),
+    lastEvidence: lastShifted ? addDays(lastShifted, -shift) : null,
+    sinceLast: lastShifted ? daysBetween(lastShifted, TODAY) : null,
+    performance: result.performance.value,
+    index: result.index,
+  };
+}
+
 /** Rewrite the bench working sets of the recent window (same ids, new load/reps). */
 function withBenchSets(input, weight, reps) {
   return {
@@ -2057,6 +2103,71 @@ function run() {
       beforePause.result.index,
     )} antes de la pausa`,
   );
+
+  // Coverage: what is actually comparable inside each window at every date.
+  console.log(
+    "  cobertura · fecha · base ejercicios/días/último · reciente ejercicios/días/último · evidencia más reciente",
+  );
+  const pauseCoverage = pauseDates.map((day) => ({
+    day,
+    ...coverageOf(pauseInput, day),
+  }));
+  for (const row of pauseCoverage) {
+    console.log(
+      `  ${row.day} · ${row.base.exercises}/${row.base.days}/${row.base.last ?? "—"} · ${row.recent.exercises}/${row.recent.days}/${row.recent.last ?? "—"} · ${row.lastEvidence ?? "—"} (hace ${show(row.sinceLast)} días)`,
+    );
+  }
+  const coverageDuring = pauseCoverage.find((row) => row.day === "2026-11-01");
+  const coverageLost = pauseCoverage.find((row) => row.day === "2026-11-02");
+  const coverageEmpty = pauseCoverage.find((row) => row.day === "2026-11-15");
+  console.log(
+    `  El 2026-11-01 P = ${show(coverageDuring.performance)} sigue apoyado en ${coverageDuring.recent.exercises} ejercicios y ${coverageDuring.recent.days} días; el día comparable más nuevo es el ${coverageDuring.recent.last}, hace ${coverageDuring.sinceLast} días.`,
+  );
+  check(
+    "pausa_cobertura_por_ventana",
+    coverageDuring.base.exercises === 2 &&
+      coverageDuring.base.days >= 2 &&
+      coverageDuring.recent.exercises === 2 &&
+      coverageDuring.recent.days === 4 &&
+      coverageDuring.recent.last === "2026-10-09" &&
+      coverageDuring.sinceLast === 23,
+    `base ${coverageDuring.base.exercises} ejercicios / ${coverageDuring.base.days} días hasta ${coverageDuring.base.last}; reciente ${coverageDuring.recent.exercises} / ${coverageDuring.recent.days} hasta ${coverageDuring.recent.last}`,
+  );
+  check(
+    "pausa_cobertura_sin_base",
+    coverageLost.recent.exercises === 1 &&
+      coverageLost.recent.days === 2 &&
+      coverageLost.index === null &&
+      coverageEmpty.recent.exercises === 0 &&
+      coverageEmpty.recent.days === 0 &&
+      coverageEmpty.lastEvidence === "2026-10-09" &&
+      coverageEmpty.sinceLast === 37,
+    `11-02: ${coverageLost.recent.exercises} ejercicio / ${coverageLost.recent.days} días; 11-15: ${coverageEmpty.recent.exercises} / ${coverageEmpty.recent.days} y última evidencia ${coverageEmpty.lastEvidence}`,
+  );
+
+  // Two sessions on the same day add work, never a second day of evidence.
+  const duplicateReturn = addSession(
+    pauseInput,
+    "2026-11-21",
+    [
+      { id: "bench", sets: 3, weight: 60, reps: 8 },
+      { id: "squat", sets: 3, weight: 100, reps: 10 },
+    ],
+    1140,
+  );
+  const singleDayCoverage = coverageOf(pauseInput, "2026-11-21");
+  const doubleDayCoverage = coverageOf(duplicateReturn, "2026-11-21");
+  console.log(
+    `  dos sesiones el 2026-11-21 · ${pauseInput.sessions.length} → ${duplicateReturn.sessions.length} sesiones y ${pauseInput.sets.length} → ${duplicateReturn.sets.length} series · días comparables ${singleDayCoverage.recent.days} → ${doubleDayCoverage.recent.days} · ejercicios ${singleDayCoverage.recent.exercises} → ${doubleDayCoverage.recent.exercises}`,
+  );
+  check(
+    "pausa_mismo_dia_un_solo_dia",
+    duplicateReturn.sessions.length === pauseInput.sessions.length + 1 &&
+      duplicateReturn.sets.length === pauseInput.sets.length + 6 &&
+      doubleDayCoverage.recent.days === singleDayCoverage.recent.days &&
+      doubleDayCoverage.recent.exercises === singleDayCoverage.recent.exercises,
+    `+6 series y +1 sesión el mismo día: los días comparables siguen en ${doubleDayCoverage.recent.days}`,
+  );
   console.log("");
 
   // Goal change on an unchanged log: the same sessions, read by date.
@@ -2158,6 +2269,78 @@ function run() {
     "meta_comparable_marcada",
     goalBefore.goals.changed === false && goalNow.goals.changed === true,
     "antes del cambio las dos ventanas comparten 4/16; después, base 4/16 y reciente 4/16 → 3/9",
+  );
+  console.log("");
+
+  // Goal changed mid-week: the warning arrives before the number moves.
+  console.log("Meta cambiada a mitad de semana · el aviso llega antes que la cifra");
+  const midweekInput = {
+    ...goalSameInput,
+    goals: [
+      { from: "2026-07-01", daysPerWeek: 4, setsPerWeek: 16 },
+      { from: "2026-11-11", daysPerWeek: 3, setsPerWeek: 9 },
+    ],
+  };
+  const midweekDates = [
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-16",
+    "2026-11-17",
+  ];
+  const midweekReadings = midweekDates.map((day) => ({
+    day,
+    ...replayReading(midweekInput, day),
+  }));
+  console.log(
+    "  fecha · P · C · V · índice · meta base / reciente · ¿comparable? · metas de los cuatro bloques",
+  );
+  for (const row of midweekReadings) {
+    const blocks = row.result.blocks
+      .map((block) => `${block.from.slice(5)} ${block.targetDays}/${block.targetSets}`)
+      .join(" · ");
+    console.log(
+      `  ${row.day} · ${show(row.result.performance.value)} · ${show(
+        row.result.continuity,
+      )} · ${show(row.result.volume)} · ${show(row.result.index)} · ${row.goals.base.join(
+        " → ",
+      )} / ${row.goals.recent.join(" → ")} · ${
+        row.goals.changed ? "no" : "sí"
+      } · ${blocks}`,
+    );
+  }
+  const midweekBefore = midweekReadings.find((row) => row.day === "2026-11-10");
+  const midweekOn = midweekReadings.find((row) => row.day === "2026-11-11");
+  const midweekNext = midweekReadings.find((row) => row.day === "2026-11-12");
+  const midweekLater = midweekReadings.find((row) => row.day === "2026-11-17");
+  check(
+    "meta_midweek_aviso",
+    midweekBefore.goals.changed === false &&
+      midweekOn.goals.changed === true &&
+      midweekNext.goals.changed === true,
+    `11-10 comparable; 11-11 y 11-12 marcadas como no comparables`,
+  );
+  check(
+    "meta_midweek_cifra_igual",
+    matches(midweekBefore.result.index, midweekOn.result.index) &&
+      matches(midweekOn.result.index, midweekNext.result.index) &&
+      midweekOn.result.performance.value === 50,
+    `índice ${show(midweekBefore.result.index)} en 11-10, 11-11 y 11-12 mientras la meta ya cambió`,
+  );
+  check(
+    "meta_midweek_bloques",
+    midweekOn.result.blocks.every(
+      (block) => block.targetDays === 4 && block.targetSets === 16,
+    ) &&
+      midweekLater.result.blocks[3].targetDays === 3 &&
+      midweekLater.result.blocks[3].targetSets === 9 &&
+      midweekLater.result.index > midweekOn.result.index,
+    `11-11: cuatro bloques en 4/16; 11-17: el último bloque arranca en 3/9 y el índice sube a ${show(
+      midweekLater.result.index,
+    )}`,
+  );
+  console.log(
+    `  La meta rige desde el 2026-11-11; el índice no se mueve hasta el 2026-11-17 porque el bloque que cubre los últimos siete días empieza seis días antes de la fecha leída (11-10 el 11-16, 11-11 el 11-17) y se juzga con la meta vigente al inicio.`,
   );
   console.log("");
 

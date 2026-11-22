@@ -8,6 +8,8 @@
 
 **Validación del índice sobre el candidato unificado:** `0894d8d` · rama `codebuff/t03-indice-validacion` · worktree `worktrees/t03-indice-validacion`. Añade los bloques §13 y §14, dos escenarios y once comprobaciones adicionales; §0–§12 se conservan sin cambios de cifras.
 
+**Cobertura y vigencia de la meta:** `ccc63d5` · rama `codebuff/t03-indice-cobertura` · worktree `worktrees/t03-indice-cobertura`. Extiende §13 con la cobertura por ventana y las dos sesiones del mismo día, añade el cambio de meta a mitad de semana en §14 y el bloque §15 de estados para la interfaz. Seis comprobaciones nuevas; las 50 anteriores se conservan con las mismas cifras.
+
 **Comando:**
 
 ```bash
@@ -15,7 +17,7 @@ cd fitness-ecosystem
 node scripts/evaluate-training-evolution.mjs
 ```
 
-**Resultado:** 50 comprobaciones, exit `0` sobre `0894d8d` (31 escenarios + la lectura UTC + 18 comprobaciones adicionales). Todos reproducen el valor esperado; los que no lo hacían al primer intento eran errores de la expectativa, no del arnés, y quedaron corregidos antes de esta entrega.
+**Resultado:** 56 comprobaciones, exit `0` sobre `ccc63d5` (31 escenarios + la lectura UTC + 24 comprobaciones adicionales). Todos reproducen el valor esperado; los que no lo hacían al primer intento eran errores de la expectativa, no del arnés, y quedaron corregidos antes de esta entrega.
 
 ## 0. Lo que hay que saber antes de leer la tabla
 
@@ -27,7 +29,9 @@ node scripts/evaluate-training-evolution.mjs
 6. **El día local no es opcional.** Un set a las 23:30 en UTC−5 cambia de ventana si se recorta el ISO en UTC: P pasa de 50 a hueco.
 7. **La cobertura manda.** La banca con 2 días recientes puntúa; con 1 día se excluye. P baja de 65,28 a 62,50 y la lista de excluidos cambia. Sin mostrar qué ejercicios entran, el usuario no puede explicar el número.
 8. **P no detecta una pausa.** El 2026-11-01, con 23 días sin una sola serie, P sigue en 50 y el total se publica en 40; la base comparable desaparece el 11-02 y el total no vuelve hasta el 11-21 (23,13). El número tiene que decir de qué fecha es la evidencia.
-9. **El cambio de meta llega con retraso.** Un bloque se juzga con la meta vigente al **inicio** del bloque: un cambio que rige el 11-09 no mueve el índice hasta el 11-15, aunque ya esté marcado como no comparable.
+9. **El cambio de meta llega con retraso.** Un bloque se juzga con la meta vigente al **inicio** del bloque: un cambio que rige el 11-09 no mueve el índice hasta el 11-15, y uno que rige el miércoles 11-11 no lo mueve hasta el 11-17, aunque ya esté marcado como no comparable desde el día de vigencia.
+10. **La cobertura no es simétrica.** El 2026-11-01 P compara **4 días** comparables recientes con **16** de la base, y el día más nuevo de esa evidencia es el 2026-10-09, 23 días atrás. P se publica igual; sin las dos cifras, el 40 del total parece una medición de hoy.
+11. **Un día es un día, por muchas sesiones que tenga.** Dos sesiones el 2026-11-21 añaden 6 series y una sesión, pero los días comparables siguen en 2: la app puede mostrar el trabajo extra, no una segunda jornada de evidencia.
 
 ## 1. Qué se simuló y con qué reglas
 
@@ -365,6 +369,26 @@ El arnés no reescribe el historial para mirar otra fecha. `replayAsOf()` despla
 | 2026-11-19 · primera sesión de vuelta | — | 6,25 | 12,50 | — | 0 | 0 | 0 |
 | 2026-11-21 · segunda sesión | 27,08 | 12,50 | 25,00 | **23,13** | 2 | 2 | 0 |
 
+La misma tabla, mirando dentro de cada ventana. `Ejercicios` son los que tienen par comparable (no los que aparecen en el historial); un día cuenta una vez aunque tenga varias sesiones; `último` es el día comparable más nuevo de esa ventana.
+
+| Fecha | Base · ejercicios / días / último | Reciente · ejercicios / días / último | Evidencia más reciente |
+|---|---|---|---|
+| 2026-10-09 | 2 / 16 / 2026-09-11 | 2 / 16 / 2026-10-09 | 2026-10-09 (0 días) |
+| 2026-10-25 | 2 / 16 / 2026-09-25 | 2 / 8 / 2026-10-09 | 2026-10-09 (16 días) |
+| 2026-11-01 | 2 / 16 / 2026-10-02 | 2 / 4 / 2026-10-09 | 2026-10-09 (23 días) |
+| 2026-11-02 | 1 / 8 / 2026-10-02 | 1 / 2 / 2026-10-09 | 2026-10-09 (24 días) |
+| 2026-11-05 | 0 / 0 / — | 0 / 0 / — | 2026-10-09 (27 días) |
+| 2026-11-15 | 0 / 0 / — | 0 / 0 / — | 2026-10-09 (37 días) |
+| 2026-11-19 | 0 / 0 / — | 0 / 0 / — | 2026-11-19 (0 días) |
+| 2026-11-21 | 2 / 8 / 2026-10-09 | 2 / 2 / 2026-11-21 | 2026-11-21 (0 días) |
+
+Lo que añade esta lectura:
+
+1. **El 2026-11-01 publica P con 4 días y 16 días.** El índice no pondera la cobertura: dos ejercicios con cuatro días recientes pesan lo mismo que dos con dieciséis. El total (40) es aritméticamente correcto y, sin esta tabla, indistinguible de una medición del día.
+2. **Cuando no hay par, la cobertura es cero aunque haya historial.** El 2026-11-15 la ventana base todavía contiene semanas de entrenamiento, pero ningún ejercicio tiene un día reciente con el que compararlas: 0 / 0 en las dos ventanas y última evidencia 37 días atrás. «Sin datos» y «sin progreso» son estados distintos.
+3. **La vuelta vuelve a tener base asimétrica.** El 2026-11-21 P compara 2 días recientes contra 8 de base; la sesión del 11-19 no cuenta porque sola no llega al mínimo de dos días. El 23,13 se apoya en 2 días y 6 series de vuelta.
+4. **Dos sesiones el mismo día no duplican evidencia.** Añadir una segunda sesión el 2026-11-21 (banca y sentadilla, 6 series más) deja la cobertura en 2 ejercicios y 2 días: el día se cuenta una vez y lo que sube es el trabajo registrado, no los días comparables.
+
 Qué cambia y por qué:
 
 1. **P no ve la pausa.** El 2026-11-01 llevan 23 días sin registrar y P sigue exactamente en 50, el mismo valor que el 2026-10-09. P compara dos ventanas de 28 días: las series viejas siguen en la ventana reciente hasta que cumplen 28 días. El total baja de 70 a 40 solo por C y V.
@@ -382,7 +406,7 @@ Qué cambia y por qué:
 
 **Limitación de datos.** TrainingLab guarda `startedAt`/`completedAt` de cada sesión y sus series, así que el hueco de 40 días es derivable sin campos nuevos. No guarda **por qué** se paró (enfermedad, viaje, descarga deliberada), no registra una sesión abierta y abandonada, y no distingue «no entrené» de «no registré». El arnés cuenta días; la app no puede inferir la causa ni llamarlo decisión. Tampoco hay un objetivo semanal de series en el producto (`lib/volume-target.ts` son bandas por familia), así que `U_j` sigue siendo el contrato candidato de §1 y F3.
 
-Comprobaciones añadidas: `pausa_40_sin_registro` (hueco de 40 días desde 2026-10-10), `pausa_40_p_helado` (P 50 con 23 días sin registrar), `pausa_40_base_perdida` (P y total en hueco; C y V en 0), `pausa_40_total_vuelve` (sin total con una sesión, 23,13 con dos) y `pausa_40_vuelta_no_es_mejora` (P < 50 e índice por debajo del previo a la pausa).
+Comprobaciones añadidas: `pausa_40_sin_registro` (hueco de 40 días desde 2026-10-10), `pausa_40_p_helado` (P 50 con 23 días sin registrar), `pausa_40_base_perdida` (P y total en hueco; C y V en 0), `pausa_40_total_vuelve` (sin total con una sesión, 23,13 con dos), `pausa_40_vuelta_no_es_mejora` (P < 50 e índice por debajo del previo a la pausa), `pausa_cobertura_por_ventana` (2 ejercicios y 4 días recientes contra 16 de base, último 2026-10-09) y `pausa_cobertura_sin_base` (1 ejercicio / 2 días el 11-02; 0 / 0 el 11-15 con la evidencia 37 días atrás). La comprobación `pausa_mismo_dia_un_solo_dia` añade una segunda sesión el 2026-11-21 y confirma que los días comparables no cambian.
 
 ## 14. Cambio de meta con las mismas sesiones y series (validación de `0894d8d`)
 
@@ -423,13 +447,59 @@ Qué cambia y por qué:
 
 Comprobaciones añadidas: `meta_mismo_registro` (mismas 180 series y 60 sesiones), `meta_solo_suben_c_v` (P igual; C y V suben), `meta_replay_p_constante` (P 50 en las cinco fechas), `meta_bloque_anclado` (el índice no se mueve el día del cambio), `meta_replay_total_sube` (57,19 → 59,47 → 62,23 sin tocar el registro) y `meta_comparable_marcada` (la marca distingue 11-08 de 11-22).
 
-## 15. Verificación de esta validación
+### 14.1 · Cambio a mitad de semana: el aviso llega antes que la cifra
+
+El escenario anterior cambia la meta un lunes. El caso realista es cambiarla cualquier día: la misma meta de 3 días / 9 series pasa a regir el **miércoles 2026-11-11**, con las mismas 180 series y 60 sesiones.
+
+| Fecha | P | C | V | Índice | Meta base / reciente | ¿Comparable? | Metas de los cuatro bloques |
+|---|---:|---:|---:|---:|---|---|---|
+| 2026-11-10 · día anterior | 50,00 | 75,00 | 56,25 | 57,19 | 4/16 / 4/16 | sí | 4/16 · 4/16 · 4/16 · 4/16 |
+| 2026-11-11 · vigencia | 50,00 | 75,00 | 56,25 | 57,19 | 4/16 / 4/16 → 3/9 | **no** | 4/16 · 4/16 · 4/16 · 4/16 |
+| 2026-11-12 · día siguiente | 50,00 | 75,00 | 56,25 | 57,19 | 4/16 / 4/16 → 3/9 | no | 4/16 · 4/16 · 4/16 · 4/16 |
+| 2026-11-16 | 50,00 | 75,00 | 56,25 | 57,19 | 4/16 / 4/16 → 3/9 | no | 4/16 · 4/16 · 4/16 · 4/16 |
+| 2026-11-17 | 50,00 | 80,00 | 63,16 | **59,47** | 4/16 / 4/16 → 3/9 | no | 4/16 · 4/16 · 4/16 · **3/9** |
+
+1. **El aviso es inmediato; el número no.** `goalComparison()` devuelve `changed` el mismo 11-11, porque la ventana reciente ya contiene las dos versiones de la meta. El índice sigue en 57,19 cuatro días más: ningún bloque de la ventana arranca después de la vigencia.
+2. **El desfase es de seis días, sea cual sea el día de la semana.** El cuarto bloque cubre los últimos siete días y empieza seis días antes de la fecha leída. Solo cuando ese inicio alcanza el 11-11 (el 11-17) el bloque se juzga con 3/9 y la cifra se mueve a 59,47. Con el cambio en lunes (11-09) el mismo mecanismo lo movía el 11-15. Un cambio en domingo se vería al día siguiente; uno en sábado, a los dos días. La regla no es «una semana de retraso», es «hasta que el bloque que empieza seis días antes cruza la fecha de vigencia».
+3. **Entre el 11-11 y el 11-16 la app publicaría una comparación inválida.** El número no cambió, pero la meta sí: cualquier delta o flecha contra el periodo anterior mezcla 4/16 con 3/9. La marca de comparabilidad tiene que gobernar la interfaz, no la diferencia de puntos.
+
+**Historial de metas que haría falta para reproducir esto en producción.** Hoy TrainingLab guarda un único `settings.daysPerWeek` vigente, sin fecha, y ningún objetivo semanal de series (`lib/volume-target.ts` son bandas por familia). Para reconstruir estas lecturas haría falta, sin ampliar el esquema en este trabajo:
+
+| Dato | Por qué | Estado hoy |
+|---|---|---|
+| Versión de meta con `from` (fecha local) | Decidir qué meta rige al inicio de cada bloque | No existe: un solo valor, sin fecha |
+| `daysPerWeek` de esa versión | `Q_j` de C | Existe solo el valor actual |
+| `setsPerWeek` de esa versión | `U_j` de V | No existe en el producto |
+| Identificador de versión estable | Etiquetar la ficha y prohibir comparar entre versiones | No existe |
+| Zona horaria usada al fechar la vigencia | Evitar que un cambio de zona mueva el bloque | Implícita en el equipo |
+
+Sin esos registros, cualquier recálculo aplicaría la meta actual a todo el historial y daría los extremos ya medidos (57,19 con 4/16 y 70,00 con 3/9): el desfase de seis días sería indetectable. Documentar la limitación no amplía el esquema ni decide el contrato; eso queda para Sol.
+
+Comprobaciones añadidas: `meta_midweek_aviso` (comparable el 11-10; marcada como no comparable el 11-11 y el 11-12), `meta_midweek_cifra_igual` (57,19 en las tres fechas con P 50) y `meta_midweek_bloques` (cuatro bloques en 4/16 el 11-11; último bloque en 3/9 y 59,47 el 11-17).
+
+## 15. Estados para la interfaz
+
+La tabla no propone pantallas: fija qué puede afirmar la app en cada situación y qué comparación debe ocultar. Los cuatro estados salen de los casos medidos en §13 y §14, con el 60/25/15 intacto.
+
+| Estado | Qué puede mostrar la app | Qué comparación se oculta | Por qué |
+|---|---|---|---|
+| **Comparable** (`base`, `goal_change_same_log` antes del cambio) | El índice, P/C/V, los ejercicios y días de cada ventana, y el delta contra el periodo anterior | Ninguna, si las dos ventanas comparten meta y hay al menos 2 ejercicios y 2 días por ventana | Es el único caso en que el número mide evolución: misma meta, cobertura suficiente y evidencia reciente |
+| **Cobertura escasa** (`partial_1day`, `return_28`, `one_exercise`) | P si hay 2 ejercicios comparables; si no, el detalle por ejercicio con sus días; C y V como cumplimiento | El total y cualquier flecha de mejora; el ejercicio con un solo día se lista como «sin comparación directa» con el motivo | P exige 2 ejercicios y 2 días; publicar el total con un ejercicio o un día convierte una falta de datos en un juicio de rendimiento (`partial_1day`: 73,13 → sin total; `one_exercise`: C 25 y V 100 sin índice) |
+| **Vuelta tras una pausa** (`pause_40_return`) | Las sesiones de vuelta, sus cargas y series, la fecha de la última evidencia y los días/series de la vuelta (2 de 16 días, 6 de 48 series) | El total como «evolución» y todo delta contra el periodo anterior a la pausa; durante el hueco, también el propio total | El 11-01 publica 40 con P de hace 23 días; del 11-02 al 11-20 no hay base y el 11-21 el 23,13 describe una vuelta en curso, no un retroceso |
+| **Cambio de meta** (`goal_change_same_log`, §14.1) | Meta vigente y versión, su fecha, y C/V etiquetados como cumplimiento; el índice del periodo solo si se recalcula con una versión | El delta, la flecha y el gráfico continuo entre versiones; desde la fecha de vigencia, la etiqueta de comparable | Bajar 4/16 → 3/9 con el mismo registro sube 57,19 → 62,23 sin entrenar más; el aviso debe salir el 11-11, seis días antes de que la cifra se mueva |
+
+Reglas comunes que se deducen de la tabla: (1) el total solo se publica con P, C y V con base; (2) toda cifra lleva la fecha de su evidencia más reciente; (3) la meta y su versión acompañan siempre al índice, y C/V se llaman cumplimiento; (4) un ejercicio excluido se muestra con su motivo, nunca se borra.
+
+## 16. Verificación de esta validación
 
 | Comprobación | Resultado |
 |---|---|
-| `node scripts/evaluate-training-evolution.mjs` sobre `0894d8d` | exit `0`; 50 comprobaciones, todas OK |
+| `node scripts/evaluate-training-evolution.mjs` sobre `ccc63d5` | exit `0`; 56 comprobaciones, todas OK |
 | Node | `v26.8.1` · Windows `win32 x64` |
-| `git diff --check 0894d8d HEAD` | exit `0` |
+| `node --check scripts/evaluate-training-evolution.mjs` | OK |
+| `git diff --check ccc63d5 HEAD` | exit `0` |
 | Archivos | `scripts/evaluate-training-evolution.mjs`, este informe |
+
+**Límites de §13–§15:** datos sintéticos; zona fija UTC−5; la meta con fecha de vigencia y el objetivo de series son un contrato candidato, no el plan actual; las lecturas por fecha desplazan el registro completo en lugar de releer un historial con reloj propio; la cobertura cuenta ejercicios con par y días, no sesiones ni series; no se probó contra la UI ni contra un historial del dueño.
 
 **Límites de §13 y §14:** datos sintéticos; zona fija UTC−5; la meta con fecha de vigencia y el objetivo de series son un contrato candidato, no el plan actual; las lecturas por fecha se obtienen desplazando el registro completo, no releyendo un historial real con reloj propio; no se probó contra la UI ni contra un historial del dueño.
