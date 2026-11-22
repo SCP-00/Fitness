@@ -379,6 +379,9 @@ export function buildBodyLabReexport(input: ReexportInput): ReexportResult {
   // 1. Archived measurements, in archive order, normalised to canonical units.
   const measurements: ReexportMeasurement[] = [];
   const indexById = new Map<string, number>();
+  /** Ids whose archived value needed a conversion or a defaulted unit. */
+  const convertedIds = new Set<string>();
+  const defaultedUnitIds = new Set<string>();
   for (const raw of archive.data.measurements) {
     const result = normaliseArchived(raw, profile.id);
     if (!result.ok) {
@@ -399,8 +402,14 @@ export function buildBodyLabReexport(input: ReexportInput): ReexportResult {
     }
     indexById.set(result.measurement.id, measurements.length);
     measurements.push(result.measurement);
-    if (result.converted) receipt.conversions += 1;
-    if (result.defaultedUnit) receipt.defaulted.unit += 1;
+    if (result.converted) {
+      receipt.conversions += 1;
+      convertedIds.add(result.measurement.id);
+    }
+    if (result.defaultedUnit) {
+      receipt.defaulted.unit += 1;
+      defaultedUnitIds.add(result.measurement.id);
+    }
     if (result.defaultedProvenance) receipt.defaulted.provenance += 1;
   }
 
@@ -430,15 +439,32 @@ export function buildBodyLabReexport(input: ReexportInput): ReexportResult {
     if (index === undefined) continue;
     const archived = measurements[index];
     if (!archived) continue;
+    // A row only ever corrects a measurement of its own kind. Without this
+    // guard, an own waist row whose id collides with an archived weight would
+    // rewrite that weight with centimetres while keeping `type: "weight"`.
+    if (archived.type !== row.type) {
+      receipt.skipped.push({
+        collection: "measurements",
+        id: row.id,
+        reason: "duplicate_id",
+      });
+      continue;
+    }
     measurements[index] = {
       ...archived,
       value: row.value,
       unit: row.unit,
     };
+    // The file now carries the row's canonical value: a conversion or a
+    // defaulted unit that only the replaced archived row needed is not in it.
+    if (convertedIds.delete(targetId)) receipt.conversions -= 1;
+    if (defaultedUnitIds.delete(targetId)) receipt.defaulted.unit -= 1;
     replaced.add(targetId);
     receipt.replaced.push(targetId);
+    // `sourceId` is the archived id everywhere else (`WeightMeasurement`), so
+    // the alias entry names the own row and the archived row it was folded into.
     if (row.id !== targetId)
-      receipt.aliased.push({ id: targetId, sourceId: row.id });
+      receipt.aliased.push({ id: row.id, sourceId: targetId });
   }
 
   for (const row of additions) {
@@ -473,6 +499,14 @@ export function buildBodyLabReexport(input: ReexportInput): ReexportResult {
         collection: "snapshots",
         id: "",
         reason: "invalid_value",
+      });
+      continue;
+    }
+    if (typeof raw.profileId !== "string" || !raw.profileId) {
+      receipt.skipped.push({
+        collection: "snapshots",
+        id: raw.id,
+        reason: "missing_profile",
       });
       continue;
     }

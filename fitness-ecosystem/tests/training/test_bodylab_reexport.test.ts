@@ -311,6 +311,110 @@ describe("BodyLab re-export", () => {
     );
   });
 
+  it("never lets an own row rewrite a measurement of another type", async () => {
+    const archive = fixture();
+    archive.data.measurements = [
+      {
+        id: "shared-id",
+        profileId: "profile-1",
+        type: "weight",
+        value: 80,
+        unit: "kg",
+        timestamp: ACHIEVED_AT,
+        method: "manual",
+        confidence: "high",
+      },
+    ];
+    archive.data.snapshots = [{ id: "s-noprofile", timestamp: ACHIEVED_AT }];
+    const result = buildBodyLabReexport(
+      input({
+        archive,
+        waist: [
+          { id: "shared-id", day: "2026-11-19", cm: 81.2, landmark: "navel" },
+        ],
+        weight: [],
+        timestamps: {},
+      }),
+    );
+    const { entries } = await read(result.bytes);
+    const rows = json<Record<string, unknown>[]>(entries, "measurements.json");
+
+    // The weight keeps its value and unit; the waist row is refused rather
+    // than written into a weight-shaped row.
+    expect(rows).toEqual([
+      expect.objectContaining({
+        id: "shared-id",
+        type: "weight",
+        value: 80,
+        unit: "kg",
+      }),
+    ]);
+    expect(result.receipt.replaced).toEqual([]);
+    expect(result.receipt.skipped).toEqual(
+      expect.arrayContaining([
+        {
+          collection: "measurements",
+          id: "shared-id",
+          reason: "duplicate_id",
+        },
+        { collection: "snapshots", id: "s-noprofile", reason: "missing_profile" },
+      ]),
+    );
+  });
+
+  it("counts only conversions and defaults that reach the file", async () => {
+    const archive = fixture();
+    archive.data.measurements = [
+      {
+        id: "m-lbs",
+        profileId: "profile-1",
+        type: "weight",
+        value: 176.4,
+        unit: "lbs",
+        timestamp: ACHIEVED_AT,
+        method: "manual",
+        confidence: "high",
+      },
+      {
+        id: "m-nounit",
+        profileId: "profile-1",
+        type: "weight",
+        value: 80,
+        timestamp: ACHIEVED_AT,
+        method: "photo",
+        confidence: "low",
+      },
+    ];
+    archive.data.snapshots = [];
+    const result = buildBodyLabReexport(
+      input({
+        archive,
+        waist: [],
+        weight: [
+          { id: "m-lbs", day: "2026-11-18", kg: 80.4 },
+          { id: "w-own", day: "2026-11-18", kg: 81, sourceId: "m-nounit" },
+        ],
+        timestamps: {},
+      }),
+    );
+    const { entries } = await read(result.bytes);
+    const rows = json<Record<string, unknown>[]>(entries, "measurements.json");
+
+    expect(rows.map((row) => [row.id, row.type, row.value, row.unit])).toEqual([
+      ["m-lbs", "weight", 80.4, "kg"],
+      ["m-nounit", "weight", 81, "kg"],
+    ]);
+    // The corrected row keeps the archived provenance, not the row's defaults.
+    expect(rows[1]).toMatchObject({ method: "photo", confidence: "low" });
+    expect(result.receipt).toMatchObject({
+      replaced: ["m-lbs", "m-nounit"],
+      aliased: [{ id: "w-own", sourceId: "m-nounit" }],
+      conversions: 0,
+      defaulted: { unit: 0, provenance: 0 },
+      dayOnlyRows: 0,
+    });
+  });
+
   it("refuses an unparseable timestamp edit", () => {
     const error = failing(() =>
       buildBodyLabReexport(
