@@ -4402,3 +4402,10 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 - **Recursos de Medidas.** El ZIP del dueño está en \`C:/Users/andyh/.codex/visualizations/2026/11/21/01a1fc20-e070-7393-8558-79638e57616c/antropometria-traininglab.zip\`. SHA-256 \`ac616cc23b30acd26d0a9161effdc88784b654c162cfbe24edde2caa18852e41\`. Contiene atlas, índice, revisión visual y fichas bilingües. Cada recurso se revisa antes de empaquetarlo.
 - **Verificación.** Seis imágenes de 1024 × 572 px, copias exactas por SHA-256 y destinos del índice comprobados. ZIP íntegro con \`ZipFile.testzip()\`. \`git diff --cached --check\`. Entrega de planificación y diseño.
 - **Reanudación.** Sol coordina. OpenCode es el agente principal. T03.1 define un prototipo navegable del shell e Inicio con las nuevas referencias y datos de ejemplo. Las tareas posteriores validan Rutinas, Sesión, Historial, Medidas, Progreso y Equipamiento contra el comportamiento real.
+
+## 2026-11-22 (b) — Arranque paralelo del rediseño
+
+- **Resultado.** SHA base \`24139ba\`. Se prepararon dos worktrees aislados. Sol coordina; OpenCode implementa el prototipo y Freebuff audita Medidas. El prototipo y el informe pueden avanzar en paralelo.
+- **OpenCode · T03.1.** Rama \`opencode/t03-1-inicio-prototipo\`, worktree \`worktrees/t03-1-inicio-prototipo\`. Entrega limitada a \`fitness-ecosystem/docs/prototypes/traininglab-t03-1/\` y al relevo de su rama. Probar shell e Inicio con datos sintéticos en 1440 × 900, 1280 × 720 y 390 × 844. El prototipo vive en documentación.
+- **Freebuff · preparación de T03.3.** Rama \`freebuff/t03-3-inventario-medidas\`, worktree \`worktrees/t03-3-inventario-medidas\`. Entrega \`fitness-ecosystem/docs/T03-3_INVENTARIO_MEDIDAS.md\` y relevo. Distinguir funcionalidades reutilizables, huecos y recursos listos o pendientes de revisión. La integración de Medidas depende de esta auditoría y del shell.
+- **Verificación.** \`git worktree list\` confirmó ambas ramas en \`24139ba\`. Cambio documental de coordinación.

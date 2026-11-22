@@ -20,6 +20,8 @@
 
 > **2026-11-22 (nueva distribución).** El dueño fijó seis referencias de escritorio para el rediseño de TrainingLab. Se conserva grafito y cobre y el plan maestro incorpora la nueva navegación, las pantallas, la Antropometría y las entregas de OpenCode.
 
+> **2026-11-22 (ronda de arranque).** OpenCode recibe T03.1, prototipo navegable de Inicio. Freebuff prepara el inventario de datos y recursos para T03.3 en paralelo. Sol integra los resultados y coordina la siguiente ronda.
+
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
 > terminar** (marcar hecho con fecha, añadir lo descubierto, reordenar).

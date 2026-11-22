@@ -43,14 +43,15 @@ Cada fila comienza pendiente. La casilla se marca al adjuntar el resultado indic
 | [ ] | T09 | Distribución | T08 | TrainingLab pasa a ser la descarga principal. Se actualizan instalador, accesos directos, LAN, Pages, README y actualización. Queda publicada una vía para recuperar instalaciones antiguas. |
 | [ ] | X01 | Investigación visual | T06 | Evaluación opcional del 3D conforme a la sección 7. Independiente de la publicación de TrainingLab. |
 
-### Reparto vigente (decisión del dueño, 2026-11-21)
+### Reparto vigente (decisión del dueño, 2026-11-22)
 
 | Rol | Responsable | Tarea |
 |---|---|---|
 | Orquestación | **GPT‑6.2 Sol** | Define alcance y criterios de cada entrega, fija el SHA inicial, revisa decisiones y coordina la integración. |
-| Agente principal | **OpenCode** | Implementa y verifica cada entrega en su worktree. Devuelve SHA, resultados y capturas cuando correspondan. |
+| Agente principal | **OpenCode** | Implementa y verifica las entregas de interfaz en su worktree. Devuelve SHA, resultados y capturas. |
+| Apoyo de datos y revisión | **Freebuff (Codebuff)** | Prepara inventarios y contratos acotados en un worktree propio. En esta ronda audita el estado de Medidas. |
 
-Los nombres del anexo identifican responsables de rondas anteriores. Cada entrega vigente se asigna a OpenCode y queda registrada en el relevo.
+Los nombres del anexo identifican responsables de rondas anteriores. Sol asigna un responsable y un conjunto de archivos por entrega. La evidencia queda registrada en el relevo.
 
 **Trabajo paralelo.** Tras T00 pueden avanzar datos, diseño, antropometría y biblioteca. OpenCode implementa por entregas acotadas y Sol verifica el alcance y la integración. T03 arranca con el shell y los dos recorridos de §4 sobre los contratos de datos existentes.
 
