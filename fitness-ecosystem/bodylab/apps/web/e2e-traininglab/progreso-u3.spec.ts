@@ -130,6 +130,63 @@ async function seedFixture(page: Page): Promise<void> {
   });
 }
 
+/** Two sessions with the same load and reps: the honest verdict is "Sin cambio". */
+async function seedEqualLoadFixture(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("traininglab");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+
+    const sets = [
+      {
+        id: "u3-equal-old",
+        exerciseId: "barbell-bench-press",
+        dayId: "u3-equal-day-old",
+        timestamp: "2026-11-02T12:00:00",
+        weight: 60,
+        reps: 8,
+      },
+      {
+        id: "u3-equal-new",
+        exerciseId: "barbell-bench-press",
+        dayId: "u3-equal-day-new",
+        timestamp: "2026-11-12T12:00:00",
+        weight: 60,
+        reps: 8,
+      },
+    ];
+    const sessions = [
+      {
+        id: "u3-equal-session-old",
+        dayId: "u3-equal-day-old",
+        startedAt: "2026-11-02T12:00:00",
+        completedAt: "2026-11-02T12:10:00",
+        setIds: ["u3-equal-old"],
+        title: "Banca · primera lectura",
+      },
+      {
+        id: "u3-equal-session-new",
+        dayId: "u3-equal-day-new",
+        startedAt: "2026-11-12T12:00:00",
+        completedAt: "2026-11-12T12:10:00",
+        setIds: ["u3-equal-new"],
+        title: "Banca · misma carga",
+      },
+    ];
+
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(["sets", "sessions"], "readwrite");
+      for (const set of sets) tx.objectStore("sets").add(set);
+      for (const session of sessions) tx.objectStore("sessions").add(session);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  });
+}
+
 async function runU3Journey(page: Page): Promise<void> {
   await page.clock.setFixedTime(new Date(2026, 10, 22, 12));
   await page.goto("/#/hoy");
@@ -161,6 +218,11 @@ async function runU3Journey(page: Page): Promise<void> {
   expect((await exercise.boundingBox())?.height).toBeLessThanOrEqual(60);
   await exercise.selectOption("dumbbell-bench-press");
   await expect(exercise).toHaveValue("dumbbell-bench-press");
+  // A lone reading is a first observation: no delta, no stability claim.
+  const singleReading = perf.getByTestId("u3-performance-conclusion");
+  await expect(singleReading).toContainText("Primera lectura");
+  await expect(singleReading).not.toContainText("estable");
+  await expect(singleReading).not.toContainText("Sin cambio");
   await exercise.selectOption("barbell-bench-press");
   await expect(page.locator('a[href="#/sesion"]')).toHaveCount(0);
 
@@ -214,7 +276,12 @@ async function runU3Journey(page: Page): Promise<void> {
 
   // Every plotted point opens the session that produced it, with all of its
   // real sets (including the warm-up that was excluded from the comparison).
-  const origin = rows.last().getByRole("button", { name: "Ver origen" });
+  const originRow = rows.last();
+  const originSetId = await originRow
+    .getByTestId("u3-performance-source")
+    .getAttribute("data-set-id");
+  expect(originSetId).toBe("u3-set-banca-new-a");
+  const origin = originRow.getByRole("button", { name: "Ver origen" });
   await origin.focus();
   await page.keyboard.press("Enter");
   const detail = perf.getByTestId("u3-session-detail");
@@ -226,7 +293,16 @@ async function runU3Journey(page: Page): Promise<void> {
   await page.keyboard.press("Tab");
   await expect(perf.getByRole("button", { name: "Volver al resumen" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(origin).toBeFocused();
+  // 423700d restored focus to the "Ver origen" button; the row itself is the
+  // stable place to come back to (it carries the source set id).
+  await expect(originRow).toBeFocused();
+  const focusedSetId = await page.evaluate(
+    () =>
+      document.activeElement
+        ?.querySelector('[data-testid="u3-performance-source"]')
+        ?.getAttribute("data-set-id") ?? null,
+  );
+  expect(focusedSetId).toBe(originSetId);
   await expect(perf.getByTestId("u3-performance-row")).toHaveCount(2);
 
   // Activity separates trained days from days without a record.
@@ -376,14 +452,27 @@ test("U3 · móvil · demo de ocho semanas: Ver origen → volver conserva ejerc
   await expect.poll(performancePrecedesWeight).toBe(true);
   await expect(exercise).toHaveValue(chosen);
 
+  // The answer sits above the table: load, reps and dates in one reading.
+  const conclusion = perf.getByTestId("u3-performance-conclusion");
+  await expect(conclusion).toBeVisible();
+  const summaryText = (await conclusion.innerText()).trim();
+  expect(summaryText, "el resumen nombra carga y repeticiones").toMatch(
+    /(?:kg|lb).*repeticiones/,
+  );
+  expect(summaryText, "el resumen nombra las fechas comparadas").toMatch(
+    /\d{4}-\d{2}-\d{2}/,
+  );
+  expect(summaryText).toMatch(/(?:Primera lectura|Sin cambio|[+−]\d)/);
+
   const originRow = perf
     .getByTestId("u3-performance-row")
     .filter({ has: page.getByRole("button", { name: "Ver origen" }) })
     .first();
 
-  const measureFirstRow = async (width: number, height: number) => {
+  const measureAt = async (width: number, height: number) => {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(conclusion).toBeVisible();
     await expect(originRow).toBeVisible();
     const metrics = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
@@ -391,37 +480,80 @@ test("U3 · móvil · demo de ocho semanas: Ver origen → volver conserva ejerc
     }));
     expect(metrics.innerWidth).toBe(width);
     expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth);
-    const box = await originRow.boundingBox();
-    expect(box, "primera comparación visible sin desplazarse").not.toBeNull();
+    const summaryBox = await conclusion.boundingBox();
+    const rowBox = await originRow.boundingBox();
+    expect(summaryBox, "resumen medible").not.toBeNull();
+    expect(rowBox, "primera comparación medible").not.toBeNull();
     if (width <= 899) {
-      expect(box!.y).toBeGreaterThanOrEqual(0);
-      expect(box!.y + box!.height).toBeLessThanOrEqual(height);
+      expect(summaryBox!.y).toBeGreaterThanOrEqual(0);
+      expect(summaryBox!.y + summaryBox!.height).toBeLessThanOrEqual(height);
+      expect(rowBox!.y).toBeGreaterThanOrEqual(0);
+      expect(rowBox!.y + rowBox!.height).toBeLessThanOrEqual(height);
     }
     return {
       ...metrics,
-      y: box!.y,
-      bottom: box!.y + box!.height,
+      summaryY: summaryBox!.y,
+      summaryBottom: summaryBox!.y + summaryBox!.height,
+      rowY: rowBox!.y,
+      rowBottom: rowBox!.y + rowBox!.height,
     };
   };
 
-  const phone = await measureFirstRow(390, 844);
-  expect(phone.scrollWidth).toBe(390);
+  const roundTrip = async () => {
+    const sourceId = await originRow
+      .getByTestId("u3-performance-source")
+      .getAttribute("data-set-id");
+    expect(sourceId).not.toBeNull();
+    await originRow.getByRole("button", { name: "Ver origen" }).click();
+    await expect(perf.getByTestId("u3-session-detail")).toBeVisible();
+    await perf.getByRole("button", { name: "Volver al resumen" }).click();
+    await expect(exercise).toHaveValue(chosen);
+    await expect(period).toHaveAttribute("aria-pressed", "true");
+    // Volver devuelve el foco a la fila de origen, nunca a <body>.
+    await expect(originRow).toBeFocused();
+    const focused = await page.evaluate(() => ({
+      testId: document.activeElement?.getAttribute("data-testid") ?? null,
+      sourceId:
+        document.activeElement
+          ?.querySelector('[data-testid="u3-performance-source"]')
+          ?.getAttribute("data-set-id") ?? null,
+    }));
+    expect(focused.testId).toBe("u3-performance-row");
+    expect(focused.sourceId).toBe(sourceId);
+  };
 
-  await originRow.getByRole("button", { name: "Ver origen" }).click();
-  await expect(perf.getByTestId("u3-session-detail")).toBeVisible();
-  await perf.getByRole("button", { name: "Volver al resumen" }).click();
-  await expect(exercise).toHaveValue(chosen);
-  await expect(period).toHaveAttribute("aria-pressed", "true");
+  const narrow = await measureAt(320, 844);
+  expect(narrow.scrollWidth).toBe(320);
+  await roundTrip();
+
+  const phone = await measureAt(390, 844);
+  expect(phone.scrollWidth).toBe(390);
+  await roundTrip();
 
   const activity = page.getByRole("region", { name: "Actividad" });
   await expect(activity.getByTestId("u3-activity-list").locator("li")).toHaveCount(90);
 
   // The same 90-day demo journey must stay intact and unclipped on desktop.
-  const desktop = await measureFirstRow(1440, 900);
+  const desktop = await measureAt(1440, 900);
   expect(desktop.scrollWidth).toBeLessThanOrEqual(1440);
-  await originRow.getByRole("button", { name: "Ver origen" }).click();
-  await expect(perf.getByTestId("u3-session-detail")).toBeVisible();
-  await perf.getByRole("button", { name: "Volver al resumen" }).click();
-  await expect(exercise).toHaveValue(chosen);
-  await expect(period).toHaveAttribute("aria-pressed", "true");
+  await roundTrip();
+});
+
+test("U3 · dos lecturas iguales dicen Sin cambio, sin inferir estabilidad", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 16, 12));
+  await page.goto("/#/hoy");
+  await completeOnboarding(page);
+  await seedEqualLoadFixture(page);
+  await page.reload();
+  await page.goto("/#/progreso");
+
+  const perf = page.getByRole("region", { name: "Rendimiento" });
+  await expect(perf.getByTestId("u3-performance-row")).toHaveCount(2);
+  const conclusion = perf.getByTestId("u3-performance-conclusion");
+  await expect(conclusion).toContainText("Sin cambio");
+  await expect(conclusion).not.toContainText("estable");
+  await expect(conclusion).not.toContainText("+0");
+  await expect(conclusion).toContainText("2026-11-02 → 2026-11-12");
 });

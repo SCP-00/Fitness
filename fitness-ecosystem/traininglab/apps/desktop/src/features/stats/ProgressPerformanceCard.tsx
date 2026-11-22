@@ -159,7 +159,7 @@ export function ProgressPerformanceCard({
 
     if (!originDay.current) return;
     const card = cardRef.current;
-    const origin = card?.querySelector<HTMLButtonElement>(
+    const origin = card?.querySelector<HTMLTableRowElement>(
       `[data-origin-day="${CSS.escape(originDay.current)}"]`,
     );
     originDay.current = null;
@@ -174,6 +174,29 @@ export function ProgressPerformanceCard({
   const deltaKg =
     first?.bestWeightKg != null && last?.bestWeightKg != null
       ? last.bestWeightKg - first.bestWeightKg
+      : null;
+
+  // One sentence above the table: load, reps and the dates that produced it.
+  // A single reading is a first observation, not a verdict; equal loads are
+  // "Sin cambio", never the warmer word "estable".
+  const conclusionText =
+    first && last && activeId
+      ? [
+          exerciseName(activeId),
+          comparable.length === 1
+            ? `${formatWeight(first.bestWeightKg!, unit)} × ${first.bestReps} repeticiones`
+            : `${formatWeight(first.bestWeightKg!, unit)} → ${formatWeight(last.bestWeightKg!, unit)} × ${last.bestReps} repeticiones`,
+          comparable.length === 1 ? first.date : `${first.date} → ${last.date}`,
+          comparable.length === 1
+            ? "Primera lectura"
+            : deltaKg === 0
+              ? "Sin cambio"
+              : deltaKg !== null
+                ? `${deltaKg > 0 ? "+" : "−"}${formatWeight(Math.abs(deltaKg), unit)}`
+                : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")
       : null;
 
   return (
@@ -211,6 +234,15 @@ export function ProgressPerformanceCard({
               ))}
             </select>
           </label>
+        )}
+
+        {conclusionText && (
+          <p
+            data-testid="u3-performance-conclusion"
+            className="text-sm text-[var(--tl-text-secondary)] mb-3"
+          >
+            {conclusionText}
+          </p>
         )}
 
         {candidates.length === 0 ? (
@@ -302,6 +334,8 @@ export function ProgressPerformanceCard({
                           <tr
                             key={`${day.date}-${source.setId}`}
                             data-testid="u3-performance-row"
+                            data-origin-day={day.date}
+                            tabIndex={-1}
                             className="border-t border-[var(--tl-border)] align-top"
                           >
                             <td className="py-2 pr-2 tabular-nums font-medium">
@@ -329,7 +363,6 @@ export function ProgressPerformanceCard({
                               {source.sessionId && (
                                 <button
                                   type="button"
-                                  data-origin-day={day.date}
                                   onClick={() => {
                                     originDay.current = day.date;
                                     setOpenSessionId(source.sessionId);
@@ -346,18 +379,6 @@ export function ProgressPerformanceCard({
                     </tbody>
                   </table>
                 </div>
-                {first && last && (
-                  <p
-                    data-testid="u3-performance-conclusion"
-                    className="text-sm mt-3 text-[var(--tl-text-secondary)]"
-                  >
-                    {exerciseName(activeId!)} · {formatWeight(first.bestWeightKg!, unit)} →{" "}
-                    {formatWeight(last.bestWeightKg!, unit)} × {last.bestReps} repeticiones
-                    {deltaKg !== null && deltaKg !== 0
-                      ? ` · ${deltaKg > 0 ? "+" : "−"}${formatWeight(Math.abs(deltaKg), unit)}`
-                      : " · estable"}
-                  </p>
-                )}
               </>
             )}
 
