@@ -140,6 +140,22 @@ async function runU3Journey(page: Page): Promise<void> {
 
   const perf = page.getByRole("region", { name: "Rendimiento" });
   await expect(perf).toBeVisible();
+
+  // Phone: the answer must be on the first screen, not 1 300 px below it.
+  const phone = await page.evaluate(() => window.innerWidth <= 899);
+  if (phone) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const first = perf.getByTestId("u3-performance-row").first();
+    await expect(first).toBeVisible();
+    const box = await first.boundingBox();
+    expect(box, "primera comparación visible sin desplazarse").not.toBeNull();
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+      390,
+    );
+  }
+
   const exercise = perf.getByRole("combobox", { name: "Ejercicio mostrado" });
   await expect(exercise).toHaveValue("barbell-bench-press");
   expect((await exercise.boundingBox())?.height).toBeLessThanOrEqual(60);
@@ -197,6 +213,13 @@ async function runU3Journey(page: Page): Promise<void> {
   // An empty period says so; it does not draw a zero line.
   await page.getByRole("button", { name: "7 d", exact: true }).click();
   await expect(perf.getByTestId("u3-performance-empty")).toBeVisible();
+  if (phone) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const emptyBox = await perf.getByTestId("u3-performance-empty").boundingBox();
+    expect(emptyBox, "mensaje de periodo vacío visible sin desplazarse").not.toBeNull();
+    expect(emptyBox!.y).toBeGreaterThanOrEqual(0);
+    expect(emptyBox!.y + emptyBox!.height).toBeLessThanOrEqual(844);
+  }
   await expect(perf.getByTestId("u3-performance-row")).toHaveCount(0);
   await expect(activity.getByTestId("u3-activity-empty")).toBeVisible();
   await page.getByRole("button", { name: "30 d", exact: true }).click();
@@ -240,4 +263,95 @@ test("U3 · el mismo recorrido cabe en escritorio sin recorte", async ({
     () => document.documentElement.scrollWidth > window.innerWidth,
   );
   expect(overflow).toBe(false);
+
+  // The phone-only ordering must not leak into the desktop document order.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const [perfBox, waistBox] = await Promise.all([
+    page.getByRole("region", { name: "Rendimiento" }).boundingBox(),
+    page.getByRole("region", { name: "Peso corporal" }).boundingBox(),
+  ]);
+  expect(waistBox).not.toBeNull();
+  expect(perfBox).not.toBeNull();
+  expect(waistBox!.y).toBeLessThan(perfBox!.y);
+});
+
+test("U3 · móvil · el estado vacío sin datos también está en la primera pantalla", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 22, 12));
+  await page.goto("/#/hoy");
+  await completeOnboarding(page);
+  await page.goto("/#/progreso");
+  await page.evaluate(() => window.scrollTo(0, 0));
+
+  const empty = page.getByText("Todavía no hay nada registrado", {
+    exact: true,
+  });
+  await expect(empty).toBeVisible();
+  const box = await empty.boundingBox();
+  expect(box, "estado vacío visible sin desplazarse").not.toBeNull();
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+});
+
+test("U3 · móvil · demo de ocho semanas: Ver origen → volver conserva ejercicio y periodo", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.clock.setFixedTime(new Date(2026, 10, 16, 12));
+  await page.goto("/#/hoy");
+  await completeOnboarding(page);
+  await page.goto("/#/ajustes");
+
+  const demo = page.locator("details").filter({
+    has: page.getByRole("heading", { name: "Datos de ejemplo", exact: true }),
+  });
+  if (!(await demo.evaluate((n) => (n as HTMLDetailsElement).open))) {
+    await demo.locator("summary").evaluate((n: HTMLElement) => n.click());
+  }
+  await demo.getByTestId("load-demo").getByRole("button").click();
+
+  await page.goto("/#/progreso");
+  // 30 d is the period that stays inside a 390 px viewport. The 90 d activity
+  // grid overflows to 478 px on this same base SHA (measured from 0894d8d),
+  // so that separate finding is reported to Sol instead of pinned here.
+  const period = page.getByRole("button", { name: "30 d", exact: true });
+  await expect(period).toHaveAttribute("aria-pressed", "true");
+
+  const perf = page.getByRole("region", { name: "Rendimiento" });
+  await expect(perf).toBeVisible();
+  const exercise = perf.getByRole("combobox", { name: "Ejercicio mostrado" });
+  const options = await exercise
+    .locator("option")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => (node as HTMLOptionElement).value),
+    );
+  expect(options.length).toBeGreaterThan(1);
+  const initial = await exercise.inputValue();
+  const chosen = options.find((id) => id !== initial)!;
+  await exercise.selectOption(chosen);
+  await expect(exercise).toHaveValue(chosen);
+
+  const originRow = perf
+    .getByTestId("u3-performance-row")
+    .filter({ has: page.getByRole("button", { name: "Ver origen" }) })
+    .first();
+  await expect(originRow).toBeVisible();
+  await originRow.getByRole("button", { name: "Ver origen" }).click();
+  await expect(perf.getByTestId("u3-session-detail")).toBeVisible();
+  await perf.getByRole("button", { name: "Volver al resumen" }).click();
+  await expect(exercise).toHaveValue(chosen);
+  await expect(period).toHaveAttribute("aria-pressed", "true");
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const box = await originRow.boundingBox();
+  expect(box, "comparación de vuelta visible sin desplazarse").not.toBeNull();
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(844);
 });

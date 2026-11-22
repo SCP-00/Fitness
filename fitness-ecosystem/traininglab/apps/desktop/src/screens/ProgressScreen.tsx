@@ -169,12 +169,20 @@ export default function ProgressScreen() {
         <ArchivedMeasurementsCard firstDay={buckets[0].date} />
         <ArchivedSnapshotsCard />
         {!hasData ? (
-        <EmptyState
-          icon={<Dumbbell size={28} />}
-          title={t("progress.empty")}
-          body={t("progress.emptyHint")}
-        />
-      ) : (
+          /*
+           * On a phone the answer to «am I improving?» must be the first thing
+           * on the screen. `.content` is a flex column, so ordering this card
+           * (and its empty counterpart below) needs no new CSS and leaves the
+           * desktop document order untouched.
+           */
+          <div className="min-w-0 max-[899px]:order-first">
+            <EmptyState
+              icon={<Dumbbell size={28} />}
+              title={t("progress.empty")}
+              body={t("progress.emptyHint")}
+            />
+          </div>
+        ) : (
         <>
           {/* ── KPIs ─────────────────────────────────────────────────────── */}
           <section className="tl-metrics" data-testid="u3-kpis">
@@ -209,12 +217,14 @@ export default function ProgressScreen() {
           </section>
 
           {/* ── U3: one question answered with the log itself ─────────────── */}
-          <ProgressPerformanceCard
-            sets={sets}
-            sessions={sessions}
-            fromDay={buckets[0]?.date ?? ""}
-            unit={unit}
-          />
+          <div className="min-w-0 max-[899px]:order-first">
+            <ProgressPerformanceCard
+              sets={sets}
+              sessions={sessions}
+              fromDay={buckets[0]?.date ?? ""}
+              unit={unit}
+            />
+          </div>
 
           {/* ── Physical condition: you vs the published norms ───────────── */}
           <ConditionCard axes={condition.axes} mean={condition.mean} />
