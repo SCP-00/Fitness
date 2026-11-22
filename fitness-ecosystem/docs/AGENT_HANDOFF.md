@@ -4429,3 +4429,9 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 - **Prototipo.** OpenCode entregó f607bcd, con rama y worktree t03-1-inicio-prototipo. Fecha estática en Medidas y guía de cintura corregida. Sol comprobó la fuente HTML, los tres resultados staticDate y editableDateControls de capturas/verificacion.json y git diff --check 24139ba HEAD. Las pruebas de navegador de esta revisión corresponden a OpenCode.
 - **Siguiente trabajo de Freebuff.** Worktree worktrees/t03-3-peso-e2e, rama freebuff/t03-3-peso-e2e, base 39757ac. Añadir cobertura para alta en kg con coma decimal, corrección de fecha y valor, conservación de id, recarga y copia v2. Usar la UI actual de Progreso. Propiedad: weight.spec.ts. Si la prueba encuentra un fallo de producto, reportar la reproducción y detenerse antes de cambiar su código.
 - **Dependencias.** Inicio está en revisión visual. La decisión de hombros sigue en una tarjeta separada; su alcance no afecta a la prueba de peso.
+
+## 2026-11-22 (f) — Regresión de peso integrada para T03.3
+
+- **Resultado.** La prueba de Freebuff 7e351f3 se incorporó como 5e02a65 en codex/traininglab-t05-paridad. Registra 78,4 kg, corrige día y valor a 78,1 kg y verifica una sola fila, mismo ID, persistencia tras recarga y contenido de la copia v2. El cambio afecta solo a weight.spec.ts.
+- **Verificación de Sol.** Desde fitness-ecosystem/bodylab/apps/web, pnpm exec playwright test -c playwright.traininglab.config.ts weight.spec.ts dio 4/4 en Chromium a 1440 × 900 y 390 × 844. git diff --check HEAD^ HEAD pasó sobre 5e02a65.
+- **Reanudación.** La revisión visual de Inicio sigue en f607bcd. Tras la revisión del dueño, OpenCode puede preparar la integración del shell. Medidas reutiliza el contrato cubierto por la nueva prueba; hombros conserva su tarjeta independiente.

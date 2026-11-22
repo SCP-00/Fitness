@@ -22,7 +22,7 @@
 
 > **2026-11-22 (revisión del rediseño).** OpenCode entregó el prototipo T03.1 en `a700c66`. Inicio está disponible para revisión visual. Medidas requiere corregir el punto anatómico y la presentación de la fecha. El [inventario de Freebuff](fitness-ecosystem/docs/T03-3_INVENTARIO_MEDIDAS.md) quedó incorporado en `3f5e9a6` para preparar T03.3.
 
-> **2026-11-22 (candidato visual).** T03.1 está disponible en f607bcd para la revisión del dueño. Las dos correcciones en la maqueta de Medidas están aplicadas. T03.3 prepara el recorrido de corrección de peso sobre la app actual.
+> **2026-11-22 (candidato visual).** T03.1 está disponible en f607bcd para la revisión del dueño. Las dos correcciones en la maqueta de Medidas están aplicadas. La prueba de corrección de peso sobre la app actual se incorporó en `5e02a65` y pasó en PC y móvil.
 
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
