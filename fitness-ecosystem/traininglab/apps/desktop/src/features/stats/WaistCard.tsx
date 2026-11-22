@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { MEASUREMENT_RANGES } from "@fitness/bodylab-measurements";
+import { useStore } from "../../app/store";
 import { todayKey } from "../../lib/day";
 import { getLanguage } from "../../lib/i18n";
 import { parseNumberInput } from "../../lib/parse-num";
@@ -19,9 +20,23 @@ import {
   saveWaistMeasurement,
 } from "../../lib/waist-db";
 import { MeasurementProtocolHint } from "./MeasurementProtocolHint";
+import {
+  MeasurementTrendChart,
+  type MeasurementChartRow,
+} from "./MeasurementTrendChart";
+
+/** The app stores a length preference only through `settings.unit` (kg → cm, lb → in). */
+type LengthUnit = "cm" | "in";
+const CM_PER_IN = 2.54;
+const displayedCm = (cm: number, unit: LengthUnit) =>
+  unit === "in" ? cm / CM_PER_IN : cm;
+const storedCm = (value: number, unit: LengthUnit) =>
+  unit === "in" ? value * CM_PER_IN : value;
 
 export function WaistCard({ firstDay }: { firstDay: string }) {
   const es = getLanguage() === "es";
+  const { settings } = useStore();
+  const unit: LengthUnit = settings?.unit === "lb" ? "in" : "cm";
   const [rows, setRows] = useState<WaistMeasurement[] | null>(null);
   const [archived, setArchived] = useState<ArchivedWaistCandidate[]>([]);
   const [sourceId, setSourceId] = useState("");
@@ -42,6 +57,12 @@ export function WaistCard({ firstDay }: { firstDay: string }) {
     maximumFractionDigits: 2,
   });
   const { min, max } = MEASUREMENT_RANGES.waist;
+  const rangeText =
+    unit === "cm"
+      ? `${min}–${max} cm`
+      : `${format.format(displayedCm(min, unit))}–${format.format(
+          displayedCm(max, unit),
+        )} in`;
 
   useEffect(() => {
     let active = true;
@@ -124,13 +145,46 @@ export function WaistCard({ firstDay }: { firstDay: string }) {
   const available = archived.filter(
     (item) => !rows?.some((row) => row.id === item.id),
   );
+  const archivedIds = new Set(archived.map((row) => row.id));
+  const reference =
+    landmark === "navel"
+      ? es
+        ? "Ombligo"
+        : "Navel"
+      : es
+        ? "Punto más estrecho"
+        : "Narrowest point";
+  const chartRows: MeasurementChartRow[] = history.map((row) => ({
+    id: row.id,
+    day: row.day,
+    value: displayedCm(row.cm, unit),
+    unit,
+    reference,
+    method: archivedIds.has(row.id) ? "BodyLab · manual · F3/Navy" : "Manual · F3/Navy",
+    ...(archivedIds.has(row.id) ? { sourceId: row.id } : {}),
+  }));
+  const storageNote =
+    unit === "in"
+      ? es
+        ? " Se guarda en cm; la conversión a in es solo de pantalla."
+        : " Storage is cm; conversion to in is display-only."
+      : "";
+  const trendNote =
+    history.length > 1
+      ? es
+        ? `Mismo punto (${reference.toLowerCase()}) y cinta no extensible: las lecturas son comparables.${storageNote}`
+        : `Same landmark (${reference.toLowerCase()}) and a non-stretch tape: these readings are comparable.${storageNote}`
+      : es
+        ? `Una sola lectura en ${reference.toLowerCase()}: todavía no hay comparación. Repite el mismo punto para ver la evolución.${storageNote}`
+        : `One reading at ${reference.toLowerCase()}: no comparison yet. Repeat the same landmark to see the trend.${storageNote}`;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy || rows === null) return;
+    const parsed = parseNumberInput(input);
     const row = {
       id: editing ?? uid(),
-      cm: parseNumberInput(input),
+      cm: parsed === null ? Number.NaN : storedCm(parsed, unit),
       day,
       landmark,
     };
@@ -138,8 +192,8 @@ export function WaistCard({ firstDay }: { firstDay: string }) {
     if (!isWaistMeasurement(row) || day > today) {
       setError(
         es
-          ? `Indica una fecha válida y un valor de ${min} a ${max} cm.`
-          : `Enter a valid date and a value from ${min} to ${max} cm.`,
+          ? `Indica una fecha válida y un valor de ${rangeText}.`
+          : `Enter a valid date and a value from ${rangeText}.`,
       );
       return;
     }
@@ -167,7 +221,6 @@ export function WaistCard({ firstDay }: { firstDay: string }) {
         <h2 id="waist-title">{es ? "Medir cintura" : "Measure waist"}</h2>
       </div>
       <div className="card-body flex flex-col gap-3">
-        <MeasurementProtocolHint id="waist" es={es} />
         {available.length > 0 && (
           <div className="flex flex-col gap-3">
             <h3>{es ? "Medidas de BodyLab" : "BodyLab measurements"}</h3>
@@ -240,6 +293,7 @@ export function WaistCard({ firstDay }: { firstDay: string }) {
         </p>
         <form
           className="flex flex-col gap-3"
+          data-testid="measurement-form"
           onSubmit={(event) => void submit(event)}
         >
           <label className="field">
@@ -276,7 +330,7 @@ export function WaistCard({ firstDay }: { firstDay: string }) {
               />
             </label>
             <label className="field">
-              {es ? "Perímetro (cm)" : "Circumference (cm)"}
+              {es ? `Perímetro (${unit})` : `Circumference (${unit})`}
               <input
                 inputMode="decimal"
                 value={input}
@@ -313,17 +367,30 @@ export function WaistCard({ firstDay }: { firstDay: string }) {
         </form>
         {error && <p role="alert">{error}</p>}
         <p role="status">{status}</p>
+        <div data-testid="measurement-guide">
+          <MeasurementProtocolHint id="waist" es={es} />
+        </div>
+        {chartRows.length > 0 && (
+          <MeasurementTrendChart
+            testId="waist-trend"
+            title={es ? "Cintura" : "Waist"}
+            unit={unit}
+            rows={chartRows}
+            note={trendNote}
+            es={es}
+          />
+        )}
         {latest && (
           <p>
             {es ? "Última medida del periodo" : "Latest measurement in period"}{" "}
-            · {format.format(latest.cm)} cm
+            · {format.format(displayedCm(latest.cm, unit))} {unit}
           </p>
         )}
         {first && latest && first.day !== latest.day && (
           <p>
             {es ? "Cambio en el periodo" : "Change over the period"} ·{" "}
             {latest.cm > first.cm ? "+" : ""}
-            {format.format(latest.cm - first.cm)} cm
+            {format.format(displayedCm(latest.cm - first.cm, unit))} {unit}
           </p>
         )}
         {rows !== null && history.length === 0 && (
@@ -338,14 +405,15 @@ export function WaistCard({ firstDay }: { firstDay: string }) {
             {[...history].reverse().map((row) => (
               <li key={row.id} className="row-wrap">
                 <time dateTime={row.day}>{row.day}</time> ·{" "}
-                {format.format(row.cm)} cm
+                {format.format(displayedCm(row.cm, unit))} {unit}
                 <button
                   type="button"
                   className="btn btn-sm"
                   disabled={busy}
                   onClick={() => {
                     setEditing(row.id);
-                    setInput(String(row.cm));
+                    setLandmark(row.landmark);
+                    setInput(format.format(displayedCm(row.cm, unit)));
                     setDay(row.day);
                     setError("");
                     setStatus("");

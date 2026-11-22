@@ -55,6 +55,7 @@ import {
   type RoutineContinuity,
 } from "../lib/routine-continuity";
 import { formatWeight, type WeightUnit } from "../lib/units";
+import { RoutineWeekPicker } from "../features/routines/RoutineWeekPicker";
 import { MIcons } from "../ui/mockup-icons";
 
 /** The page's own rep presets, identical to the queue screen's. */
@@ -83,6 +84,7 @@ export default function RoutinesScreen() {
     routines,
     loading,
     plan,
+    weekPlan,
     sets,
     sessions,
     saveRoutine,
@@ -109,6 +111,9 @@ export default function RoutinesScreen() {
   const [created, setCreated] = useState<string[] | null>(null);
   /** Set when "Desde mi historial" found nothing repeatable to build from. */
   const [historyNote, setHistoryNote] = useState<string | null>(null);
+  /** Día ↔ rutina selection is a preview: no persisted routine-per-day field exists. */
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const [dayRoutine, setDayRoutine] = useState<Record<number, string>>({});
 
   /**
    * Continuity per routine, derived from the log on every render.
@@ -163,10 +168,25 @@ export default function RoutinesScreen() {
     }));
   }, [plan, routines]);
 
-  if (loading || !settings || !plan) {
+  /** The planner's own gear-filtered ids — never a hand-made equipment list. */
+  const usableIds = useMemo(
+    () => new Set((plan?.usable ?? []).map((entry) => entry.exercise.id)),
+    [plan],
+  );
+
+  if (loading || !settings || !plan || !weekPlan) {
     return <div className="tl-loading">{t("common.loading")}</div>;
   }
 
+  const todayIndex = Math.max(
+    0,
+    weekPlan.rows.findIndex((row) => row.isToday),
+  );
+  const activeDay = Math.min(
+    Math.max(selectedDay ?? todayIndex, 0),
+    Math.max(0, weekPlan.rows.length - 1),
+  );
+  const selectedRoutineId = dayRoutine[activeDay] ?? routines[0]?.id ?? null;
   const selected = routines.find((routine) => routine.id === viewing) ?? null;
 
   const openNew = () => setDraft({ name: "", notes: "", items: [] });
@@ -358,6 +378,19 @@ export default function RoutinesScreen() {
             {t("ru.sub")}
           </p>
         </div>
+
+        <RoutineWeekPicker
+          rows={weekPlan.rows}
+          routines={routines}
+          selectedDay={activeDay}
+          selectedRoutineId={selectedRoutineId}
+          usableIds={usableIds}
+          onSelectDay={setSelectedDay}
+          onSelectRoutine={(day, id) =>
+            setDayRoutine((previous) => ({ ...previous, [day]: id }))
+          }
+          onUseToday={onUse}
+        />
 
         {routines.length > 0 && (
           <div

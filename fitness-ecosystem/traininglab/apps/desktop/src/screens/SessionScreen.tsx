@@ -159,9 +159,11 @@ export default function SessionScreen() {
       }}
       onEditSet={editSet}
       onFinish={() => {
-        // The bell lands on the numbers, not on Hoy (2026-11-06).
+        // The bell lands on the numbers of *this* close, not on Hoy, and the
+        // address carries the id the store just wrote (U4.2). No new field, no
+        // "newest session" guess: the summary can point at the exact record.
         const closed = finishSession();
-        navigate(closed ? "summary" : "today");
+        navigate(closed ? "summary" : "today", closed ? [closed.id] : []);
       }}
       onExit={() => navigate("today")}
       repRangeFor={(exerciseId) => {

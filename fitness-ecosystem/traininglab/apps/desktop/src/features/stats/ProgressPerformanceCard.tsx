@@ -1,0 +1,388 @@
+/**
+ * U3 — comparable performance, with every point tied back to the log.
+ *
+ * This is presentation only. It consumes `exerciseHistory` from `derive.ts`
+ * (which already refuses cross-exercise guessing and excludes warm-ups) and
+ * groups its result by the exact `exerciseId` plus the exact repetition count.
+ * No new comparability formula lives here: "same exercise, same reps" is the
+ * narrowest contract the stored data supports today, and anything else is
+ * labelled as not comparable instead of being averaged into a trend.
+ *
+ * @module features/stats/ProgressPerformanceCard
+ */
+
+import { useMemo, useState } from "react";
+import { exerciseName } from "../../lib/plan";
+import type { TLSet, TLSession } from "../../lib/types";
+import { formatWeight, type WeightUnit } from "../../lib/units";
+import { Badge, Chip } from "../../ui/primitives";
+import { exerciseHistory, type HistoryDay } from "./derive";
+
+interface ProgressPerformanceCardProps {
+  sets: TLSet[];
+  sessions: TLSession[];
+  /** First calendar day of the selected period, `YYYY-MM-DD`. */
+  fromDay: string;
+  unit: WeightUnit;
+}
+
+interface SourceRef {
+  setId: string;
+  sessionId: string | null;
+}
+
+/** The set that produced a day's `bestWeightKg`/`bestReps`, and its session. */
+function sourceOf(
+  day: HistoryDay,
+  sessionBySetId: Map<string, TLSession>,
+): SourceRef {
+  const best = day.sets.find(
+    (row) =>
+      !row.warmup &&
+      row.weight === day.bestWeightKg &&
+      row.reps === day.bestReps,
+  );
+  const setId = best?.id ?? day.sets[0]?.id ?? "";
+  return {
+    setId,
+    sessionId: setId ? (sessionBySetId.get(setId)?.id ?? null) : null,
+  };
+}
+
+export function ProgressPerformanceCard({
+  sets,
+  sessions,
+  fromDay,
+  unit,
+}: ProgressPerformanceCardProps) {
+  const [chosenId, setChosenId] = useState<string | null>(null);
+  const [openSessionId, setOpenSessionId] = useState<string | null>(null);
+
+  const sessionBySetId = useMemo(() => {
+    const index = new Map<string, TLSession>();
+    for (const session of sessions) {
+      for (const id of session.setIds ?? []) index.set(id, session);
+    }
+    return index;
+  }, [sessions]);
+
+  // `exerciseHistory` is the only reader of the log here. The 90-day cap is
+  // the largest period the screen offers, so the selector cannot silently
+  // truncate a series the period controls says is in view.
+  const histories = useMemo(() => {
+    const ids = [...new Set(sets.map((set) => set.exerciseId))].sort();
+    return ids.map((id) => ({ id, history: exerciseHistory(sets, id, 90) }));
+  }, [sets]);
+
+  const candidates = useMemo(
+    () =>
+      histories
+        .filter(({ history }) =>
+          history.days.some((day) => day.date >= fromDay && day.workingSets > 0),
+        )
+        .sort(
+          (a, b) =>
+            b.history.totalWorkingSets - a.history.totalWorkingSets ||
+            a.id.localeCompare(b.id),
+        ),
+    [histories, fromDay],
+  );
+
+  // Keep the selection across period changes when it is still available;
+  // fall back to the most logged exercise only when it has left the window.
+  const activeId =
+    chosenId && candidates.some((item) => item.id === chosenId)
+      ? chosenId
+      : (candidates[0]?.id ?? null);
+  const active = activeId
+    ? (histories.find((item) => item.id === activeId) ?? null)
+    : null;
+
+  const repsGroups = useMemo(() => {
+    const groups = new Map<number, HistoryDay[]>();
+    for (const day of active?.history.days ?? []) {
+      if (
+        day.date < fromDay ||
+        day.workingSets === 0 ||
+        day.bestWeightKg === null ||
+        day.bestReps === null
+      ) {
+        continue;
+      }
+      groups.set(day.bestReps, [...(groups.get(day.bestReps) ?? []), day]);
+    }
+    return groups;
+  }, [active, fromDay]);
+
+  const comparable = useMemo(
+    () =>
+      [...repsGroups.values()]
+        .sort(
+          (a, b) =>
+            b.length - a.length || (a[0]?.bestReps ?? 0) - (b[0]?.bestReps ?? 0),
+        )[0]
+        ?.slice()
+        .sort((a, b) => a.date.localeCompare(b.date)) ?? [],
+    [repsGroups],
+  );
+
+  const comparableDays = useMemo(
+    () => new Set(comparable),
+    [comparable],
+  );
+
+  const otherDays = useMemo(
+    () =>
+      (active?.history.days ?? [])
+        .filter(
+          (day) =>
+            day.date >= fromDay &&
+            day.workingSets > 0 &&
+            !comparableDays.has(day),
+        )
+        .sort((a, b) => b.date.localeCompare(a.date)),
+    [active, fromDay, comparableDays],
+  );
+
+  const variants = candidates.filter((item) => item.id !== activeId);
+  const openSession = sessions.find((session) => session.id === openSessionId);
+  const openSets = openSession
+    ? sets.filter((set) => (openSession.setIds ?? []).includes(set.id))
+    : [];
+
+  const first = comparable[0];
+  const last = comparable[comparable.length - 1];
+  const deltaKg =
+    first?.bestWeightKg != null && last?.bestWeightKg != null
+      ? last.bestWeightKg - first.bestWeightKg
+      : null;
+
+  return (
+    <section className="card" aria-labelledby="u3-performance-title">
+      <div className="card-head">
+        <div className="min-w-0">
+          <h2 id="u3-performance-title">Rendimiento</h2>
+          <span className="truncate">
+            {activeId ? exerciseName(activeId) : "Sin ejercicios en el periodo"}
+          </span>
+        </div>
+        <Badge tone="neutral">
+          {comparable.length} {comparable.length === 1 ? "sesión" : "sesiones"} comparables
+        </Badge>
+      </div>
+      <div className="card-body">
+        {candidates.length > 1 && (
+          <div className="row-wrap mb-3" aria-label="Ejercicio mostrado">
+            {candidates.map((item) => (
+              <Chip
+                key={item.id}
+                active={item.id === activeId}
+                onClick={() => {
+                  setChosenId(item.id);
+                  setOpenSessionId(null);
+                }}
+              >
+                {exerciseName(item.id)}
+              </Chip>
+            ))}
+          </div>
+        )}
+
+        {candidates.length === 0 ? (
+          <p
+            data-testid="u3-performance-empty"
+            className="text-sm text-[var(--tl-text-muted)]"
+          >
+            Sin registros de carga en este periodo. No se dibuja una línea vacía.
+          </p>
+        ) : openSession ? (
+          <div data-testid="u3-session-detail">
+            <p className="text-xs text-[var(--tl-text-secondary)] mb-3">
+              Sesión <code>{openSession.id}</code> · inicio {openSession.startedAt.slice(0, 10)} · carga en {unit}.
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <caption className="sr-only">
+                  Series registradas en la sesión de origen
+                </caption>
+                <thead className="text-left text-[11px] uppercase text-[var(--tl-text-muted)]">
+                  <tr>
+                    <th scope="col" className="py-1.5">Serie</th>
+                    <th scope="col" className="py-1.5">Ejercicio</th>
+                    <th scope="col" className="py-1.5">Carga</th>
+                    <th scope="col" className="py-1.5">Reps</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {openSets.map((set) => (
+                    <tr
+                      key={set.id}
+                      data-testid="u3-detail-set"
+                      className="border-t border-[var(--tl-border)]"
+                    >
+                      <td className="py-2 pr-2 break-all text-[11px]">{set.id}</td>
+                      <td className="py-2 pr-2">
+                        {set.warmup ? "Calentamiento · " : ""}
+                        {set.exerciseId}
+                      </td>
+                      <td className="py-2 pr-2 tabular-nums">
+                        {set.weight === null ? "Sin carga" : formatWeight(set.weight, unit)}
+                      </td>
+                      <td className="py-2 tabular-nums">{set.reps ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpenSessionId(null)}
+              className="mt-3 text-sm text-[var(--tl-accent)] underline"
+            >
+              Volver al resumen
+            </button>
+          </div>
+        ) : (
+          <>
+            <p className="text-xs text-[var(--tl-text-secondary)] mb-3">
+              Se compara solo el mismo <code>exerciseId</code> con el mismo número de
+              repeticiones. Cada fila conserva su fecha, su unidad y el ID de la serie y
+              de la sesión que la origina.
+            </p>
+            {comparable.length === 0 ? (
+              <p className="text-sm text-[var(--tl-text-muted)]">
+                Hay registros, pero ninguno con carga y repeticiones suficientes para
+                formar un par comparable.
+              </p>
+            ) : (
+              <>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm" data-testid="u3-performance-table">
+                    <caption className="sr-only">
+                      Series comparables · cada fecha abre su sesión
+                    </caption>
+                    <thead className="text-left text-[11px] uppercase text-[var(--tl-text-muted)]">
+                      <tr>
+                        <th scope="col" className="py-1.5">Fecha</th>
+                        <th scope="col" className="py-1.5">Anterior</th>
+                        <th scope="col" className="py-1.5">Esta sesión</th>
+                        <th scope="col" className="py-1.5">Origen</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {comparable.map((day, index) => {
+                        const previous = comparable[index - 1];
+                        const source = sourceOf(day, sessionBySetId);
+                        return (
+                          <tr
+                            key={`${day.date}-${source.setId}`}
+                            data-testid="u3-performance-row"
+                            className="border-t border-[var(--tl-border)] align-top"
+                          >
+                            <td className="py-2 pr-2 tabular-nums">{day.date}</td>
+                            <td className="py-2 pr-2 tabular-nums">
+                              {previous
+                                ? `${formatWeight(previous.bestWeightKg!, unit)} × ${previous.bestReps}`
+                                : "Primera lectura"}
+                            </td>
+                            <td className="py-2 pr-2 tabular-nums">
+                              {formatWeight(day.bestWeightKg!, unit)} × {day.bestReps} repeticiones
+                            </td>
+                            <td className="py-2">
+                              <code
+                                data-testid="u3-performance-source"
+                                data-set-id={source.setId}
+                                data-session-id={source.sessionId ?? ""}
+                                className="block break-all text-[11px] text-[var(--tl-text-muted)]"
+                              >
+                                serie {source.setId || "sin ID"} · sesión {source.sessionId ?? "sin ID"}
+                              </code>
+                              {source.sessionId && (
+                                <button
+                                  type="button"
+                                  onClick={() => setOpenSessionId(source.sessionId)}
+                                  className="text-xs text-[var(--tl-accent)] underline"
+                                >
+                                  Ver origen
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                {first && last && (
+                  <p
+                    data-testid="u3-performance-conclusion"
+                    className="text-sm mt-3 text-[var(--tl-text-secondary)]"
+                  >
+                    {exerciseName(activeId!)} · {formatWeight(first.bestWeightKg!, unit)} →{" "}
+                    {formatWeight(last.bestWeightKg!, unit)} × {last.bestReps} repeticiones
+                    {deltaKg !== null && deltaKg !== 0
+                      ? ` · ${deltaKg > 0 ? "+" : "−"}${formatWeight(Math.abs(deltaKg), unit)}`
+                      : " · estable"}
+                  </p>
+                )}
+              </>
+            )}
+
+            {otherDays.length > 0 && (
+              <div
+                data-testid="u3-performance-other"
+                className="mt-4 text-xs text-[var(--tl-text-secondary)]"
+              >
+                <p className="font-medium">Sin par · no comparable</p>
+                <ul className="mt-1 flex flex-col gap-1">
+                  {otherDays.map((day) => {
+                    const source = sourceOf(day, sessionBySetId);
+                    return (
+                      <li key={`${day.date}-${source.setId}`}>
+                        {day.date} ·{" "}
+                        {day.bestWeightKg !== null
+                          ? `${formatWeight(day.bestWeightKg, unit)} × ${day.bestReps ?? "—"}`
+                          : "sin carga (serie cronometrada)"}{" "}
+                        · serie {source.setId || "sin ID"} · sesión {source.sessionId ?? "sin ID"}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+
+            {variants.length > 0 && (
+              <div
+                data-testid="u3-performance-incompatible"
+                className="mt-4 text-xs text-[var(--tl-text-secondary)]"
+              >
+                <p className="font-medium">Otras variantes · no comparables</p>
+                <ul className="mt-1 flex flex-col gap-1">
+                  {variants.map((item) => {
+                    const day = item.history.days.find(
+                      (row) => row.date >= fromDay && row.workingSets > 0,
+                    );
+                    const source = day ? sourceOf(day, sessionBySetId) : null;
+                    return (
+                      <li key={item.id} className="break-all">
+                        <strong>No comparable</strong> · {exerciseName(item.id)} ·{" "}
+                        <code>{item.id}</code>
+                        {day && source
+                          ? ` · ${day.date} · ${
+                              day.bestWeightKg !== null
+                                ? formatWeight(day.bestWeightKg, unit)
+                                : "sin carga"
+                            } · serie ${source.setId} · sesión ${source.sessionId ?? "sin ID"}`
+                          : ""}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}

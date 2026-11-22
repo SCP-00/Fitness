@@ -2392,6 +2392,56 @@ const DICT: Record<string, { en: string; es: string }> = {
     en: "{names} · {sets} sets",
     es: "{names} · {sets} series",
   },
+  // ── Inicio 2026-11-22: the approved product shell ────────────────────────
+  "home.eyebrow": { en: "Your day in TrainingLab", es: "Tu día en TrainingLab" },
+  "home.session.eyebrow": { en: "My session today", es: "Mi entrenamiento de hoy" },
+  "home.zen.open": { en: "Open in ZEN", es: "Abrir en ZEN" },
+  "home.progress.label": { en: "Sets logged today", es: "Series registradas hoy" },
+  "home.seeHistory": { en: "View history", es: "Ver historial" },
+  "home.gear.eyebrow": {
+    en: "Today's availability",
+    es: "Disponibilidad de hoy",
+  },
+  "home.gear.title": { en: "Equipment", es: "Equipamiento" },
+  "home.gear.needed": {
+    en: "Gear today's plan asks for",
+    es: "Equipo que pide el plan de hoy",
+  },
+  "home.gear.declared": { en: "{n} items on file", es: "{n} equipos declarados" },
+  "home.gear.none": {
+    en: "No gear declared. The plan uses bodyweight.",
+    es: "Sin equipo declarado. El plan usa peso corporal.",
+  },
+  "home.gear.dailyOpen": {
+    en: "No daily override yet: manage your gear in Settings.",
+    es: "Aún no hay ajuste diario: gestiona tu equipo en Ajustes.",
+  },
+  "home.manageGear": { en: "Manage my gear", es: "Gestionar mi equipo" },
+  "home.records.title": { en: "Personal records", es: "Récords personales" },
+  "home.records.empty": {
+    en: "No records yet. Log your first set.",
+    es: "Aún no hay récords. Registra tu primera serie.",
+  },
+  "home.records.all": { en: "See all PRs", es: "Ver todos los PR" },
+  "home.evolution.title": { en: "My progress", es: "Mi evolución" },
+  "home.evolution.empty": {
+    en: "Two logged days of the same exercise are needed to compare.",
+    es: "Hacen falta dos días registrados del mismo ejercicio para comparar.",
+  },
+  "home.evolution.line": {
+    en: "{name}: {from} → {to} {unit}",
+    es: "{name}: {from} → {to} {unit}",
+  },
+  "home.evolution.detail": { en: "See breakdown", es: "Ver desglose" },
+  "home.calendar.title": { en: "Activity calendar", es: "Calendario de actividad" },
+  "home.calendar.empty": {
+    en: "No sessions logged this month yet.",
+    es: "Todavía no hay sesiones registradas este mes.",
+  },
+  "home.calendar.legend": {
+    en: "Days with logged sets",
+    es: "Días con series registradas",
+  },
   "home.focus.auto": { en: "Automatic", es: "Automático" },
   "home.focus.core": { en: "Core", es: "Core" },
   // A focus the five chips cannot name (an agent's `set_day_focus` accepts any

@@ -73,7 +73,10 @@ import { DAY_FOCUS_PRESETS, focusKeyOf } from "../lib/day-focus";
 import { familyLabel, formatAdvisory } from "../lib/format";
 import { getLanguage, t, tInterp } from "../lib/i18n";
 import { exerciseName, type PlannedRow, type TodayPlan } from "../lib/plan";
+import { marksByExercise } from "../lib/records";
+import { summariseExerciseDays } from "../lib/progression";
 import { parseNumberInput } from "../lib/parse-num";
+import type { TLSet } from "../lib/types";
 import { summariseSession } from "../lib/session-summary";
 import { workingSets } from "../features/stats/derive";
 import { ExerciseThumb } from "../features/exercises/ExerciseThumb";
@@ -137,6 +140,12 @@ export default function TodayScreen() {
     [finished, sets],
   );
 
+  /* The three small cards below are read-only views of the same log; no demo
+     numbers and no second source of truth for a record or a training day. */
+  const records = useMemo(() => homeRecords(sets), [sets]);
+  const evolutions = useMemo(() => homeEvolutions(sets), [sets]);
+  const activity = useMemo(() => monthActivity(sets), [sets]);
+
   if (loading || !settings || !plan) {
     return <div className="tl-loading">{t("common.loading")}</div>;
   }
@@ -177,16 +186,54 @@ export default function TodayScreen() {
           <MIcons.settings />
           {t("hoy.adjust")}
         </button>
-        {!isRestDay && (
-          <a className="btn btn-primary btn-lg" href="#/sesion">
-            <MIcons.play />
-            {inProgress ? t("home.hero.continue") : t("hoy.start")}
-          </a>
-        )}
       </header>
 
       <div className="content">
         <div className="stack">
+          {/* The approved greeting: a real day, a real plan, no invented streak. */}
+          <header
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-end",
+              gap: 16,
+              flexWrap: "wrap",
+            }}
+          >
+            <div>
+              <p
+                className="tiny bold"
+                style={{
+                  margin: 0,
+                  color: "var(--tl-accent)",
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                }}
+              >
+                {t("home.eyebrow")}
+              </p>
+              <h1
+                style={{ margin: "4px 0", fontSize: 30, letterSpacing: -0.8 }}
+              >
+                {t("home.greeting")}
+              </h1>
+              <p className="small secondary" style={{ margin: 0 }}>
+                {isRestDay ? t("home.restDay") : t("home.ready")}
+              </p>
+            </div>
+            <div style={{ display: "grid", justifyItems: "end", gap: 4 }}>
+              <span className="pill pill-accent">
+                <MIcons.dumbbell />
+                {isRestDay
+                  ? t("week.rest")
+                  : tInterp("hoy.sets", { n: plannedSets })}
+              </span>
+              <a className="card-link" href={HASH.history}>
+                {t("home.seeHistory")} <MIcons.arrowRight />
+              </a>
+            </div>
+          </header>
+
           {/* ══ The day: the session, and how far into it you are ══════════ */}
           <ResumeRow
             plannedSets={plannedSets}
@@ -196,167 +243,276 @@ export default function TodayScreen() {
             finished={finished !== null}
           />
 
-          <section className="card">
-            <div className="card-head">
-              <span className="card-title" style={{ fontSize: 16 }}>
-                <MIcons.dumbbell />
-                {isRestDay ? t("week.rest") : t("hoy.today")}
-              </span>
-              {finished !== null ? (
-                <span className="badge badge-success">
-                  <MIcons.circleCheck />
-                  {t("hoy.complete")}
+          <div className="cols">
+            <section className="card" data-testid="home-session">
+              <div className="card-head">
+                <span className="card-title" style={{ fontSize: 16 }}>
+                  <MIcons.dumbbell />
+                  {isRestDay ? t("week.rest") : t("hoy.today")}
                 </span>
-              ) : inProgress ? (
-                <span className="badge badge-accent">
-                  {t("hoy.inProgress")}
-                </span>
-              ) : null}
-              <div className="spacer" />
-              {inProgress && (
-                <button
-                  type="button"
-                  className="btn btn-sm tl-focusable"
-                  onClick={() => {
-                    if (finishSession()) navigate("summary");
-                  }}
-                >
-                  {t("session.finish")}
-                </button>
-              )}
-            </div>
+                {finished !== null ? (
+                  <span className="badge badge-success">
+                    <MIcons.circleCheck />
+                    {t("hoy.complete")}
+                  </span>
+                ) : inProgress ? (
+                  <span className="badge badge-accent">
+                    {t("hoy.inProgress")}
+                  </span>
+                ) : null}
+                <div className="spacer" />
+                {inProgress && (
+                  <button
+                    type="button"
+                    className="btn btn-sm tl-focusable"
+                    onClick={() => {
+                      if (finishSession()) navigate("summary");
+                    }}
+                  >
+                    {t("session.finish")}
+                  </button>
+                )}
+              </div>
 
-            <div className="card-body" style={{ paddingTop: 0 }}>
-              <h1 style={{ margin: 0, fontSize: 31, letterSpacing: "-0.9px" }}>
-                {title}
-              </h1>
-
-              {!isRestDay && (
-                <div
-                  className="row-wrap"
+              <div className="card-body" style={{ paddingTop: 0 }}>
+                <p
+                  className="tiny bold"
                   style={{
-                    margin: "12px 0 10px",
-                    color: "var(--tl-text-secondary)",
-                    fontSize: 13,
+                    margin: "0 0 4px",
+                    color: "var(--tl-accent)",
+                    letterSpacing: "0.06em",
+                    textTransform: "uppercase",
                   }}
                 >
-                  <span className="row" style={{ gap: 6 }}>
-                    <MIcons.clock style={{ width: 16, height: 16 }} />
-                    {tInterp("session.minutes", { n: plannedMinutes })}
-                  </span>
-                  <span className="muted">·</span>
-                  <span className="row" style={{ gap: 6 }}>
-                    <MIcons.bars style={{ width: 16, height: 16 }} />
-                    {tInterp("stats.exercises", { n: rows.length })}
-                  </span>
-                  <span className="muted">·</span>
-                  <span
-                    className="row"
-                    style={{ gap: 6 }}
-                    title={families.map(familyLabel).join(" · ")}
-                  >
-                    <MIcons.target style={{ width: 16, height: 16 }} />
-                    {shownFamilies.map(familyLabel).join(" · ")}
-                    {hiddenFamilies > 0 && (
-                      <span
-                        className="muted"
-                        style={{ whiteSpace: "nowrap", fontSize: 12 }}
-                      >
-                        {tInterp("hoy.familiesMore", { n: hiddenFamilies })}
-                      </span>
-                    )}
-                  </span>
-                </div>
-              )}
+                  {t("home.session.eyebrow")}
+                </p>
+                <h1
+                  style={{ margin: 0, fontSize: 31, letterSpacing: "-0.9px" }}
+                >
+                  {title}
+                </h1>
 
-              {gear.length > 0 && !isRestDay && (
-                <div style={{ marginTop: 18 }}>
+                {!isRestDay && (
                   <div
-                    className="small bold secondary"
-                    style={{ marginBottom: 8 }}
+                    className="row-wrap"
+                    style={{
+                      margin: "12px 0 10px",
+                      color: "var(--tl-text-secondary)",
+                      fontSize: 13,
+                    }}
                   >
-                    {t("hoy.gear")}
+                    <span className="row" style={{ gap: 6 }}>
+                      <MIcons.clock style={{ width: 16, height: 16 }} />
+                      {tInterp("session.minutes", { n: plannedMinutes })}
+                    </span>
+                    <span className="muted">·</span>
+                    <span className="row" style={{ gap: 6 }}>
+                      <MIcons.bars style={{ width: 16, height: 16 }} />
+                      {tInterp("stats.exercises", { n: rows.length })}
+                    </span>
+                    <span className="muted">·</span>
+                    <span
+                      className="row"
+                      style={{ gap: 6 }}
+                      title={families.map(familyLabel).join(" · ")}
+                    >
+                      <MIcons.target style={{ width: 16, height: 16 }} />
+                      {shownFamilies.map(familyLabel).join(" · ")}
+                      {hiddenFamilies > 0 && (
+                        <span
+                          className="muted"
+                          style={{ whiteSpace: "nowrap", fontSize: 12 }}
+                        >
+                          {tInterp("hoy.familiesMore", { n: hiddenFamilies })}
+                        </span>
+                      )}
+                    </span>
                   </div>
-                  <div className="row-wrap">
-                    {gear.map((item) => (
-                      <span
-                        key={item.capability}
-                        className={`chip ${item.uses === 0 ? "chip-optional" : ""}`}
-                      >
-                        {capabilityIcon(item.capability)}
-                        {item.label}
-                        {item.uses === 0 && (
-                          <small>{t("hoy.gearOptional")}</small>
-                        )}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
+                )}
 
-              {plan.fatigue && plan.fatigue.entries.length > 0 && (
-                <p className="tiny muted" style={{ margin: "12px 0 0" }}>
-                  <strong>{t("recovery.title")}</strong>{" "}
-                  {tInterp("recovery.line", {
-                    families: plan.fatigue.entries
-                      .map((entry) => familyLabel(entry.family))
-                      .join(", "),
-                    hours: Math.round(
-                      Math.min(
-                        ...plan.fatigue.entries.map(
-                          (entry) => entry.hoursSince,
+                {!isRestDay && plannedSets > 0 && (
+                  <div style={{ marginTop: 14 }}>
+                    <div
+                      className="tiny secondary"
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        gap: 8,
+                        marginBottom: 6,
+                      }}
+                    >
+                      <span>
+                        {tInterp("hoy.setsProgress", {
+                          done: totalSetsToday,
+                          total: plannedSets,
+                        })}
+                      </span>
+                      <span className="mono">
+                        {Math.round((totalSetsToday / plannedSets) * 100)}%
+                      </span>
+                    </div>
+                    <div
+                      role="progressbar"
+                      aria-valuemin={0}
+                      aria-valuemax={plannedSets}
+                      aria-valuenow={Math.min(totalSetsToday, plannedSets)}
+                      aria-label={t("home.progress.label")}
+                      style={{
+                        height: 8,
+                        borderRadius: 999,
+                        background: "var(--tl-surface-3)",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: `${Math.min(100, (totalSetsToday / plannedSets) * 100)}%`,
+                          height: "100%",
+                          borderRadius: 999,
+                          background: "var(--tl-accent)",
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {gear.length > 0 && !isRestDay && (
+                  <div style={{ marginTop: 18 }}>
+                    <div
+                      className="small bold secondary"
+                      style={{ marginBottom: 8 }}
+                    >
+                      {t("hoy.gear")}
+                    </div>
+                    <div className="row-wrap">
+                      {gear.map((item) => (
+                        <span
+                          key={item.capability}
+                          className={`chip ${item.uses === 0 ? "chip-optional" : ""}`}
+                        >
+                          {capabilityIcon(item.capability)}
+                          {item.label}
+                          {item.uses === 0 && (
+                            <small>{t("hoy.gearOptional")}</small>
+                          )}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {plan.fatigue && plan.fatigue.entries.length > 0 && (
+                  <p className="tiny muted" style={{ margin: "12px 0 0" }}>
+                    <strong>{t("recovery.title")}</strong>{" "}
+                    {tInterp("recovery.line", {
+                      families: plan.fatigue.entries
+                        .map((entry) => familyLabel(entry.family))
+                        .join(", "),
+                      hours: Math.round(
+                        Math.min(
+                          ...plan.fatigue.entries.map(
+                            (entry) => entry.hoursSince,
+                          ),
                         ),
                       ),
-                    ),
-                    window: plan.fatigue.windowHours,
-                  })}{" "}
-                  {t("recovery.hint")}
-                </p>
+                      window: plan.fatigue.windowHours,
+                    })}{" "}
+                    {t("recovery.hint")}
+                  </p>
+                )}
+
+                {!isRestDay && (
+                  <div
+                    style={{
+                      marginTop: 20,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                    }}
+                  >
+                    <h2 style={{ margin: 0, fontSize: 15 }}>
+                      {t("hoy.sessionExercises")}
+                    </h2>
+                    <div className="spacer" />
+                    <a className="card-link" href="#/sesion">
+                      {t("hoy.logNew")} <MIcons.arrowRight />
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              {!isRestDay && (
+                <div className="exlist">
+                  {rows.map((row, index) => (
+                    <SessionRow
+                      key={row.exerciseId}
+                      row={row}
+                      index={index + 1}
+                      done={doneByExercise.get(row.exerciseId) ?? 0}
+                      isCurrent={row.exerciseId === currentId}
+                    />
+                  ))}
+                </div>
               )}
 
               {!isRestDay && (
                 <div
                   style={{
-                    marginTop: 20,
                     display: "flex",
-                    alignItems: "center",
-                    gap: 10,
+                    flexWrap: "wrap",
+                    gap: 8,
+                    padding: "0 16px 16px",
                   }}
                 >
-                  <h2 style={{ margin: 0, fontSize: 15 }}>
-                    {t("hoy.sessionExercises")}
-                  </h2>
-                  <div className="spacer" />
-                  <a className="card-link" href="#/sesion">
-                    {t("hoy.logNew")} <MIcons.arrowRight />
+                  <a
+                    className="btn btn-primary btn-lg tl-focusable"
+                    href="#/sesion"
+                    data-testid="home-start"
+                  >
+                    <MIcons.play />
+                    {inProgress ? t("home.hero.continue") : t("home.hero.cta")}
+                  </a>
+                  <a
+                    className="btn btn-lg tl-focusable"
+                    href="#/sesion"
+                    data-testid="home-zen"
+                  >
+                    <MIcons.target />
+                    {t("home.zen.open")}
                   </a>
                 </div>
               )}
-            </div>
 
-            {!isRestDay && (
-              <div className="exlist">
-                {rows.map((row, index) => (
-                  <SessionRow
-                    key={row.exerciseId}
-                    row={row}
-                    index={index + 1}
-                    done={doneByExercise.get(row.exerciseId) ?? 0}
-                    isCurrent={row.exerciseId === currentId}
-                  />
-                ))}
-              </div>
-            )}
-
-            {isRestDay && plan.advisories.length > 0 && (
-              <div className="card-pad" style={{ paddingTop: 0 }}>
-                <div className="warn-strip">
-                  <MIcons.info />
-                  <span>{formatAdvisory(plan.advisories[0]!)}</span>
+              {isRestDay && plan.advisories.length > 0 && (
+                <div className="card-pad" style={{ paddingTop: 0 }}>
+                  <div className="warn-strip">
+                    <MIcons.info />
+                    <span>{formatAdvisory(plan.advisories[0]!)}</span>
+                  </div>
                 </div>
-              </div>
-            )}
-          </section>
+              )}
+            </section>
+
+            <GearCard inventory={settings.inventory} needed={gear} />
+          </div>
+
+          {/*
+           * The three small surfaces of the approved Inicio. Every figure below
+           * is derived from the log; an empty log draws an empty state, never a
+           * demo number.
+           */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+              gap: 14,
+              alignItems: "start",
+            }}
+          >
+            <RecordsCard records={records} />
+            <EvolutionCard evolutions={evolutions} />
+            <ActivityCard activity={activity} />
+          </div>
 
           {/*
            * The close of the loop (2026-11-06): finishing from anywhere — ZEN,
@@ -452,6 +608,240 @@ export default function TodayScreen() {
         </div>
       </div>
     </>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   The approved Inicio's supporting surfaces — all read from the real log
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/** Gear the owner declared, beside the subset this particular plan needs. */
+function GearCard({
+  inventory,
+  needed,
+}: {
+  inventory: { label: string; capabilities: Capability[] }[];
+  needed: GearItem[];
+}) {
+  return (
+    <section className="card" data-testid="home-gear">
+      <div className="card-head">
+        <div>
+          <p
+            className="tiny bold"
+            style={{
+              margin: "0 0 4px",
+              color: "var(--tl-accent)",
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+            }}
+          >
+            {t("home.gear.eyebrow")}
+          </p>
+          <h2 className="card-title" style={{ fontSize: 16 }}>
+            <MIcons.layers />
+            {t("home.gear.title")}
+          </h2>
+        </div>
+        <div className="spacer" />
+        <span className="badge badge-success">
+          {tInterp("home.gear.declared", { n: inventory.length })}
+        </span>
+      </div>
+      <div className="card-body" style={{ paddingTop: 0 }}>
+        {inventory.length === 0 ? (
+          <p className="tiny muted" style={{ margin: 0 }}>
+            {t("home.gear.none")}
+          </p>
+        ) : (
+          <div className="row-wrap">
+            {inventory.map((item) => (
+              <span key={item.label} className="chip">
+                <MIcons.dumbbell />
+                {item.label}
+              </span>
+            ))}
+          </div>
+        )}
+        {needed.length > 0 && (
+          <p className="small secondary" style={{ margin: "12px 0 0" }}>
+            {t("home.gear.needed")}:{" "}
+            {needed.map((item) => item.label).join(", ")}
+          </p>
+        )}
+        <p className="tiny muted" style={{ margin: "12px 0 6px" }}>
+          {t("home.gear.dailyOpen")}
+        </p>
+        <a className="card-link" href={HASH.settings}>
+          {t("home.manageGear")} <MIcons.arrowRight />
+        </a>
+      </div>
+    </section>
+  );
+}
+
+interface HomeRecord {
+  id: string;
+  name: string;
+  value: number;
+  unit: string;
+}
+
+function RecordsCard({ records }: { records: HomeRecord[] }) {
+  return (
+    <section className="card" data-testid="home-records">
+      <div className="card-head">
+        <h2 className="card-title" style={{ fontSize: 15 }}>
+          <MIcons.chart />
+          {t("home.records.title")}
+        </h2>
+      </div>
+      <div className="card-body" style={{ paddingTop: 0 }}>
+        {records.length === 0 ? (
+          <p className="tiny muted" style={{ margin: "0 0 10px" }}>
+            {t("home.records.empty")}
+          </p>
+        ) : (
+          <div style={{ display: "grid", gap: 8, marginBottom: 10 }}>
+            {records.map((record) => (
+              <div className="row" key={record.id}>
+                <span className="grow small ellipsis">{record.name}</span>
+                <strong className="small mono">
+                  {fmtNum(record.value)} {record.unit}
+                </strong>
+              </div>
+            ))}
+          </div>
+        )}
+        <a className="card-link" href={HASH.history}>
+          {t("home.records.all")} <MIcons.arrowRight />
+        </a>
+      </div>
+    </section>
+  );
+}
+
+interface HomeEvolution {
+  id: string;
+  name: string;
+  from: number;
+  to: number;
+  unit: string;
+}
+
+function EvolutionCard({ evolutions }: { evolutions: HomeEvolution[] }) {
+  return (
+    <section className="card" data-testid="home-evolution">
+      <div className="card-head">
+        <h2 className="card-title" style={{ fontSize: 15 }}>
+          <MIcons.bars />
+          {t("home.evolution.title")}
+        </h2>
+      </div>
+      <div className="card-body" style={{ paddingTop: 0 }}>
+        {evolutions.length === 0 ? (
+          <p className="tiny muted" style={{ margin: "0 0 10px" }}>
+            {t("home.evolution.empty")}
+          </p>
+        ) : (
+          <div style={{ display: "grid", gap: 8, marginBottom: 10 }}>
+            {evolutions.map((item) => (
+              <p className="tiny secondary" key={item.id} style={{ margin: 0 }}>
+                {tInterp("home.evolution.line", {
+                  name: item.name,
+                  from: fmtNum(item.from),
+                  to: fmtNum(item.to),
+                  unit: item.unit,
+                })}
+              </p>
+            ))}
+          </div>
+        )}
+        <a className="card-link" href={HASH.progress}>
+          {t("home.evolution.detail")} <MIcons.arrowRight />
+        </a>
+      </div>
+    </section>
+  );
+}
+
+interface ActivityDay {
+  day: number;
+  logged: boolean;
+  today: boolean;
+}
+
+interface MonthActivity {
+  label: string;
+  total: number;
+  days: (ActivityDay | null)[];
+}
+
+function ActivityCard({ activity }: { activity: MonthActivity }) {
+  return (
+    <section className="card" data-testid="home-activity">
+      <div className="card-head">
+        <h2 className="card-title" style={{ fontSize: 15 }}>
+          <MIcons.calendar />
+          {t("home.calendar.title")}
+        </h2>
+        <div className="spacer" />
+        <span className="badge">{activity.label}</span>
+      </div>
+      <div className="card-body" style={{ paddingTop: 0 }}>
+        {activity.total === 0 ? (
+          <p className="tiny muted" style={{ margin: "0 0 10px" }}>
+            {t("home.calendar.empty")}
+          </p>
+        ) : (
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+              gap: 4,
+              marginBottom: 10,
+            }}
+          >
+            {activity.days.map((entry, index) =>
+              entry === null ? (
+                <span key={`blank-${index}`} aria-hidden />
+              ) : (
+                <span
+                  key={entry.day}
+                  title={entry.logged ? t("home.calendar.legend") : undefined}
+                  aria-label={`${entry.day} · ${activity.label}${entry.logged ? ` · ${t("home.calendar.legend")}` : ""}`}
+                  style={{
+                    display: "grid",
+                    placeItems: "center",
+                    minHeight: 28,
+                    borderRadius: 8,
+                    border: entry.today
+                      ? "1px solid var(--tl-accent)"
+                      : entry.logged
+                        ? "1px solid var(--tl-accent-border)"
+                        : "1px solid transparent",
+                    background: entry.logged
+                      ? "var(--tl-accent-wash)"
+                      : "var(--tl-surface-2)",
+                    color: entry.logged
+                      ? "var(--tl-accent-strong)"
+                      : "var(--tl-text-muted)",
+                    fontSize: 12,
+                    fontWeight: entry.logged ? 700 : 500,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  {entry.day}
+                </span>
+              ),
+            )}
+          </div>
+        )}
+        <a className="card-link" href={HASH.history}>
+          {t("home.seeHistory")} <MIcons.arrowRight />
+        </a>
+      </div>
+    </section>
   );
 }
 
@@ -1158,6 +1548,112 @@ function capabilityIcon(capability: Capability): ReactNode {
     return <MIcons.layers />;
   }
   return <MIcons.dumbbell />;
+}
+
+/* ── Real-data views for the three small cards ────────────────────────── */
+
+function fmtNum(value: number): string {
+  return value.toLocaleString(getLanguage() === "es" ? "es-ES" : "en-GB", {
+    maximumFractionDigits: 1,
+  });
+}
+
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+/** Best mark per exercise, from working sets only — never from a demo payload. */
+function homeRecords(sets: TLSet[]): HomeRecord[] {
+  const marks = marksByExercise(workingSets(sets));
+  const lang = getLanguage();
+  const out: HomeRecord[] = [];
+  for (const [id, mark] of marks) {
+    let value = mark.bestWeightKg;
+    let unit = t("hoy.kg");
+    if (value === null) {
+      value = mark.bestReps;
+      unit = t("hoy.reps");
+    }
+    if (value === null) {
+      value = mark.bestHoldSec;
+      unit = "s";
+    }
+    if (value !== null) {
+      out.push({
+        id,
+        name: exerciseName(id, lang),
+        value: round1(value),
+        unit,
+      });
+    }
+  }
+  return out.sort((a, b) => b.value - a.value).slice(0, 3);
+}
+
+/** Two comparable logged days of the same movement, straight from the log. */
+function homeEvolutions(sets: TLSet[]): HomeEvolution[] {
+  const byExercise = new Map<string, TLSet[]>();
+  for (const set of workingSets(sets)) {
+    const list = byExercise.get(set.exerciseId) ?? [];
+    list.push(set);
+    byExercise.set(set.exerciseId, list);
+  }
+  const lang = getLanguage();
+  const out: HomeEvolution[] = [];
+  for (const [id, list] of byExercise) {
+    const days = summariseExerciseDays(list);
+    if (days.length < 2) continue;
+    const first = days[0]!;
+    const last = days[days.length - 1]!;
+    const loaded = first.topWeightKg !== null && last.topWeightKg !== null;
+    const from = loaded
+      ? first.topWeightKg!
+      : (first.lastReps ?? first.seconds);
+    const to = loaded ? last.topWeightKg! : (last.lastReps ?? last.seconds);
+    if (from === null || to === null || from === to) continue;
+    out.push({
+      id,
+      name: exerciseName(id, lang),
+      from: round1(from),
+      to: round1(to),
+      unit: loaded ? t("hoy.kg") : first.seconds !== null ? "s" : t("hoy.reps"),
+    });
+  }
+  return out.sort((a, b) => b.to - a.to).slice(0, 2);
+}
+
+/** The current month, with a mark on every day that has working sets. */
+function monthActivity(sets: TLSet[]): MonthActivity {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const prefix = `${year}-${String(month + 1).padStart(2, "0")}`;
+  const logged = new Set(
+    workingSets(sets)
+      .map((set) => localDayKey(set.timestamp))
+      .filter((day) => day.startsWith(prefix)),
+  );
+  const offset = (new Date(year, month, 1).getDay() + 6) % 7;
+  const count = new Date(year, month + 1, 0).getDate();
+  const days: (ActivityDay | null)[] = Array.from(
+    { length: offset },
+    () => null,
+  );
+  for (let day = 1; day <= count; day += 1) {
+    days.push({
+      day,
+      logged: logged.has(`${prefix}-${String(day).padStart(2, "0")}`),
+      today: day === now.getDate(),
+    });
+  }
+  return {
+    label: now.toLocaleDateString(getLanguage() === "es" ? "es-ES" : "en-GB", {
+      month: "long",
+      year: "numeric",
+    }),
+    total: logged.size,
+    days,
+  };
 }
 
 function daysAgo(day: string): number {

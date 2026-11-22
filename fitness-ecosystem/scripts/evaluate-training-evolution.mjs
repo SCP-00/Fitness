@@ -1,0 +1,1575 @@
+#!/usr/bin/env node
+/**
+ * Evaluation harness for the TrainingLab training-evolution index.
+ *
+ * This is **not** product code. It implements the candidate formula from
+ * `docs/T03-1B_PROPUESTA_SOL_INDICE.md` over synthetic logs, to answer two
+ * questions before anything touches the engine:
+ *
+ *   1. does the 60/25/15 index behave as its specification says, including the
+ *      cases the execution plan makes mandatory;
+ *   2. where is the specification ambiguous, misleading or unable to represent
+ *      what TrainingLab actually stores?
+ *
+ * No dependencies, no build step, no I/O beyond stdout:
+ *
+ *     node scripts/evaluate-training-evolution.mjs
+ *
+ * The day key is computed from the instant with a fixed UTC−5 offset so the
+ * midnight cases are reproducible on any machine. Production must use
+ * `localDayKey()` from `traininglab/apps/desktop/src/lib/day.ts`, which reads
+ * the machine's own local time; the harness prints both when they disagree.
+ */
+
+const TODAY = "2026-11-22";
+const WINDOW_DAYS = 28;
+const RECENT_FROM = addDays(TODAY, -(WINDOW_DAYS - 1)); // 2026-10-26
+const BASE_FROM = addDays(RECENT_FROM, -WINDOW_DAYS); // 2026-09-28
+const BASE_TO = addDays(RECENT_FROM, -1); // 2026-10-25
+const OFFSET_MIN = -300; // UTC−5, the owner's zone
+const DELTA_CAP = 0.1;
+const MIN_DAYS = 2;
+const MIN_EXERCISES = 2;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Dates
+// ─────────────────────────────────────────────────────────────────────────────
+
+function pad(n) {
+  return String(n).padStart(2, "0");
+}
+
+function addDays(dayKey, delta) {
+  const date = new Date(`${dayKey}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + delta);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Local day of an instant, shifted by `offsetMinutes` (simulation timezone). */
+function dayKeyAt(iso, offsetMinutes = OFFSET_MIN) {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return "";
+  return new Date(ms + offsetMinutes * 60000).toISOString().slice(0, 10);
+}
+
+/** Instant of a local wall-clock time on `dayKey`. */
+function instantAt(dayKey, minuteOfDay = 600, offsetMinutes = OFFSET_MIN) {
+  const ms =
+    Date.parse(`${dayKey}T00:00:00Z`) +
+    minuteOfDay * 60000 -
+    offsetMinutes * 60000;
+  return new Date(ms).toISOString();
+}
+
+function isBetween(day, from, to) {
+  return day >= from && day <= to;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Small maths
+// ─────────────────────────────────────────────────────────────────────────────
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function median(values) {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0
+    ? (sorted[middle - 1] + sorted[middle]) / 2
+    : sorted[middle];
+}
+
+function round(value, digits = 2) {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return null;
+  }
+  const factor = 10 ** digits;
+  return Math.round(value * factor) / factor;
+}
+
+function pct(value, digits = 2) {
+  return value === null ? "—" : `${round(value * 100, digits)} %`;
+}
+
+function show(value) {
+  return value === null || value === undefined ? "—" : String(round(value, 2));
+}
+
+/** `daysMax`: one value per local day, the maximum of the rows that qualify. */
+function daysMax(rows, valueOf) {
+  const byDay = new Map();
+  for (const row of rows) {
+    const value = valueOf(row);
+    if (!Number.isFinite(value)) continue;
+    const current = byDay.get(row.day);
+    if (current === undefined || value > current) byDay.set(row.day, value);
+  }
+  return byDay;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Input model (evaluation-only)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * A log under evaluation:
+ *
+ *   sets: TLSet-shaped rows. `assistanceKg` is an **evaluation-only** field:
+ *     the product's `TLSet` has no assistance column, and the harness exists to
+ *     show what the formula would need before that gap is closed.
+ *   sessions: TLSession-shaped rows, used to show that two sessions on one day
+ *     count once for continuity.
+ *   goals: the plan's weekly goal by date (days/week and working sets/week).
+ *     TrainingLab has no single weekly set goal today — the volume card reads
+ *     per-family bands — so this is a candidate contract, not an existing one.
+ *   exercises: per-exercise mode and label. Modes: loaded, bodyweight,
+ *     loaded_bodyweight (lastre), assisted, timed.
+ *   bodyMassByDay: optional kg per local day, for lastre/asistance comparisons
+ *     and for the "body mass changed" guard.
+ */
+
+function collectRows(input, offsetMinutes = OFFSET_MIN) {
+  const byId = new Map();
+  for (const set of input.sets ?? []) {
+    if (!byId.has(set.id)) byId.set(set.id, set);
+  }
+  const rows = [];
+  for (const set of byId.values()) {
+    if (set.warmup === true) continue;
+    const day = dayKeyAt(set.timestamp, offsetMinutes);
+    if (!day || !isBetween(day, BASE_FROM, TODAY)) continue;
+    const weight =
+      typeof set.weight === "number" && Number.isFinite(set.weight)
+        ? set.weight
+        : null;
+    const reps =
+      typeof set.reps === "number" && Number.isFinite(set.reps)
+        ? set.reps
+        : null;
+    const durationSec =
+      typeof set.durationSec === "number" && set.durationSec > 0
+        ? set.durationSec
+        : null;
+    if (weight === null && reps === null && durationSec === null) continue;
+    rows.push({
+      id: set.id,
+      exerciseId: set.exerciseId,
+      variant: set.variant ?? "",
+      day,
+      timestamp: set.timestamp,
+      weight,
+      reps,
+      durationSec,
+      assistanceKg:
+        typeof set.assistanceKg === "number" ? set.assistanceKg : null,
+      effort: set.effort ?? null,
+      meta: input.exercises?.[set.exerciseId] ?? {},
+    });
+  }
+  return rows;
+}
+
+function modeOf(rows, meta) {
+  if (meta.mode) return meta.mode;
+  if (rows.some((row) => row.durationSec !== null)) return "timed";
+  if (rows.every((row) => row.weight === null || row.weight <= 0)) {
+    return "bodyweight";
+  }
+  return "loaded";
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// P · comparable performance
+// ─────────────────────────────────────────────────────────────────────────────
+
+function bodyMassShift(rows, bodyMassByDay) {
+  if (!bodyMassByDay) return null;
+  const base = median(
+    rows
+      .filter((row) => row.day <= BASE_TO)
+      .map((row) => bodyMassByDay[row.day])
+      .filter((value) => Number.isFinite(value)),
+  );
+  const recent = median(
+    rows
+      .filter((row) => row.day >= RECENT_FROM)
+      .map((row) => bodyMassByDay[row.day])
+      .filter((value) => Number.isFinite(value)),
+  );
+  if (base === null || recent === null || base <= 0) return null;
+  return recent / base - 1;
+}
+
+function loadedCandidates(group, mode, bodyMassByDay) {
+  const base = group.filter((row) => row.day <= BASE_TO);
+  const recent = group.filter((row) => row.day >= RECENT_FROM);
+  const effectiveLoad = (row) => {
+    if (mode === "loaded_bodyweight") {
+      const mass = bodyMassByDay?.[row.day];
+      if (Number.isFinite(mass)) return mass + (row.weight ?? 0);
+    }
+    return row.weight;
+  };
+
+  const candidates = [];
+  const repCounts = new Set();
+  for (const row of group) {
+    if (row.reps !== null && row.reps >= 1 && row.reps <= 12 && row.weight > 0) {
+      repCounts.add(row.reps);
+    }
+  }
+  for (const reps of [...repCounts].sort((a, b) => a - b)) {
+    const baseValues = daysMax(
+      base.filter((row) => row.reps === reps && row.weight > 0),
+      effectiveLoad,
+    );
+    const recentValues = daysMax(
+      recent.filter((row) => row.reps === reps && row.weight > 0),
+      effectiveLoad,
+    );
+    if (baseValues.size === 0 || recentValues.size === 0) continue;
+    candidates.push({
+      kind: "reps",
+      anchor: reps,
+      baseDays: baseValues.size,
+      recentDays: recentValues.size,
+      base: [...baseValues.values()],
+      recent: [...recentValues.values()],
+    });
+  }
+
+  // Comparing reps at a fixed load is only meaningful for external load. With
+  // lastre the effective load depends on a body mass we may not have, so that
+  // mode stops at the fixed-rep comparison above.
+  if (mode !== "loaded_bodyweight") {
+    const loads = new Set();
+    for (const row of group) {
+      if (row.weight > 0 && row.reps !== null && row.reps >= 1 && row.reps <= 12) {
+        loads.add(row.weight);
+      }
+    }
+    for (const load of [...loads].sort((a, b) => a - b)) {
+      const baseValues = daysMax(
+        base.filter(
+          (row) =>
+            row.weight === load && row.reps !== null && row.reps >= 1 && row.reps <= 12,
+        ),
+        (row) => row.reps,
+      );
+      const recentValues = daysMax(
+        recent.filter(
+          (row) =>
+            row.weight === load && row.reps !== null && row.reps >= 1 && row.reps <= 12,
+        ),
+        (row) => row.reps,
+      );
+      if (baseValues.size === 0 || recentValues.size === 0) continue;
+      candidates.push({
+        kind: "load",
+        anchor: load,
+        baseDays: baseValues.size,
+        recentDays: recentValues.size,
+        base: [...baseValues.values()],
+        recent: [...recentValues.values()],
+      });
+    }
+  }
+
+  candidates.sort((a, b) => {
+    const coverage =
+      Math.min(b.baseDays, b.recentDays) - Math.min(a.baseDays, a.recentDays);
+    if (coverage !== 0) return coverage;
+    const total =
+      b.baseDays + b.recentDays - (a.baseDays + a.recentDays);
+    if (total !== 0) return total;
+    // Tie-break without looking at the magnitude or the sign of the change:
+    // fixed reps first, then the smaller anchor value.
+    if (a.kind !== b.kind) return a.kind === "reps" ? -1 : 1;
+    return Number(a.anchor) - Number(b.anchor);
+  });
+
+  return candidates;
+}
+
+function performanceComponent(input, rows) {
+  const byExercise = new Map();
+  for (const row of rows) {
+    const key = `${row.exerciseId}::${row.variant}`;
+    const list = byExercise.get(key) ?? [];
+    list.push(row);
+    byExercise.set(key, list);
+  }
+
+  const details = [];
+  const deltas = [];
+
+  for (const [key, group] of [...byExercise.entries()].sort((a, b) =>
+    a[0].localeCompare(b[0]),
+  )) {
+    const exerciseId = group[0].exerciseId;
+    const meta = group[0].meta ?? {};
+    const label = meta.label ?? exerciseId;
+    const mode = modeOf(group, meta);
+
+    if (mode === "timed") {
+      const base = group.filter((row) => row.day <= BASE_TO);
+      const recent = group.filter((row) => row.day >= RECENT_FROM);
+      const baseBest = Math.max(
+        ...base.map((row) => row.durationSec ?? 0),
+        0,
+      );
+      const recentBest = Math.max(
+        ...recent.map((row) => row.durationSec ?? 0),
+        0,
+      );
+      details.push({
+        key,
+        label,
+        status: "descriptive",
+        mode,
+        reason:
+          "trabajo cronometrado: se muestra aparte y no puntúa en P hasta calibrar su aporte",
+        baseBest,
+        recentBest,
+        delta: baseBest > 0 ? recentBest / baseBest - 1 : null,
+      });
+      continue;
+    }
+
+    if (mode === "assisted") {
+      const mass = input.bodyMassByDay;
+      if (!mass) {
+        details.push({
+          key,
+          label,
+          status: "excluded",
+          mode,
+          reason: "asistencia sin masa corporal contemporánea: no hay carga efectiva",
+        });
+        continue;
+      }
+    }
+
+    if (mode === "bodyweight") {
+      const shift = bodyMassShift(group, input.bodyMassByDay);
+      if (shift !== null && Math.abs(shift) > 0.02) {
+        details.push({
+          key,
+          label,
+          status: "excluded",
+          mode,
+          reason: `peso corporal cambió ${pct(shift, 1)}: compara repeticiones de otro cuerpo`,
+        });
+        continue;
+      }
+    }
+
+    let candidates;
+    if (mode === "bodyweight") {
+      const baseValues = daysMax(
+        group.filter((row) => row.day <= BASE_TO && row.reps > 0),
+        (row) => row.reps,
+      );
+      const recentValues = daysMax(
+        group.filter((row) => row.day >= RECENT_FROM && row.reps > 0),
+        (row) => row.reps,
+      );
+      candidates =
+        baseValues.size && recentValues.size
+          ? [
+              {
+                kind: "reps",
+                anchor: null,
+                baseDays: baseValues.size,
+                recentDays: recentValues.size,
+                base: [...baseValues.values()],
+                recent: [...recentValues.values()],
+              },
+            ]
+          : [];
+    } else if (mode === "assisted") {
+      const usable = (row) =>
+        Number.isFinite(input.bodyMassByDay?.[row.day]) &&
+        row.assistanceKg !== null;
+      const base = group.filter((row) => row.day <= BASE_TO && usable(row));
+      const recent = group.filter((row) => row.day >= RECENT_FROM && usable(row));
+      const repCounts = new Set(
+        [...base, ...recent]
+          .map((row) => row.reps)
+          .filter((reps) => reps !== null && reps >= 1 && reps <= 12),
+      );
+      candidates = [];
+      for (const reps of [...repCounts].sort((a, b) => a - b)) {
+        const valueOf = (row) =>
+          input.bodyMassByDay[row.day] - row.assistanceKg;
+        const baseValues = daysMax(
+          base.filter((row) => row.reps === reps),
+          valueOf,
+        );
+        const recentValues = daysMax(
+          recent.filter((row) => row.reps === reps),
+          valueOf,
+        );
+        if (baseValues.size === 0 || recentValues.size === 0) continue;
+        candidates.push({
+          kind: "reps",
+          anchor: reps,
+          baseDays: baseValues.size,
+          recentDays: recentValues.size,
+          base: [...baseValues.values()],
+          recent: [...recentValues.values()],
+        });
+      }
+    } else {
+      candidates = loadedCandidates(group, mode, input.bodyMassByDay);
+    }
+
+    const usable = candidates.filter(
+      (candidate) =>
+        candidate.baseDays >= MIN_DAYS && candidate.recentDays >= MIN_DAYS,
+    );
+
+    if (usable.length === 0) {
+      const best = candidates[0] ?? null;
+      details.push({
+        key,
+        label,
+        status: "excluded",
+        mode,
+        reason: best
+          ? `sin ancla con ${MIN_DAYS} días por ventana (mejor: ${best.baseDays} base / ${best.recentDays} reciente)`
+          : "sin resultados comparables en las dos ventanas",
+      });
+      continue;
+    }
+
+    const chosen = usable[0];
+    const baseMedian = median(chosen.base);
+    const recentMedian = median(chosen.recent);
+    let delta;
+    if (chosen.kind === "reps" && mode === "bodyweight") {
+      delta = recentMedian / baseMedian - 1;
+    } else if (chosen.kind === "reps") {
+      delta = recentMedian / baseMedian - 1;
+    } else {
+      delta = (1 + recentMedian / 30) / (1 + baseMedian / 30) - 1;
+    }
+    const capped = clamp(delta, -DELTA_CAP, DELTA_CAP);
+    deltas.push(capped);
+    details.push({
+      key,
+      label,
+      status: "scored",
+      mode,
+      anchor:
+        chosen.kind === "reps"
+          ? mode === "bodyweight"
+            ? "peso corporal, reps"
+            : `${chosen.anchor} reps fijas`
+          : `${chosen.anchor} kg fijos`,
+      baseDays: chosen.baseDays,
+      recentDays: chosen.recentDays,
+      baseMedian,
+      recentMedian,
+      delta,
+      capped,
+      effective:
+        mode === "loaded_bodyweight" && !input.bodyMassByDay
+          ? "solo lastre añadido: falta masa corporal"
+          : mode === "loaded_bodyweight"
+            ? "carga efectiva (masa + lastre)"
+            : mode === "assisted"
+              ? "carga efectiva (masa − asistencia)"
+              : undefined,
+    });
+  }
+
+  if (deltas.length < MIN_EXERCISES) {
+    return {
+      value: null,
+      details,
+      mean: deltas.length ? deltas.reduce((a, b) => a + b, 0) / deltas.length : null,
+      reason: `solo ${deltas.length} ejercicio(s) comparable(s); se exigen ${MIN_EXERCISES}`,
+    };
+  }
+
+  const mean = deltas.reduce((a, b) => a + b, 0) / deltas.length;
+  return {
+    value: clamp(50 + (50 * mean) / DELTA_CAP, 0, 100),
+    details,
+    mean,
+    reason: null,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// C · continuity, V · recorded volume
+// ─────────────────────────────────────────────────────────────────────────────
+
+function goalAt(goals, day) {
+  let active = null;
+  for (const goal of goals ?? []) {
+    if (goal.from <= day) active = goal;
+  }
+  return active;
+}
+
+function recentBlocks() {
+  return [0, 1, 2, 3].map((index) => ({
+    from: addDays(RECENT_FROM, index * 7),
+    to: addDays(RECENT_FROM, index * 7 + 6),
+  }));
+}
+
+function continuityAndVolume(input, rows) {
+  const recentRows = rows.filter((row) => row.day >= RECENT_FROM);
+  const trainedDays = new Set(recentRows.map((row) => row.day));
+  const blocks = recentBlocks().map((block) => {
+    const goal = goalAt(input.goals, block.from);
+    const days = [...trainedDays].filter((day) =>
+      isBetween(day, block.from, block.to),
+    ).length;
+    const sets = recentRows.filter((row) =>
+      isBetween(row.day, block.from, block.to),
+    ).length;
+    return {
+      ...block,
+      days,
+      sets,
+      targetDays: goal?.daysPerWeek ?? 0,
+      targetSets: goal?.setsPerWeek ?? 0,
+    };
+  });
+
+  const totalTargetDays = blocks.reduce((acc, b) => acc + b.targetDays, 0);
+  const totalTargetSets = blocks.reduce((acc, b) => acc + b.targetSets, 0);
+  const continuity =
+    totalTargetDays > 0
+      ? (100 *
+          blocks.reduce(
+            (acc, b) => acc + Math.min(b.days, b.targetDays),
+            0,
+          )) /
+        totalTargetDays
+      : null;
+  const volume =
+    totalTargetSets > 0
+      ? (100 *
+          blocks.reduce(
+            (acc, b) => acc + Math.min(b.sets, b.targetSets),
+            0,
+          )) /
+        totalTargetSets
+      : null;
+
+  return { continuity, volume, blocks };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The whole index
+// ─────────────────────────────────────────────────────────────────────────────
+
+function evaluateIndex(input, options = {}) {
+  const offsetMinutes = options.offsetMinutes ?? OFFSET_MIN;
+  const rows = collectRows(input, offsetMinutes);
+  const performance = performanceComponent(input, rows);
+  const { continuity, volume, blocks } = continuityAndVolume(input, rows);
+  const index =
+    performance.value !== null && continuity !== null && volume !== null
+      ? 0.6 * performance.value + 0.25 * continuity + 0.15 * volume
+      : null;
+  return { performance, continuity, volume, index, blocks, rows };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Contrast: comparable pairs (the 2026-11-22 report's alternative A)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function evaluateComparablePairs(input) {
+  const rows = collectRows(input);
+  const byExercise = new Map();
+  for (const row of rows) {
+    const list = byExercise.get(row.exerciseId) ?? [];
+    list.push(row);
+    byExercise.set(row.exerciseId, list);
+  }
+
+  const contributions = [];
+  for (const [exerciseId, group] of byExercise) {
+    const mode = modeOf(group, group[0].meta ?? {});
+    if (mode === "timed") continue;
+    if (mode === "assisted" && !input.bodyMassByDay) continue;
+
+    const base = group.filter((row) => row.day <= BASE_TO);
+    const recent = group.filter((row) => row.day >= RECENT_FROM);
+    let anchor = null;
+
+    if (mode === "bodyweight") {
+      const shift = bodyMassShift(group, input.bodyMassByDay);
+      if (shift !== null && Math.abs(shift) > 0.02) continue;
+      const baseValues = daysMax(base.filter((row) => row.reps > 0), (r) => r.reps);
+      const recentValues = daysMax(
+        recent.filter((row) => row.reps > 0),
+        (r) => r.reps,
+      );
+      if (baseValues.size === 0 || recentValues.size === 0) continue;
+      anchor = {
+        kind: "reps",
+        baseDays: baseValues.size,
+        recentDays: recentValues.size,
+        base: [...baseValues.values()],
+        recent: [...recentValues.values()],
+        bodyweight: true,
+      };
+    } else {
+      // Same load first; the fixed-rep pair is the documented fallback.
+      const candidates = loadedCandidates(group, mode, input.bodyMassByDay).sort(
+        (a, b) => {
+          if (a.kind !== b.kind) return a.kind === "load" ? -1 : 1;
+          return (
+            Math.min(b.baseDays, b.recentDays) -
+              Math.min(a.baseDays, a.recentDays) ||
+            Number(b.anchor) - Number(a.anchor)
+          );
+        },
+      );
+      anchor = candidates.find(
+        (candidate) => candidate.baseDays >= 1 && candidate.recentDays >= 1,
+      );
+    }
+    if (!anchor) continue;
+
+    const baseMedian = median(anchor.base);
+    const recentMedian = median(anchor.recent);
+    let delta;
+    if (anchor.kind === "reps" || anchor.bodyweight) {
+      delta = recentMedian / baseMedian - 1;
+    } else {
+      delta = (1 + recentMedian / 30) / (1 + baseMedian / 30) - 1;
+    }
+
+    const baseRows = base.filter((row) => row.day <= BASE_TO);
+    const recentRows = recent.filter((row) => row.day >= RECENT_FROM);
+    const identical = Math.abs(baseMedian - recentMedian) < 1e-9;
+    const effortBonus =
+      identical &&
+      baseRows.some((row) => row.effort === "F") &&
+      recentRows.some((row) => row.effort === "D");
+    if (effortBonus) delta += 0.005;
+
+    const weight = anchor.bodyweight ? 0.5 : Math.min(3, anchor.recentDays);
+    contributions.push({
+      exerciseId,
+      delta,
+      capped: clamp(delta, -DELTA_CAP, DELTA_CAP),
+      weight,
+      effortBonus,
+      baseDays: anchor.baseDays,
+      recentDays: anchor.recentDays,
+    });
+  }
+
+  if (contributions.length < MIN_EXERCISES) {
+    return { value: null, contributions, reason: "menos de 2 ejercicios con par" };
+  }
+  const totalWeight = contributions.reduce((acc, row) => acc + row.weight, 0);
+  const mean =
+    contributions.reduce(
+      (acc, row) => acc + row.capped * row.weight,
+      0,
+    ) / totalWeight;
+  return {
+    value: clamp(50 + (50 * mean) / DELTA_CAP, 0, 100),
+    contributions,
+    mean,
+    reason: null,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Fixtures
+// ─────────────────────────────────────────────────────────────────────────────
+
+const BASE_FIXTURE = {
+  bench: { mode: "loaded", label: "Banca" },
+  squat: { mode: "loaded", label: "Sentadilla" },
+  row: { mode: "loaded", label: "Remo" },
+  pullup: { mode: "bodyweight", label: "Dominadas" },
+  assisted: { mode: "assisted", label: "Dominadas asistidas" },
+  dip: { mode: "loaded_bodyweight", label: "Fondos con lastre" },
+  plank: { mode: "timed", label: "Plancha" },
+};
+
+function item(id, sets, base, recent) {
+  return { id, sets, base, recent };
+}
+
+function benchSquat({
+  benchBase = { weight: 60, reps: 8 },
+  benchRecent = { weight: 62.5, reps: 8 },
+  squatBase = { weight: 100, reps: 10 },
+  squatRecent = { weight: 100, reps: 12 },
+  benchSets = 4,
+  squatSets = 4,
+} = {}) {
+  return {
+    0: [item("bench", benchSets, benchBase, benchRecent)],
+    1: [item("squat", squatSets, squatBase, squatRecent)],
+    3: [item("bench", benchSets, benchBase, benchRecent)],
+    4: [item("squat", squatSets, squatBase, squatRecent)],
+  };
+}
+
+function buildFixture({ week, exercises = BASE_FIXTURE, goals, weeks = 8 }) {
+  const start = BASE_FROM;
+  const sets = [];
+  const sessions = [];
+  const weeklySets = Object.values(week)
+    .flat()
+    .reduce((acc, entry) => acc + entry.sets, 0);
+  const days = Object.keys(week).length;
+
+  for (let w = 0; w < weeks; w += 1) {
+    const weekStart = addDays(start, 7 * w);
+    for (const [weekday, items] of Object.entries(week)) {
+      const day = addDays(weekStart, Number(weekday));
+      if (day < BASE_FROM || day > TODAY) continue;
+      const recent = day >= RECENT_FROM;
+      const daySets = [];
+      let minute = 600;
+      for (const entry of items) {
+        const spec = recent ? entry.recent : entry.base;
+        const count = recent
+          ? (entry.recentSets ?? entry.sets)
+          : (entry.baseSets ?? entry.sets);
+        for (let k = 0; k < count; k += 1) {
+          const set = {
+            id: `${day}-${entry.id}-${k}`,
+            exerciseId: entry.id,
+            dayId: `day-${day}`,
+            timestamp: instantAt(day, minute),
+            weight: spec.weight ?? null,
+            reps: spec.reps ?? null,
+          };
+          if (spec.durationSec != null) set.durationSec = spec.durationSec;
+          if (spec.assistanceKg != null) set.assistanceKg = spec.assistanceKg;
+          if (spec.effort) set.effort = spec.effort;
+          daySets.push(set);
+          minute += 2;
+        }
+        minute += 5;
+      }
+      sets.push(...daySets);
+      sessions.push({
+        id: `sess-${day}`,
+        dayId: `day-${day}`,
+        startedAt: daySets[0].timestamp,
+        completedAt: instantAt(day, 780),
+        setIds: daySets.map((set) => set.id),
+      });
+    }
+  }
+
+  return {
+    sets,
+    sessions,
+    goals:
+      goals ??
+      [
+        {
+          from: "2026-09-01",
+          daysPerWeek: days,
+          setsPerWeek: weeklySets,
+        },
+      ],
+    exercises,
+  };
+}
+
+function withBodyMass(input, valueFor) {
+  const bodyMassByDay = {};
+  for (const session of input.sessions) {
+    const day = dayKeyAt(session.startedAt);
+    bodyMassByDay[day] = valueFor(day);
+  }
+  return { ...input, bodyMassByDay };
+}
+
+function withoutDays(input, from, to) {
+  const keep = (row) => !isBetween(dayKeyAt(row.timestamp), from, to);
+  const sets = input.sets.filter(keep);
+  const ids = new Set(sets.map((set) => set.id));
+  const sessions = input.sessions
+    .map((session) => ({
+      ...session,
+      setIds: session.setIds.filter((id) => ids.has(id)),
+    }))
+    .filter(
+      (session) =>
+        session.setIds.length > 0 &&
+        !isBetween(dayKeyAt(session.startedAt), from, to),
+    );
+  return { ...input, sets, sessions };
+}
+
+function withoutExerciseOnRecentDays(input, exerciseId, keepDays = []) {
+  const keep = (set) => {
+    if (set.exerciseId !== exerciseId) return true;
+    const day = dayKeyAt(set.timestamp);
+    if (day < RECENT_FROM) return true;
+    return keepDays.includes(day);
+  };
+  const sets = input.sets.filter(keep);
+  const ids = new Set(sets.map((set) => set.id));
+  const sessions = input.sessions
+    .map((session) => ({
+      ...session,
+      setIds: session.setIds.filter((id) => ids.has(id)),
+    }))
+    .filter((session) => session.setIds.length > 0);
+  return { ...input, sets, sessions };
+}
+
+function addSession(input, day, entries, minuteOfDay = 1080) {
+  const sets = [];
+  let minute = minuteOfDay;
+  for (const entry of entries) {
+    for (let k = 0; k < entry.sets; k += 1) {
+      sets.push({
+        id: `${day}-${entry.id}-extra-${k}`,
+        exerciseId: entry.id,
+        dayId: `day-${day}`,
+        timestamp: instantAt(day, minute),
+        weight: entry.weight ?? null,
+        reps: entry.reps ?? null,
+        ...(entry.durationSec != null ? { durationSec: entry.durationSec } : {}),
+      });
+      minute += 2;
+    }
+    minute += 5;
+  }
+  return {
+    ...input,
+    sets: [...input.sets, ...sets],
+    sessions: [
+      ...input.sessions,
+      {
+        id: `sess-${day}-extra`,
+        dayId: `day-${day}`,
+        startedAt: sets[0].timestamp,
+        completedAt: instantAt(day, 1200),
+        setIds: sets.map((set) => set.id),
+      },
+    ],
+  };
+}
+
+function moveSession(input, fromDay, toDay, minuteOfDay = 600) {
+  const target = input.sessions.filter(
+    (session) => dayKeyAt(session.startedAt) === fromDay,
+  );
+  const movedIds = new Set(target.flatMap((session) => session.setIds));
+  const sets = input.sets.map((set) => {
+    if (!movedIds.has(set.id)) return set;
+    return {
+      ...set,
+      id: set.id,
+      dayId: `day-${toDay}`,
+      timestamp: instantAt(toDay, minuteOfDay),
+    };
+  });
+  const sessions = input.sessions.map((session) => {
+    if (!target.includes(session)) return session;
+    return {
+      ...session,
+      dayId: `day-${toDay}`,
+      startedAt: instantAt(toDay, minuteOfDay),
+      completedAt: instantAt(toDay, minuteOfDay + 90),
+    };
+  });
+  return { ...input, sets, sessions };
+}
+
+function duplicateEverything(input) {
+  return {
+    ...input,
+    sets: [...input.sets, ...input.sets.map((set) => ({ ...set }))],
+    sessions: [
+      ...input.sessions,
+      ...input.sessions.map((session) => ({ ...session })),
+      ...input.sessions.map((session) => ({
+        ...session,
+        id: `${session.id}-copy`,
+      })),
+    ],
+  };
+}
+
+function manualFixture(entries, { exercises = BASE_FIXTURE, goals = [] } = {}) {
+  const sets = [];
+  const sessions = [];
+  for (const entry of entries) {
+    const daySets = [];
+    let minute = entry.minute ?? 600;
+    for (const work of entry.work) {
+      for (let k = 0; k < work.sets; k += 1) {
+        daySets.push({
+          id: `${entry.day}-${work.id}-${k}`,
+          exerciseId: work.id,
+          dayId: `day-${entry.day}`,
+          timestamp: instantAt(entry.day, minute),
+          weight: work.weight ?? null,
+          reps: work.reps ?? null,
+        });
+        minute += 2;
+      }
+      minute += 5;
+    }
+    sets.push(...daySets);
+    sessions.push({
+      id: `sess-${entry.day}-${daySets[0].id}`,
+      dayId: `day-${entry.day}`,
+      startedAt: daySets[0].timestamp,
+      completedAt: instantAt(entry.day, 720),
+      setIds: daySets.map((set) => set.id),
+    });
+  }
+  return { sets, sessions, goals, exercises };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Scenarios
+// ─────────────────────────────────────────────────────────────────────────────
+
+const baseline = () => buildFixture({ week: benchSquat() });
+
+const SCENARIOS = [
+  {
+    id: "base",
+    title: "Base: banca +2,5 kg × 8 y sentadilla +2 reps a 100 kg",
+    build: baseline,
+    expect: { p: 72.92, c: 100, v: 100, index: 83.75 },
+    notes: "Caso canónico de la propuesta: P = 50 + 50 × 4,5833 % / 10 %.",
+  },
+  {
+    id: "bench_2_5",
+    title: "Solo banca +2,5 kg a 8 reps (sentadilla estable)",
+    build: () =>
+      buildFixture({
+        week: benchSquat({
+          squatBase: { weight: 100, reps: 10 },
+          squatRecent: { weight: 100, reps: 10 },
+        }),
+      }),
+    expect: { p: 60.42, c: 100, v: 100, index: 76.25 },
+  },
+  {
+    id: "two_reps",
+    title: "Dos reps extra a la misma carga (banca estable)",
+    build: () =>
+      buildFixture({
+        week: benchSquat({
+          benchRecent: { weight: 60, reps: 8 },
+        }),
+      }),
+    expect: { p: 62.5, c: 100, v: 100, index: 77.5 },
+  },
+  {
+    id: "sets_below",
+    title: "3 → 5 series idénticas por debajo de la meta (24 series/semana)",
+    build: () =>
+      buildFixture({
+        week: benchSquat({
+          benchBase: { weight: 60, reps: 8 },
+          benchRecent: { weight: 60, reps: 8 },
+          squatBase: { weight: 100, reps: 10 },
+          squatRecent: { weight: 100, reps: 10 },
+          benchSets: 3,
+          squatSets: 3,
+        }),
+        goals: [{ from: "2026-09-01", daysPerWeek: 4, setsPerWeek: 24 }],
+      }),
+    expect: { p: 50, c: 100, v: 50, index: 62.5 },
+    notes: "Doce series semanales frente a una meta de 24: P y V quedan en 50.",
+  },
+  {
+    id: "sets_below_3to5",
+    title: "3 series en la base → 5 series idénticas recientes, por debajo de la meta",
+    build: () => {
+      const week = benchSquat({
+        benchBase: { weight: 60, reps: 8 },
+        benchRecent: { weight: 60, reps: 8 },
+        squatBase: { weight: 100, reps: 10 },
+        squatRecent: { weight: 100, reps: 10 },
+      });
+      week[0][0].baseSets = 3;
+      week[0][0].recentSets = 5;
+      week[1][0].baseSets = 3;
+      week[1][0].recentSets = 5;
+      week[3][0].baseSets = 3;
+      week[3][0].recentSets = 5;
+      week[4][0].baseSets = 3;
+      week[4][0].recentSets = 5;
+      return buildFixture({
+        week,
+        goals: [{ from: "2026-09-01", daysPerWeek: 4, setsPerWeek: 24 }],
+      });
+    },
+    expect: { p: 50, c: 100, v: 83.33, index: 67.5 },
+    notes:
+      "P sigue en 50; V sube a 83,33 (20/24) y el índice +5 puntos: es volumen bajo la meta, no rendimiento.",
+  },
+  {
+    id: "sets_above_same",
+    title: "5 → 5 series idénticas por encima de la meta (12 series/semana)",
+    build: () =>
+      buildFixture({
+        week: benchSquat({
+          benchBase: { weight: 60, reps: 8 },
+          benchRecent: { weight: 60, reps: 8 },
+          squatBase: { weight: 100, reps: 10 },
+          squatRecent: { weight: 100, reps: 10 },
+          benchSets: 5,
+          squatSets: 5,
+        }),
+        goals: [{ from: "2026-09-01", daysPerWeek: 4, setsPerWeek: 12 }],
+      }),
+    expect: { p: 50, c: 100, v: 100, index: 70 },
+  },
+  {
+    id: "sets_above_change",
+    title: "3 → 5 series idénticas por encima de la meta (12 series/semana)",
+    build: () => {
+      const week = benchSquat({
+        benchBase: { weight: 60, reps: 8 },
+        benchRecent: { weight: 60, reps: 8 },
+        squatBase: { weight: 100, reps: 10 },
+        squatRecent: { weight: 100, reps: 10 },
+      });
+      week[0][0].baseSets = 3;
+      week[0][0].recentSets = 5;
+      week[1][0].baseSets = 3;
+      week[1][0].recentSets = 5;
+      week[3][0].baseSets = 3;
+      week[3][0].recentSets = 5;
+      week[4][0].baseSets = 3;
+      week[4][0].recentSets = 5;
+      return buildFixture({
+        week,
+        goals: [{ from: "2026-09-01", daysPerWeek: 4, setsPerWeek: 12 }],
+      });
+    },
+    expect: { p: 50, c: 100, v: 100, index: 70 },
+    notes: "Mismo índice que 5 → 5: 0,00 puntos. La meta ya estaba saturada.",
+  },
+  {
+    id: "double_session",
+    title: "Dos sesiones el mismo día (segunda con series nuevas idénticas)",
+    build: () => {
+      const input = buildFixture({
+        week: benchSquat(),
+        goals: [{ from: "2026-09-01", daysPerWeek: 4, setsPerWeek: 20 }],
+      });
+      return addSession(input, "2026-11-19", [
+        { id: "bench", sets: 4, weight: 62.5, reps: 8 },
+      ]);
+    },
+    expect: { p: 72.92, c: 100, v: 85, index: 81.5 },
+    notes:
+      "C sigue en 100 (un día cuenta una vez); V sube de 80 a 85 una sola vez por las 4 series nuevas.",
+  },
+  {
+    id: "pause_week",
+    title: "Semana de pausa dentro de la ventana reciente",
+    build: () => withoutDays(baseline(), "2026-11-02", "2026-11-08"),
+    expect: { p: 72.92, c: 75, v: 75, index: 73.75 },
+  },
+  {
+    id: "return_28",
+    title: "Vuelta tras 28 días: una sola sesión hoy",
+    build: () => {
+      const input = buildFixture({ week: benchSquat() });
+      const trimmed = withoutDays(input, RECENT_FROM, addDays(TODAY, -1));
+      return addSession(
+        trimmed,
+        TODAY,
+        [
+          { id: "bench", sets: 4, weight: 62.5, reps: 8 },
+          { id: "squat", sets: 4, weight: 100, reps: 12 },
+        ],
+        600,
+      );
+    },
+    expect: { p: null, c: 6.25, v: 12.5, index: null },
+    notes: "Un día no alcanza el mínimo de 2 por ventana: P queda en hueco.",
+  },
+  {
+    id: "return_56",
+    title: "Vuelta tras 56 días: sin registros en la ventana reciente",
+    build: () => {
+      const input = buildFixture({ week: benchSquat() });
+      return withoutDays(input, RECENT_FROM, TODAY);
+    },
+    expect: { p: null, c: 0, v: 0, index: null },
+    notes:
+      "C y V son 0 porque hay meta y no registros; P es hueco, no cero: no hay evidencia comparable.",
+  },
+  {
+    id: "goal_change",
+    title: "Meta modificada a mitad de la ventana (4/16 → 5/24 desde 2026-11-09)",
+    build: () => {
+      const input = baseline();
+      return {
+        ...input,
+        goals: [
+          { from: "2026-09-01", daysPerWeek: 4, setsPerWeek: 16 },
+          { from: "2026-11-09", daysPerWeek: 5, setsPerWeek: 24 },
+        ],
+      };
+    },
+    expect: { p: 72.92, c: 88.89, v: 80, index: 77.97 },
+    notes: "Los bloques anteriores a la fecha conservan su meta; el cambio rige desde el bloque siguiente.",
+  },
+  {
+    id: "late_move",
+    title: "Entrenamiento tardío movido de 2026-11-19 a 2026-10-20 con los mismos IDs",
+    build: () => moveSession(baseline(), "2026-11-19", "2026-10-20"),
+    expect: { p: 72.92, c: 93.75, v: 93.75, index: 81.25 },
+    notes:
+      "El total de series no cambia; la ventana reciente pierde 4 series y un día, la base gana el mismo registro.",
+  },
+  {
+    id: "dedupe",
+    title: "Desduplicación: series y sesiones repetidas con el mismo ID",
+    build: () => duplicateEverything(baseline()),
+    expect: { p: 72.92, c: 100, v: 100, index: 83.75 },
+  },
+  {
+    id: "midnight_local",
+    title: "Día local cerca de medianoche (23:30 en UTC−5)",
+    build: () => {
+      const days = [
+        "2026-10-24",
+        "2026-10-25",
+        "2026-11-05",
+        "2026-11-12",
+      ];
+      return manualFixture(
+        days.map((day) => ({
+          day,
+          minute: 23 * 60 + 30,
+          work: [
+            { id: "bench", sets: 4, weight: 60, reps: 8 },
+            { id: "squat", sets: 4, weight: 100, reps: 10 },
+          ],
+        })),
+      );
+    },
+    expect: { p: 50, c: null, v: null, index: null },
+    notes:
+      "Con la zona local, 2026-10-25 23:30 sigue en la base. Si se recorta el ISO en UTC cae en 2026-10-26 y la base se queda con un solo día: P pasa a hueco.",
+  },
+  {
+    id: "body_modes",
+    title: "Peso corporal, lastre y asistencia (con masa corporal constante de 80 kg)",
+    build: () => {
+      const week = {
+        0: [
+          item("pullup", 4, { reps: 10 }, { reps: 12 }),
+          item("assisted", 4, { reps: 10, assistanceKg: 30 }, { reps: 10, assistanceKg: 20 }),
+          item("bench", 4, { weight: 60, reps: 8 }, { weight: 60, reps: 8 }),
+        ],
+        1: [item("dip", 4, { weight: 10, reps: 8 }, { weight: 12.5, reps: 8 })],
+        3: [
+          item("pullup", 4, { reps: 10 }, { reps: 12 }),
+          item("assisted", 4, { reps: 10, assistanceKg: 30 }, { reps: 10, assistanceKg: 20 }),
+          item("bench", 4, { weight: 60, reps: 8 }, { weight: 60, reps: 8 }),
+        ],
+        4: [item("dip", 4, { weight: 10, reps: 8 }, { weight: 12.5, reps: 8 })],
+      };
+      const input = buildFixture({ week, exercises: BASE_FIXTURE });
+      return withBodyMass(input, () => 80);
+    },
+    expect: { p: 78.47, c: 100, v: 100, index: 87.08 },
+    notes:
+      "Dominadas y asistencia se topan a +10 %; el lastre de fondos suma solo +2,78 % porque se compara la carga efectiva (80 + 10 → 80 + 12,5). La banca estable aporta 0.",
+  },
+  {
+    id: "lastre_no_mass",
+    title: "Fondos con lastre +10 → +12,5 kg sin masa corporal registrada",
+    build: () => {
+      const week = {
+        0: [
+          item("dip", 4, { weight: 10, reps: 8 }, { weight: 12.5, reps: 8 }),
+          item("bench", 4, { weight: 60, reps: 8 }, { weight: 60, reps: 8 }),
+        ],
+        1: [item("squat", 4, { weight: 100, reps: 10 }, { weight: 100, reps: 10 })],
+        3: [
+          item("dip", 4, { weight: 10, reps: 8 }, { weight: 12.5, reps: 8 }),
+          item("bench", 4, { weight: 60, reps: 8 }, { weight: 60, reps: 8 }),
+        ],
+        4: [item("squat", 4, { weight: 100, reps: 10 }, { weight: 100, reps: 10 })],
+      };
+      return buildFixture({ week, exercises: BASE_FIXTURE });
+    },
+    expect: { p: 66.67, c: 100, v: 100, index: 80 },
+    notes:
+      "Sin masa corporal, el arnés compara el lastre añadido (+25 %, topado a +10) y lo marca como supuesto; con masa conocida el mismo cambio puntuaba +2,78 %. Banca y sentadilla estables diluyen la media a un tercio.",
+  },
+  {
+    id: "body_mass_change",
+    title: "Peso corporal cambia 78 → 82 kg con dominadas 10 → 12",
+    build: () => {
+      const week = {
+        0: [
+          item("pullup", 4, { reps: 10 }, { reps: 12 }),
+          item("bench", 4, { weight: 60, reps: 8 }, { weight: 60, reps: 8 }),
+        ],
+        1: [item("squat", 4, { weight: 100, reps: 10 }, { weight: 100, reps: 10 })],
+        3: [
+          item("pullup", 4, { reps: 10 }, { reps: 12 }),
+          item("bench", 4, { weight: 60, reps: 8 }, { weight: 60, reps: 8 }),
+        ],
+        4: [item("squat", 4, { weight: 100, reps: 10 }, { weight: 100, reps: 10 })],
+      };
+      const input = buildFixture({ week, exercises: BASE_FIXTURE });
+      return withBodyMass(input, (day) => (day < RECENT_FROM ? 78 : 82));
+    },
+    expect: { p: 50, c: 100, v: 100, index: 70 },
+    notes:
+      "Dominadas se excluye con motivo: +5,1 % de masa cambia el cuerpo que hace las reps. P queda con banca y sentadilla estables.",
+  },
+  {
+    id: "no_common_anchor",
+    title: "Progreso real sin ancla: banca 60 kg × 8 → 62,5 kg × 7",
+    build: () =>
+      buildFixture({
+        week: benchSquat({
+          benchBase: { weight: 60, reps: 8 },
+          benchRecent: { weight: 62.5, reps: 7 },
+          squatBase: { weight: 100, reps: 10 },
+          squatRecent: { weight: 100, reps: 10 },
+        }),
+      }),
+    expect: { p: null, c: 100, v: 100, index: null },
+    notes:
+      "No hay reps comunes ni carga común: la banca queda fuera y, con la sentadilla estable, P no alcanza 2 ejercicios. Es el patrón de doble progresión más habitual y el índice no lo ve.",
+  },
+  {
+    id: "goal_lowered_before",
+    title: "Meta antigua 4 días/16 series con 3 días/9 series registrados",
+    build: () => {
+      const week = {
+        0: [item("bench", 3, { weight: 60, reps: 8 }, { weight: 60, reps: 8 })],
+        1: [item("squat", 3, { weight: 100, reps: 10 }, { weight: 100, reps: 10 })],
+        3: [item("bench", 3, { weight: 60, reps: 8 }, { weight: 60, reps: 8 })],
+      };
+      return buildFixture({
+        week,
+        goals: [{ from: "2026-09-01", daysPerWeek: 4, setsPerWeek: 16 }],
+      });
+    },
+    expect: { p: 50, c: 75, v: 56.25, index: 57.19 },
+  },
+  {
+    id: "goal_lowered",
+    title: "La misma persona rebaja la meta a 3 días/9 series",
+    build: () => {
+      const week = {
+        0: [item("bench", 3, { weight: 60, reps: 8 }, { weight: 60, reps: 8 })],
+        1: [item("squat", 3, { weight: 100, reps: 10 }, { weight: 100, reps: 10 })],
+        3: [item("bench", 3, { weight: 60, reps: 8 }, { weight: 60, reps: 8 })],
+      };
+      return buildFixture({
+        week,
+        goals: [{ from: "2026-09-01", daysPerWeek: 3, setsPerWeek: 9 }],
+      });
+    },
+    expect: { p: 50, c: 100, v: 100, index: 70 },
+    notes:
+      "Sin cambiar una serie, bajar la meta sube el índice de 57,19 a 70 (+12,81). El número mide cumplimiento relativo a la meta, no entrenamiento absoluto.",
+  },
+  {
+    id: "partial_2days",
+    title: "Cobertura parcial: banca solo 2 días recientes (mínimo)",
+    build: () => {
+      const week = {
+        0: [
+          item("bench", 4, { weight: 60, reps: 8 }, { weight: 62.5, reps: 8 }),
+          item("row", 4, { weight: 70, reps: 10 }, { weight: 70, reps: 10 }),
+        ],
+        1: [item("squat", 4, { weight: 100, reps: 10 }, { weight: 100, reps: 12 })],
+        3: [
+          item("bench", 4, { weight: 60, reps: 8 }, { weight: 62.5, reps: 8 }),
+          item("row", 4, { weight: 70, reps: 10 }, { weight: 70, reps: 10 }),
+        ],
+        4: [item("squat", 4, { weight: 100, reps: 10 }, { weight: 100, reps: 12 })],
+      };
+      const input = buildFixture({ week });
+      return withoutExerciseOnRecentDays(input, "bench", [
+        "2026-11-16",
+        "2026-11-19",
+      ]);
+    },
+    expect: { p: 65.28, c: 100, v: 75, index: 75.42 },
+  },
+  {
+    id: "partial_1day",
+    title: "Cobertura parcial: banca solo 1 día reciente (excluida)",
+    build: () => {
+      const week = {
+        0: [
+          item("bench", 4, { weight: 60, reps: 8 }, { weight: 62.5, reps: 8 }),
+          item("row", 4, { weight: 70, reps: 10 }, { weight: 70, reps: 10 }),
+        ],
+        1: [item("squat", 4, { weight: 100, reps: 10 }, { weight: 100, reps: 12 })],
+        3: [
+          item("bench", 4, { weight: 60, reps: 8 }, { weight: 62.5, reps: 8 }),
+          item("row", 4, { weight: 70, reps: 10 }, { weight: 70, reps: 10 }),
+        ],
+        4: [item("squat", 4, { weight: 100, reps: 10 }, { weight: 100, reps: 12 })],
+      };
+      const input = buildFixture({ week });
+      return withoutExerciseOnRecentDays(input, "bench", ["2026-11-19"]);
+    },
+    expect: { p: 62.5, c: 100, v: 70.83, index: 73.12 },
+    notes:
+      "P se calcula con sentadilla (+5 %) y remo (0 %); la banca queda listada como excluida.",
+  },
+  {
+    id: "no_goal",
+    title: "Ausencia de objetivo: sin plan de días ni de series",
+    build: () => ({ ...baseline(), goals: [] }),
+    expect: { p: 72.92, c: null, v: null, index: null },
+    notes: "P sigue disponible; C y V quedan sin base y no se publica un total incompleto.",
+  },
+  {
+    id: "extreme",
+    title: "Caso extremo: +50 % en banca y sentadilla",
+    build: () =>
+      buildFixture({
+        week: benchSquat({
+          benchRecent: { weight: 90, reps: 8 },
+          squatRecent: { weight: 150, reps: 10 },
+        }),
+      }),
+    expect: { p: 100, c: 100, v: 100, index: 100 },
+    notes: "Cada delta se topa a +10 %: P llega a 100, no a 300.",
+  },
+  {
+    id: "timed",
+    title: "Plancha 40 → 46 s junto a banca y sentadilla",
+    build: () => {
+      const week = benchSquat();
+      week[4] = [
+        item("squat", 4, { weight: 100, reps: 10 }, { weight: 100, reps: 12 }),
+        item("plank", 2, { durationSec: 40 }, { durationSec: 46 }),
+      ];
+      return buildFixture({ week });
+    },
+    expect: { p: 72.92, c: 100, v: 100, index: 83.75 },
+    notes: "La plancha se informa como +15 % descriptivo y no altera P.",
+  },
+  {
+    id: "effort",
+    title: "Mismo trabajo con esfuerzo D en la base y F en la reciente",
+    build: () =>
+      buildFixture({
+        week: benchSquat({
+          benchRecent: { weight: 60, reps: 8, effort: "F" },
+          benchBase: { weight: 60, reps: 8, effort: "D" },
+          squatRecent: { weight: 100, reps: 10, effort: "F" },
+          squatBase: { weight: 100, reps: 10, effort: "D" },
+        }),
+      }),
+    expect: { p: 50, c: 100, v: 100, index: 70 },
+    notes: "Buscar el fallo sin mover carga ni reps no sube P, V ni el índice.",
+  },
+  {
+    id: "one_exercise",
+    title: "Un solo ejercicio comparable",
+    build: () =>
+      buildFixture({
+        week: { 0: [item("bench", 4, { weight: 60, reps: 8 }, { weight: 62.5, reps: 8 })] },
+        goals: [{ from: "2026-09-01", daysPerWeek: 4, setsPerWeek: 4 }],
+      }),
+    expect: { p: null, c: 25, v: 100, index: null },
+    notes:
+      "El ejercicio tiene 4 días por ventana, pero el agregado exige 2 ejercicios: P queda en hueco y se muestra el detalle.",
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Runner
+// ─────────────────────────────────────────────────────────────────────────────
+
+function matches(actual, expected) {
+  if (expected === null) return actual === null;
+  if (actual === null || actual === undefined) return false;
+  return Math.abs(actual - expected) <= 0.005;
+}
+
+function run() {
+  console.log("TrainingLab · simulación del índice de evolución 60/25/15");
+  console.log(`Hoy: ${TODAY} · ventana reciente ${RECENT_FROM} → ${TODAY}`);
+  console.log(`Base: ${BASE_FROM} → ${BASE_TO} · zona fija UTC−5`);
+  console.log("");
+
+  let failures = 0;
+  const summary = [];
+  const results = new Map();
+
+  for (const scenario of SCENARIOS) {
+    const input = scenario.build();
+    const result = evaluateIndex(input);
+    results.set(scenario.id, { input, result });
+
+    const p = result.performance.value;
+    const c = result.continuity;
+    const v = result.volume;
+    const index = result.index;
+    const ok =
+      matches(p, scenario.expect.p) &&
+      matches(c, scenario.expect.c) &&
+      matches(v, scenario.expect.v) &&
+      matches(index, scenario.expect.index);
+    if (!ok) failures += 1;
+
+    summary.push({
+      id: scenario.id,
+      title: scenario.title,
+      p,
+      c,
+      v,
+      index,
+      expected: scenario.expect,
+      ok,
+    });
+
+    console.log(`■ ${scenario.id} · ${scenario.title}`);
+    console.log(
+      `  P ${show(p)} · C ${show(c)} · V ${show(v)} · I ${show(index)}  ${
+        ok ? "OK" : "FALLA"
+      }`,
+    );
+    for (const detail of result.performance.details) {
+      if (detail.status === "scored") {
+        console.log(
+          `  · ${detail.label} [${detail.anchor}] días ${detail.baseDays}/${detail.recentDays} · ${round(
+            detail.baseMedian,
+            2,
+          )} → ${round(detail.recentMedian, 2)} · Δ ${pct(detail.delta)} → topado ${pct(
+            detail.capped,
+          )}${detail.effective ? ` · ${detail.effective}` : ""}`,
+        );
+      } else if (detail.status === "excluded") {
+        console.log(`  · ${detail.label} EXCLUIDO: ${detail.reason}`);
+      } else {
+        console.log(
+          `  · ${detail.label} DESCRIPTIVO: ${detail.baseBest} → ${detail.recentBest} (${pct(
+            detail.delta,
+          )}) · ${detail.reason}`,
+        );
+      }
+    }
+    if (result.performance.reason) {
+      console.log(`  · P: ${result.performance.reason}`);
+    }
+    if (scenario.notes) console.log(`  ${scenario.notes}`);
+    if (!ok) {
+      console.log(
+        `  Esperado: P ${show(scenario.expect.p)} · C ${show(
+          scenario.expect.c,
+        )} · V ${show(scenario.expect.v)} · I ${show(scenario.expect.index)}`,
+      );
+    }
+    console.log("");
+  }
+
+  // Midnight: same fixture read in UTC instead of the local zone.
+  const midnight = results.get("midnight_local");
+  const utc = evaluateIndex(midnight.input, { offsetMinutes: 0 });
+  console.log("■ midnight_utc · la misma noche leída recortando el ISO en UTC");
+  console.log(
+    `  P ${show(utc.performance.value)} (local ${show(
+      midnight.result.performance.value,
+    )}) · ${utc.performance.reason ?? "comparable"}  ${
+      utc.performance.value === null && midnight.result.performance.value !== null
+        ? "OK"
+        : "FALLA"
+    }`,
+  );
+  if (!(utc.performance.value === null && midnight.result.performance.value !== null)) {
+    failures += 1;
+  }
+  console.log("");
+
+  // Contrast with comparable pairs.
+  console.log("Contraste · pares comparables (alternativa A del informe previo)");
+  for (const id of ["base", "partial_1day", "body_modes", "timed"]) {
+    const entry = results.get(id);
+    const pairs = evaluateComparablePairs(entry.input);
+    console.log(
+      `■ ${id}: 60/25/15 → P ${show(
+        entry.result.performance.value,
+      )} · I ${show(entry.result.index)} | pares → ${show(pairs.value)}`,
+    );
+    if (pairs.reason) console.log(`  ${pairs.reason}`);
+    if (pairs.contributions?.length) {
+      for (const row of pairs.contributions) {
+        console.log(
+          `  · ${row.exerciseId}: Δ ${pct(row.delta)} → ${pct(
+            row.capped,
+          )}, peso ${row.weight}, días ${row.baseDays}/${row.recentDays}${
+            row.effortBonus ? " (+0,5 pp por esfuerzo)" : ""
+          }`,
+        );
+      }
+    }
+  }
+  console.log("");
+
+  // Component sensitivity: the 60/25/15 weights with the same data behind them.
+  console.log("Sensibilidad de los pesos (P, C, V → índice)");
+  const grid = [
+    [50, 100, 100],
+    [75, 100, 100],
+    [100, 100, 100],
+    [100, 50, 100],
+    [100, 100, 50],
+    [100, 0, 0],
+    [0, 0, 0],
+  ];
+  for (const [p, c, v] of grid) {
+    console.log(
+      `  P ${p} · C ${c} · V ${v} → I ${round(0.6 * p + 0.25 * c + 0.15 * v, 2)}`,
+    );
+  }
+  console.log("");
+
+  console.log("Resumen");
+  console.log(
+    "  id · P · C · V · índice · esperado · estado",
+  );
+  for (const row of summary) {
+    console.log(
+      `  ${row.id} · ${show(row.p)} · ${show(row.c)} · ${show(row.v)} · ${show(
+        row.index,
+      )} · ${show(row.expected.p)}/${show(row.expected.c)}/${show(
+        row.expected.v,
+      )}/${show(row.expected.index)} · ${row.ok ? "OK" : "FALLA"}`,
+    );
+  }
+  console.log("");
+  console.log(
+    failures === 0
+      ? `Todos los escenarios reproducen lo esperado (${SCENARIOS.length + 1}).`
+      : `${failures} escenario(s) no reproducen lo esperado.`,
+  );
+  process.exitCode = failures === 0 ? 0 : 1;
+}
+
+run();

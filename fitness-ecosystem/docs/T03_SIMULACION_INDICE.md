@@ -1,0 +1,272 @@
+# T03 · Simulación del índice de evolución
+
+**Estado:** entrega de evaluación. No modifica motores, store ni interfaz. La fórmula que se simula es la [propuesta de Sol](T03-1B_PROPUESTA_SOL_INDICE.md) (`bf56324`), implementada como candidata en un arnés de datos sintéticos y contrastada con los pares comparables del informe previo (`06522dd`, rama `freebuff/t03-1b-indice-evolucion`, `docs/T03-1B_INDICE_EVOLUCION.md` en ese worktree).
+
+**Base:** `0a95e26` · rama `freebuff/t03-datos-verificacion` · worktree `worktrees/t03-datos-verificacion`.
+
+**Comando:**
+
+```bash
+cd fitness-ecosystem
+node scripts/evaluate-training-evolution.mjs
+```
+
+**Resultado:** 29 comprobaciones, exit `0`. Todos los escenarios reproducen el valor esperado; los que no lo hacían al primer intento eran errores de la expectativa, no del arnés, y quedaron corregidos antes de esta entrega.
+
+## 0. Lo que hay que saber antes de leer la tabla
+
+1. **El índice funciona como número, pero no distingue solo rendimiento.** El 60 % de P se diluye con C y V: un atleta estable con adherencia perfecta marca 70, y +50 % de carga en dos ejercicios satura en 100. Es un índice de *evolución del entrenamiento registrado*, no una nota de fuerza.
+2. **La doble progresión normal no se ve.** Banca 60 kg × 8 → 62,5 kg × 7 no tiene ni reps ni carga comunes: el ejercicio se excluye. Es el fallo más serio de la especificación.
+3. **V necesita una meta de series que el producto no tiene.** Hoy `lib/volume-target.ts` define bandas por familia muscular, no un objetivo semanal total. Sin ese contrato, V queda en hueco.
+4. **Lastre y asistencia no son representables con `TLSet`.** El arnés usa campos de evaluación (`assistanceKg`, `bodyMassByDay`); el mismo +2,5 kg de lastre puntúa +2,78 % con masa corporal conocida y +25 % topado a +10 % sin ella. La diferencia no es cosmética: cambia el índice 13 puntos.
+5. **Bajar la meta sube el índice sin entrenar más.** Con el mismo registro, pasar de 4 días/16 series a 3/9 sube de 57,19 a 70 (+12,81). El número mide cumplimiento relativo, y así debe explicarse.
+6. **El día local no es opcional.** Un set a las 23:30 en UTC−5 cambia de ventana si se recorta el ISO en UTC: P pasa de 50 a hueco.
+7. **La cobertura manda.** La banca con 2 días recientes puntúa; con 1 día se excluye. P baja de 65,28 a 62,50 y la lista de excluidos cambia. Sin mostrar qué ejercicios entran, el usuario no puede explicar el número.
+
+## 1. Qué se simuló y con qué reglas
+
+Ventanas contiguas de 28 días cerrados, con `t = 2026-11-22`:
+
+| Ventana | Desde | Hasta |
+|---|---|---|
+| Reciente | 2026-10-26 | 2026-11-22 |
+| Base | 2026-09-28 | 2026-10-25 |
+
+El arnés fija **UTC−5** para que los casos de medianoche sean reproducibles en cualquier máquina. Producción debe usar `localDayKey()` de `traininglab/apps/desktop/src/lib/day.ts`, que lee la zona del equipo; el arnés imprime el contraste local/UTC en el caso `midnight_utc`.
+
+Decisiones de implementación, todas visibles en el código:
+
+| Regla | Implementación |
+|---|---|
+| Filtro | Excluye `warmup`, deduplica por `set.id` (gana la primera copia) y descarta filas sin carga, reps ni duración. |
+| Modos | `loaded`, `bodyweight`, `loaded_bodyweight` (lastre), `assisted`, `timed`, declarados por ejercicio en la fixture de evaluación. |
+| Ancla P | Carga fija o reps fijas, elegida por cobertura (primero el menor número de días de las dos ventanas, después el total, desempate estable: reps fijas y luego el ancla menor). Exige 2 días por ventana. |
+| Delta | Reps fijas: carga reciente / carga base − 1. Carga fija: `(1 + reps/30)` de Epley, igual que `epleyOneRm`. Peso corporal: reps recientes / reps base − 1. Topado a ±10 % por ejercicio. |
+| P | `50 + 50 × media(deltas topados) / 0,10`; exige 2 ejercicios comparables. |
+| C | Cuatro bloques de 7 días en la ventana reciente. `D_j` = días locales con al menos una serie de trabajo; `Q_j` = días/semana del plan vigente al inicio del bloque. `C = 100 × Σ min(D_j,Q_j) / Σ Q_j`. |
+| V | `S_j` = series de trabajo del bloque; `U_j` = meta de series/semana vigente al inicio del bloque. `V = 100 × Σ min(S_j,U_j) / Σ U_j`. |
+| Total | `I = 0,60 P + 0,25 C + 0,15 V` solo si los tres componentes tienen base; si falta uno, no se publica total. |
+| Sin meta | C y V quedan `null`; P sigue visible. |
+
+Los campos `assistanceKg` y `bodyMassByDay` son **solo de evaluación**: `TLSet` no los tiene. El informe los usa para medir el hueco, no para proponer que se guarden sin contrato.
+
+## 2. Resultados
+
+| Caso | P | C | V | Índice | Veredicto |
+|---|---:|---:|---:|---:|---|
+| `base` · banca +2,5 kg × 8; sentadilla 100 kg × 10 → 12 | 72,92 | 100 | 100 | 83,75 | OK |
+| `bench_2_5` · solo banca +2,5 kg; sentadilla estable | 60,42 | 100 | 100 | 76,25 | OK |
+| `two_reps` · dos reps extra a 100 kg; banca estable | 62,50 | 100 | 100 | 77,50 | OK |
+| `sets_below` · 3 series idénticas, meta 24/semana | 50,00 | 100 | 50,00 | 62,50 | OK |
+| `sets_below_3to5` · 3 → 5 series idénticas, meta 24 | 50,00 | 100 | 83,33 | 67,50 | OK |
+| `sets_above_same` · 5 → 5 series idénticas, meta 12 | 50,00 | 100 | 100 | 70,00 | OK |
+| `sets_above_change` · 3 → 5 series idénticas, meta 12 | 50,00 | 100 | 100 | 70,00 | OK |
+| `double_session` · segunda sesión el mismo día con 4 series nuevas | 72,92 | 100 | 85,00 | 81,50 | OK |
+| `pause_week` · una semana sin registrar | 72,92 | 75,00 | 75,00 | 73,75 | OK |
+| `return_28` · vuelta tras 28 días, una sesión hoy | — | 6,25 | 12,50 | — | OK |
+| `return_56` · sin registros en la ventana reciente | — | 0 | 0 | — | OK |
+| `goal_change` · meta 4/16 → 5/24 desde 2026-11-09 | 72,92 | 88,89 | 80,00 | 77,97 | OK |
+| `late_move` · sesión de 2026-11-19 movida a 2026-10-20, mismos IDs | 72,92 | 93,75 | 93,75 | 81,25 | OK |
+| `dedupe` · series y sesiones duplicadas con el mismo ID | 72,92 | 100 | 100 | 83,75 | OK |
+| `midnight_local` · 23:30 en UTC−5 | 50,00 | — | — | — | OK |
+| `body_modes` · dominadas, asistencia y lastre con 80 kg de masa | 78,47 | 100 | 100 | 87,08 | OK |
+| `lastre_no_mass` · fondos +10 → +12,5 kg sin masa corporal | 66,67 | 100 | 100 | 80,00 | OK |
+| `body_mass_change` · dominadas 10 → 12 con 78 → 82 kg | 50,00 | 100 | 100 | 70,00 | OK |
+| `no_common_anchor` · banca 60 kg × 8 → 62,5 kg × 7 | — | 100 | 100 | — | OK |
+| `goal_lowered_before` · meta 4/16 con 3 días y 9 series | 50,00 | 75,00 | 56,25 | 57,19 | OK |
+| `goal_lowered` · la misma persona con meta 3/9 | 50,00 | 100 | 100 | 70,00 | OK |
+| `partial_2days` · banca con 2 días recientes | 65,28 | 100 | 75,00 | 75,42 | OK |
+| `partial_1day` · banca con 1 día reciente | 62,50 | 100 | 70,83 | 73,13 | OK |
+| `no_goal` · sin plan de días ni de series | 72,92 | — | — | — | OK |
+| `extreme` · +50 % en banca y sentadilla | 100 | 100 | 100 | 100 | OK |
+| `timed` · plancha 40 → 46 s junto a banca y sentadilla | 72,92 | 100 | 100 | 83,75 | OK |
+| `effort` · mismo trabajo, D en la base y F en la reciente | 50,00 | 100 | 100 | 70,00 | OK |
+| `one_exercise` · un solo ejercicio comparable | — | 25,00 | 100 | — | OK |
+| `midnight_utc` · la misma noche recortando el ISO en UTC | — | — | — | — | OK |
+
+Detalle de los casos que más información aportan:
+
+- **`base`** reproduce el ejemplo de la propuesta: banca +4,1667 %, sentadilla +5 %, media +4,5833 %, P = 72,9167. Con C = V = 100, I = 83,75.
+- **`sets_below_3to5`**: P queda clavado en 50; el índice sube 5 puntos solo porque V pasa de 50 a 83,33. **`sets_above_change`**: mismo cambio con la meta ya cubierta y el índice no se mueve (70 → 70, 0,00). La condición «pasar de tres a cinco series idénticas no sube el índice» se cumple cuando la meta ya está satisfecha; por debajo de la meta sí sube, y es volumen, no rendimiento.
+- **`double_session`**: C cuenta el día una vez; V cuenta las 4 series nuevas una vez y pasa de 80 a 85. El índice sube 0,75, no el doble.
+- **`pause_week`**: P intacto (72,92); C y V bajan a 75 y el índice cae 10 puntos. Una pausa se castiga por continuidad, no por rendimiento.
+- **`late_move`**: el total de series no cambia, pero la ventana reciente pierde 4 series y un día: C y V bajan a 93,75 y el índice cae de 83,75 a 81,25. Recomputar solo las ventanas afectadas es correcto; el usuario necesita la explicación.
+- **`midnight_local` vs `midnight_utc`**: con la zona local, P = 50 (2 días por ventana). Recortando el ISO en UTC, el set de las 23:30 del 25 de octubre cae en la base como 26 de octubre, la base se queda con un día y P pasa a hueco.
+- **`body_modes` vs `lastre_no_mass`**: el mismo lastre de fondos (+2,5 kg) puntúa +2,78 % con masa corporal conocida y +25 % topado a +10 % sin ella. El arnés marca el segundo como «solo lastre añadido: falta masa corporal», pero el número ya cambió.
+
+## 3. Casos obligatorios de la orden
+
+| Caso pedido | Escenario | Resultado |
+|---|---|---|
+| Banca +2,5 kg a 8 reps | `base`, `bench_2_5` | +4,17 % por ejercicio; P 60,42–72,92 |
+| Dos reps extra a la misma carga | `two_reps` | +5 % por Epley; P 62,50 |
+| Series idénticas 3 → 5 por debajo y encima de la meta | `sets_below_3to5`, `sets_above_change` | P 50 en ambos; I 67,50 vs 70,00 (solo V) |
+| Dos sesiones en un día | `double_session` | C 100 sin cambio; V 80 → 85 una sola vez |
+| Semana de pausa | `pause_week` | P intacto; C/V 75; I −10 |
+| Vuelta tras 28 y 56 días | `return_28`, `return_56` | P hueco; C/V 6,25/12,50 y 0/0; sin total |
+| Meta modificada | `goal_change`, `goal_lowered*` | C 88,89 y V 80 al subirla; I 57,19 → 70 al bajarla |
+| Entrenamiento tardío movido con mismo ID | `late_move` | Sin series nuevas; I 83,75 → 81,25 |
+| Desduplicación | `dedupe` | Idéntico a `base` |
+| Día local cerca de medianoche | `midnight_local`, `midnight_utc` | P 50 local; P hueco en UTC |
+| Peso corporal / lastre / asistencia | `body_modes`, `lastre_no_mass`, `body_mass_change` | Topes y exclusiones documentados abajo |
+| Cobertura parcial | `partial_2days`, `partial_1day` | P 65,28 vs 62,50; banca excluida con 1 día |
+| Ausencia de objetivo | `no_goal` | P visible; C/V sin base; sin total |
+| Coberturas cambiantes | `partial_*`, `late_move` | El agregado y la lista de excluidos cambian |
+| Casos extremos, pesos y topes | `extreme`, sensibilidad | +50 % satura en P = 100; pesos 60/25/15 |
+| Volumen, esfuerzo, rendimiento e índice | `sets_*`, `effort`, `base` | Tabla en §6 |
+
+## 4. Fallos y casos engañosos
+
+### F1 · La doble progresión normal no tiene ancla (alto)
+
+`no_common_anchor`: banca 60 kg × 8 → 62,5 kg × 7. No hay reps comunes ni carga común, así que el ejercicio se excluye. Con la sentadilla estable, P no alcanza dos ejercicios y queda en hueco; C y V siguen en 100 y el índice no se publica.
+
+Es el patrón más habitual de progresión (subir un poco el peso y bajar una repetición). La propuesta solo contempla «misma carga a reps iguales» o «misma carga con reps comparadas por Epley»; ninguna de las dos cubre este caso.
+
+**Propuesta para Sol:** añadir un ancla de rango (misma carga, reps dentro de ±2) o comparar e1RM de Epley cuando no hay ancla exacta, dejando el método visible en el detalle. Mientras no se decida, el ejercicio debe aparecer como «sin comparación directa», no desaparecer.
+
+### F2 · Lastre y asistencia no son representables con `TLSet` (alto)
+
+`TLSet` tiene `weight`, `reps`, `durationSec`, `rpe`, `effort` y `warmup`; **no tiene** masa corporal por día, lastre separado de la carga externa, asistencia ni variante/equipo. El arnés solo puede simular esos modos con campos de evaluación.
+
+La diferencia medida es grande:
+
+| Cambio | Con masa corporal | Sin masa corporal |
+|---|---:|---:|
+| Fondos +10 → +12,5 kg a 8 reps | +2,78 % (carga efectiva 90 → 92,5) | +25 % → topado +10 % (solo lastre) |
+
+Sin el dato, el índice premia un salto que puede ser solo un cambio de cuerpo o de lastre. Además, `TLSet` no distingue una dominada con lastre de un press con barra: ambos son `weight > 0`.
+
+**Propuesta para Sol:** antes de puntuar lastre/asistencia, exigir masa corporal contemporánea y un campo de modo/variante; si faltan, mostrar reps o lastre por separado sin puntuar. No deducir asistencia de un peso vacío.
+
+### F3 · V exige una meta de series que el producto no tiene (alto)
+
+El plan define `daysPerWeek` (4 por defecto) y `timeBudgetMin`, pero no un objetivo semanal total de series. `lib/volume-target.ts` tiene bandas **por familia muscular** (12–20, tríceps 12–24), no un `U_j` global.
+
+Sin meta, `no_goal` deja V y C en hueco y el índice no se publica aunque P = 72,92. Con meta, el número depende de cómo se derive `U_j`: suma de series prescritas del plan semanal, bandas por familia agregadas o un objetivo explícito nuevo.
+
+**Propuesta para Sol:** decidir la fuente de `U_j` y versionarla. Si se usa la prescripción del plan, documentar que una semana de descarga baja la meta y por tanto sube V con el mismo entrenamiento.
+
+### F4 · Bajar la meta sube el índice sin entrenar más (alto, engañoso)
+
+`goal_lowered_before` → `goal_lowered`: la misma persona, con las mismas 3 sesiones y 9 series, pasa de 57,19 a 70 (+12,81) solo por cambiar la meta de 4/16 a 3/9. La dirección contraria ya se ve en `goal_change`: subir la meta de 4/16 a 5/24 con el mismo entrenamiento baja el índice de 83,75 a 77,97.
+
+No es un error de la fórmula: C y V miden cumplimiento. Pero el titular «tu evolución subió 13 puntos» sería falso.
+
+**Propuesta para Sol:** mostrar siempre meta y versión junto al número; separar «cumplimiento» de «rendimiento» en la ficha; no comparar puntos históricos calculados con metas distintas sin una marca visible.
+
+### F5 · La cobertura cambia el agregado y puede ocultar una mejora (medio)
+
+`partial_2days`: banca con 2 días recientes → P 65,28. `partial_1day`: banca con 1 día → excluida, P 62,50, índice 73,13. El ejercicio mejoró +4,17 % en ambos casos; el índice baja 2,29 puntos por cobertura.
+
+`one_exercise`: un solo ejercicio comparable tiene 4 días por ventana y +4,17 %, pero P exige 2 ejercicios: P hueco, C 25, V 100, índice hueco. El detalle sí muestra la mejora.
+
+**Propuesta para Sol:** la ficha debe listar ejercicios incluidos y excluidos con el motivo y los días; el estado «datos insuficientes» no puede parecer «sin progreso».
+
+### F6 · El trabajo cronometrado queda fuera de P (medio)
+
+`timed`: plancha 40 → 46 s (+15 %) junto a banca y sentadilla. P no cambia (72,92) y el índice tampoco (83,75); la plancha se informa como descriptiva. La propuesta lo permite («componente descriptivo inicial con unidades propias»), pero no dice dónde vive ni cuándo se calibra.
+
+**Propuesta para Sol:** definir una tarjeta descriptiva estable (segundos, fecha, mejor marca) y no prometer que entrará en P hasta tener sesiones emparejadas.
+
+### F7 · El cambio de peso corporal excluye el ejercicio de peso corporal (medio)
+
+`body_mass_change`: dominadas 10 → 12 con masa 78 → 82 kg (+5,1 %). El ejercicio se excluye porque compara reps de otro cuerpo; P queda en 50 con banca y sentadilla estables. Es honesto, pero la mejora desaparece del índice sin explicación en el total.
+
+**Propuesta para Sol:** mantener la exclusión y mostrar las reps y la masa en la ficha; decidir si una variante con lastre o un cociente reps/masa puede entrar como comparación secundaria.
+
+### F8 · El día local cambia la ventana (medio)
+
+`midnight_local` (P 50) frente a `midnight_utc` (P hueco). El set de 2026-10-25 23:30 en UTC−5 se va a la base si se recorta el ISO en UTC y deja la base con un solo día.
+
+**Propuesta para Sol:** usar `localDayKey()` en todas las agregaciones y probar el cambio de zona en la suite; los imports ya escriben mediodía local, pero los sets nuevos se guardan como instantes UTC.
+
+### F9 · Mover una sesión cambia el índice aunque el entrenamiento sea el mismo (medio)
+
+`late_move`: la sesión del 19 de noviembre se mueve al 20 de octubre con los mismos IDs. No se duplica nada (128 series antes y después), pero C y V bajan a 93,75 y el índice cae 2,5 puntos porque la ventana reciente pierde un día y 4 series.
+
+Es el comportamiento correcto de ventanas móviles; el riesgo es de lectura. **Propuesta:** al editar la fecha, mostrar qué puntos se recalculan y mantener el ID; no prometer que «no cambia nada».
+
+### F10 · El índice se satura (bajo)
+
+`extreme`: +50 % en banca y sentadilla → cada delta se topa a +10 %, P = 100 e I = 100. Un atleta que mejora muchísimo no se distingue de uno que mejora exactamente +10 % en todos los ejercicios. El tope es deliberado; conviene que la ficha muestre los deltas originales (el arnés los conserva).
+
+### F11 · C y V pueden ser 0, P no (bajo, pero importante para la UI)
+
+`return_56`: sin registros recientes, C = 0 y V = 0 porque hay meta; P es hueco, no 0, porque no hay evidencia comparable. `return_28`: C 6,25, V 12,50, P hueco. La distinción es correcta y debe sobrevivir a la interfaz: un 0 en P sería una afirmación falsa.
+
+### F12 · El esfuerzo no mueve el número (confirmación, no fallo)
+
+`effort`: mismo trabajo con D en la base y F en la reciente → P 50, V 100, I 70, idéntico a la versión sin marcas. La propuesta dice que el esfuerzo es contexto de V1 y que no se premia buscar el fallo; se cumple. Queda pendiente decidir si la ficha lo muestra como texto y si alguna vez se calibrará con sesiones emparejadas.
+
+## 5. Contraste con pares comparables (alternativa A)
+
+Reimplementación del informe `06522dd` sobre las mismas fixtures: misma carga a reps iguales, fallback a reps fijas; +0,5 pp por `F → D` con trabajo idéntico; delta topado ±10 %; peso `min(3, días recientes)` (0,5 en peso corporal).
+
+| Caso | 60/25/15 (P) | Pares comparables | Diferencia |
+|---|---:|---:|---:|
+| `base` | 72,92 | 72,92 | 0,00 |
+| `partial_1day` | 62,50 (banca excluida) | 63,69 (banca incluida, peso 1) | +1,19 |
+| `body_modes` | 78,47 | 60,26 | −18,21 |
+| `timed` | 72,92 | 72,92 | 0,00 |
+
+Lo que enseña el contraste:
+
+- En el caso canónico ambas fórmulas coinciden; la diferencia no está en la aritmética del delta, sino en **qué ejercicios entran y cuánto pesan**.
+- En `partial_1day`, los pares aceptan un día y lo ponderan con 1; el 60/25/15 lo excluye. Los pares suben 1,19 puntos con la misma evidencia. Es una decisión de producto, no de matemáticas.
+- En `body_modes`, los pares ponderan el peso corporal con 0,5 y la banca estable con 3: la mejora de dominadas (+10 % topado) pesa poco y el resultado cae a 60,26 frente a 78,47. En el registro real del dueño, donde dominadas y fondos son gran parte del trabajo, esa ponderación haría el índice casi ciego a su progreso más frecuente.
+- La ventaja de los pares es su honestidad con la cobertura: nunca compara un día con dos sin decirlo.
+
+**Recomendación para Sol, no decisión:** conservar el 60/25/15 como titular legible y llevar a P las reglas de comparabilidad de los pares (excluir lo que no tiene ancla, listar incluidos/excluidos, no ponderar a la baja el peso corporal sin una razón explícita), más el fallback de doble progresión de F1. No adoptar hoy la ponderación 0,5 para peso corporal: el caso `body_modes` muestra que castiga el trabajo más frecuente del dueño.
+
+## 6. Volumen, esfuerzo, rendimiento e índice
+
+| Escenario | Qué cambió | P | V | Índice | Lectura |
+|---|---|---:|---:|---:|---|
+| `base` | +2,5 kg y +2 reps | 72,92 | 100 | 83,75 | Rendimiento real con la meta cubierta |
+| `sets_below_3to5` | 3 → 5 series idénticas, meta 24 | 50,00 | 83,33 | 67,50 | Volumen bajo la meta: +5 puntos, P intacto |
+| `sets_above_change` | 3 → 5 series idénticas, meta 12 | 50,00 | 100 | 70,00 | Meta saturada: 0,00 puntos por las series extra |
+| `effort` | D → F sin mover carga ni reps | 50,00 | 100 | 70,00 | Esfuerzo sin rendimiento: 0,00 |
+| `pause_week` | Una semana sin entrenar | 72,92 | 75,00 | 73,75 | El castigo es de continuidad, no de P |
+| `goal_lowered` | Bajar la meta, mismo registro | 50,00 | 100 | 70,00 | Cumplimiento, no evolución física |
+
+## 7. Sensibilidad de los pesos y topes
+
+| P | C | V | Índice |
+|---:|---:|---:|---:|
+| 50 | 100 | 100 | 70,00 |
+| 75 | 100 | 100 | 85,00 |
+| 100 | 100 | 100 | 100,00 |
+| 100 | 50 | 100 | 87,50 |
+| 100 | 100 | 50 | 92,50 |
+| 100 | 0 | 0 | 60,00 |
+| 0 | 0 | 0 | 0,00 |
+
+- P manda: 60 % del total. Un atleta estable con adherencia perfecta vive en 70; para pasar de 70 necesita mover carga o reps.
+- C y V juntos pesan 40 %: una persona que no registra nada pero mejora muchísimo en dos ejercicios puede llegar a 60; una que registra perfecto sin mejorar, a 70. El índice no es una nota de fuerza.
+- El tope ±10 % por ejercicio hace que +10 % y +50 % den el mismo P. Conservar los deltas originales es obligatorio para que la ficha explique el cambio.
+- C y V se saturan por bloque: entrenar de más una semana no rellena las otras. `double_session` lo confirma (C 100, V 85 una sola vez).
+
+## 8. Decisiones que quedan para Sol
+
+1. **Ancla de P:** añadir rango o e1RM para la doble progresión (F1) o aceptar el hueco y explicarlo.
+2. **Metas de C y V:** fuente de `Q_j`/`U_j`, versión y fecha; qué pasa en semana de descarga (F3).
+3. **Lastre y asistencia:** campos necesarios (modo/variante, masa corporal, asistencia) y regla de exclusión si faltan (F2).
+4. **Peso corporal:** mantener la exclusión por cambio de masa y decidir si se muestra aparte (F7).
+5. **Trabajo cronometrado:** tarjeta descriptiva y condición para entrar en P (F6).
+6. **Cobertura:** mínimo de 2 días/2 ejercicios y lista visible de incluidos/excluidos (F5).
+7. **Lectura del número:** meta y versión junto al índice; separar cumplimiento de rendimiento (F4).
+8. **Ventanas móviles:** copy y recálculo al mover una fecha (F9).
+
+Ninguna de estas decisiones se implementó. El arnés es de evaluación y no toca `progression.ts`, `records.ts`, el store ni la UI.
+
+## 9. Verificación
+
+| Comprobación | Resultado |
+|---|---|
+| `node scripts/evaluate-training-evolution.mjs` | exit `0`; 29 comprobaciones, todas OK |
+| Node | `v26.8.1` |
+| `git diff --check 0a95e26 HEAD` | ver commit de la entrega |
+| Archivos tocados | `fitness-ecosystem/docs/T03_SIMULACION_INDICE.md`, `fitness-ecosystem/scripts/evaluate-training-evolution.mjs`, relevo |
+
+**Límites:** datos sintéticos; zona fija UTC−5; los modos de peso corporal, lastre y asistencia usan campos que el producto no tiene; los goals son un contrato candidato, no el plan actual; no se probó contra un historial real ni contra la UI. Las cifras describen la fórmula, no el comportamiento de la app.

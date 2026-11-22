@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>TrainingLab · T03.1 · Prototipo de Inicio</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></symbol>
+      <symbol id="i-routine" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h7" /></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12" /></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16l4-5 3 2 5-7" /></symbol>
+      <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M4 15 15 4l5 5L9 20zM8 11l2 2M11 8l2 2M14 5l2 2" /></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 9A9 9 0 1 1 3 13M3 4v5h5M12 7v5l4 2" /></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12v2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7" /></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3-2 4-2 7a2 2 0 0 0 4 0c2 2 3 3.5 3 5.5A5.5 5.5 0 0 1 11.5 21 5.5 5.5 0 0 1 6 15.5C6 11 9 9 10 6c1-1 2-2 2-3Z" /></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2v-4a4.5 4.5 0 0 0-9 0v4zM10 20h4" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></symbol>
+    </svg>
+
+    <div class="window">
+      <header class="titlebar">
+        <div class="titlebar-left">
+          <button class="nav-toggle" id="navToggle" type="button" aria-controls="rail" aria-expanded="true"><span class="nav-toggle-full">Ocultar navegación</span><span class="nav-toggle-compact">Ocultar menú</span></button>
+          <span class="titlebar-title" id="crumbs">TrainingLab · Inicio</span>
+        </div>
+        <div class="titlebar-right">
+          <span class="pill pill-local"><span class="dot dot-green"></span> Local · datos sintéticos</span>
+          <button class="state-toggle" id="stateToggle" type="button" role="switch" aria-checked="false">
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+            <span id="stateToggleLabel">Sesión sin empezar</span><span id="stateToggleCompact" class="state-toggle-compact">Sin empezar</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="shell" id="shell">
+        <aside class="rail" id="rail" aria-label="Navegación principal">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-flame" /></svg></span>
+            <span class="brand-copy"><strong>TrainingLab</strong><small>Unificado · prototipo</small></span>
+          </div>
+
+          <nav class="rail-nav" aria-label="Destinos">
+            <a class="rail-link" href="#/inicio" data-route="inicio" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home" /></svg><span>Inicio</span></a>
+            <a class="rail-link" href="#/rutinas" data-route="rutinas"><svg class="icon" aria-hidden="true"><use href="#i-routine" /></svg><span>Mis Rutinas</span></a>
+            <a class="rail-link" href="#/equipamiento" data-route="equipamiento"><svg class="icon" aria-hidden="true"><use href="#i-gear" /></svg><span>Mi Equipamiento</span></a>
+            <a class="rail-link" href="#/progreso" data-route="progreso"><svg class="icon" aria-hidden="true"><use href="#i-chart" /></svg><span>Progreso y Estadísticas</span></a>
+            <a class="rail-link" href="#/medidas" data-route="medidas"><svg class="icon" aria-hidden="true"><use href="#i-ruler" /></svg><span>Medidas</span></a>
+            <a class="rail-link" href="#/historial" data-route="historial"><svg class="icon" aria-hidden="true"><use href="#i-history" /></svg><span>Historial de Entrenamientos</span></a>
+            <a class="rail-link" href="#/ajustes" data-route="ajustes"><svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg><span>Ajustes</span></a>
+          </nav>
+
+          <div class="rail-foot">
+            <span class="avatar" aria-hidden="true">W</span>
+            <span class="rail-foot-copy"><strong>Wendy</strong><small>Perfil local · racha de 5 días</small></span>
+          </div>
+        </aside>
+
+        <main id="contenido" class="content" tabindex="-1">
+          <!-- ============================ INICIO ============================ -->
+          <section class="view" id="view-inicio" aria-labelledby="titulo-inicio">
+            <header class="greeting">
+              <div>
+                <p class="eyebrow">Tu día en TrainingLab</p>
+                <h1 id="titulo-inicio">¡Hola, Wendy!</h1>
+                <p class="subtitle">Domingo, 22 de noviembre de 2026 · Es hora de entrenar</p>
+              </div>
+              <div class="greeting-side">
+                <span class="pill pill-streak"><svg class="icon" aria-hidden="true"><use href="#i-flame" /></svg> Racha actual: 5 días seguidos</span>
+                <a class="text-link" href="#/historial">Ver historial</a>
+              </div>
+            </header>
+
+            <div class="row row-primary">
+              <article class="card workout-card" aria-labelledby="hoy-titulo">
+                <div class="card-head">
+                  <div>
+                    <p class="eyebrow" id="sessionEyebrow">Mi entrenamiento de hoy</p>
+                    <h2 id="hoy-titulo">Fuerza · Tren superior</h2>
+                  </div>
+                  <span class="badge badge-copper" id="sessionBadge">Plan del día</span>
+                </div>
+                <p class="card-sub" id="sessionMeta">50 min estimados · 6 ejercicios · barra, mancuernas y bandas</p>
+                <div class="progress-wrap" id="progressWrap" hidden>
+                  <div class="progress-head"><span id="progressLabel">2 de 6 ejercicios completados</span><span>18 min restantes</span></div>
+                  <div class="progress-track"><span class="progress-fill" id="progressFill"></span></div>
+                </div>
+                <ol class="exercise-list" id="workoutExercises">
+                  <li class="exercise-row" data-gear="barbell bench">
+                    <span class="exercise-index">01</span>
+                    <span class="exercise-main"><strong>Press de banca con barra</strong><small>4 × 6 · 60 kg · descanso 90 s</small><span class="gear-warning" hidden></span></span>
+                    <span class="chip">Barra y banca</span>
+                  </li>
+                  <li class="exercise-row" data-gear="">
+                    <span class="exercise-index">02</span>
+                    <span class="exercise-main"><strong>Dominadas en casa</strong><small>3 × 8 · peso corporal · descanso 75 s</small><span class="gear-warning" hidden></span></span>
+                    <span class="chip">Barra de dominadas</span>
+                  </li>
+                  <li class="exercise-row" data-gear="dumbbell bench">
+                    <span class="exercise-index">03</span>
+                    <span class="exercise-main"><strong>Press de hombros con mancuernas</strong><small>3 × 12 · 14 kg · descanso 75 s</small><span class="gear-warning" hidden></span></span>
+                    <span class="chip">Mancuernas</span>
+                  </li>
+                  <li class="exercise-row" data-gear="bands">
+                    <span class="exercise-index">04</span>
+                    <span class="exercise-main"><strong>Remo con bandas</strong><small>3 × 12 · banda media · descanso 60 s</small><span class="gear-warning" hidden></span></span>
+                    <span class="chip">Bandas</span>
+                  </li>
+                </ol>
+                <div class="card-actions">
+                  <button class="btn btn-primary" id="primaryCta" type="button">
+                    <svg class="icon" aria-hidden="true"><use href="#i-play" /></svg>
+                    <span id="ctaLabel">Iniciar entrenamiento</span>
+                  </button>
+                  <button class="btn btn-quiet" id="zenCta" type="button">Abrir en ZEN</button>
+                </div>
+                <p class="live-note" id="liveNote" role="status" aria-live="polite"></p>
+              </article>
+
+              <article class="card gear-card" aria-labelledby="gear-titulo">
+                <div class="card-head">
+                  <div>
+                    <p class="eyebrow">Disponibilidad de hoy</p>
+                    <h2 id="gear-titulo">Equipamiento</h2>
+                  </div>
+                  <span class="badge badge-green" id="gearCount">4 de 4 disponibles hoy</span>
+                </div>
+                <p class="hint hint-top">Ajuste diario reversible: no cambia tu perfil de equipo.</p>
+                <div class="gear-grid">
+                  <button class="gear-tile" id="gear-dumbbell" type="button" data-gear="dumbbell" aria-pressed="true">
+                    <img class="gear-img" src="recursos/mancuernas.svg" alt="Mancuernas regulables" onerror="this.hidden=true" />
+                    <strong>Mancuernas</strong><small id="gear-dumbbell-meta">2–24 kg</small><span class="gear-status" data-status>Disponible</span>
+                  </button>
+                  <button class="gear-tile" id="gear-bench" type="button" data-gear="bench" aria-pressed="true">
+                    <img class="gear-img" src="recursos/banca.svg" alt="Banca ajustable" onerror="this.hidden=true" />
+                    <strong>Banca</strong><small>Ajustable</small><span class="gear-status" data-status>Disponible</span>
+                  </button>
+                  <button class="gear-tile" id="gear-barbell" type="button" data-gear="barbell" aria-pressed="true">
+                    <img class="gear-img" src="recursos/barra.svg" alt="Barra y discos" onerror="this.hidden=true" />
+                    <strong>Barra</strong><small>10 + 50 kg</small><span class="gear-status" data-status>Disponible</span>
+                  </button>
+                  <button class="gear-tile" id="gear-bands" type="button" data-gear="bands" aria-pressed="true">
+                    <img class="gear-img" src="recursos/bandas.svg" alt="Bandas de resistencia" onerror="this.hidden=true" />
+                    <strong>Bandas</strong><small>5 niveles</small><span class="gear-status" data-status>Disponible</span>
+                  </button>
+                </div>
+                <button class="text-link reset-link" id="resetTodayGear" type="button">Restablecer disponibilidad de hoy</button>
+                <a class="card-link" href="#/equipamiento">Gestionar mi equipo <span aria-hidden="true">→</span></a>
+              </article>
+            </div>
+
+            <div class="row row-secondary">
+              <article class="card mini-card" aria-labelledby="records-titulo">
+                <div class="card-head">
+                  <h2 id="records-titulo">Récords personales</h2>
+                  <svg class="icon icon-muted" aria-hidden="true"><use href="#i-chart" /></svg>
+                </div>
+                <ul class="record-list">
+                  <li><span>Peso muerto</span><strong>95 kg</strong><small>12 nov 2026</small></li>
+                  <li><span>Sentadilla</span><strong>60 kg</strong><small>3 nov 2026</small></li>
+                  <li><span>Press de banca</span><strong>60 kg</strong><small>27 oct 2026</small></li>
+                </ul>
+                <a class="card-link" href="#/historial">Ver todos los PR <span aria-hidden="true">→</span></a>
+              </article>
+
+              <article class="card mini-card" aria-labelledby="evolution-titulo">
+                <div class="card-head"><h2 id="evolution-titulo">Mi evolución</h2><span class="badge badge-demo">Demostración</span></div>
+                <p class="chart-label">Ejemplos con carga y repeticiones, no una puntuación</p>
+                <ul class="evolution-list">
+                  <li><strong>Press de banca · 60 → 62,5 kg con 8 repeticiones</strong><small>Ejemplo de demostración · carga y repeticiones</small></li>
+                  <li><strong>Dominadas · 8 → 10 repeticiones con peso corporal</strong><small>Ejemplo de demostración · repeticiones con la misma carga</small></li>
+                </ul>
+                <p class="hint">Aún faltan registros comparables para el resto de ejercicios.</p>
+                <a class="card-link" href="#/progreso">Ver desglose <span aria-hidden="true">→</span></a>
+              </article>
+
+              <article class="card mini-card" aria-labelledby="calendar-titulo">
+                <div class="card-head">
+                  <h2 id="calendar-titulo">Calendario de actividad</h2>
+                  <span class="badge">Nov 2026</span>
+                </div>
+                <div class="calendar" aria-label="Calendario de noviembre de 2026">
+                  <div class="calendar-dow" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+                  <div class="calendar-days">
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span class="day done" aria-label="Sesión registrada el 1 de noviembre">1</span>
+                    <span class="day done">3</span><span class="day done">5</span><span class="day done">7</span><span class="day done">8</span>
+                    <span>9</span><span class="day done">10</span><span>11</span><span class="day done">12</span>
+                    <span>13</span><span class="day done">14</span><span>15</span><span>16</span>
+                    <span class="day done">17</span><span>18</span><span class="day done">19</span><span>20</span>
+                    <span>21</span><span class="day today" aria-label="Hoy, 22 de noviembre">22</span>
+                    <span>23</span><span>24</span><span>25</span><span>26</span><span>27</span>
+                    <span>28</span><span>29</span><span>30</span>
+                  </div>
+                </div>
+                <p class="calendar-foot"><span class="dot dot-green"></span> Sesión registrada <span class="dot dot-copper"></span> Hoy</p>
+              </article>
+            </div>
+          </section>
+
+          <!-- ============================== ZEN ============================== -->
+          <section class="view" id="view-zen" aria-labelledby="titulo-zen" hidden>
+            <header class="page-head">
+              <div><p class="eyebrow">Sesión guiada · demostración</p><h1 id="titulo-zen">ZEN</h1></div>
+            </header>
+            <a class="back-link" href="#/inicio">← Volver a Inicio</a>
+            <article class="card zen-card">
+              <div class="card-head">
+                <div><p class="eyebrow">Ejercicio actual</p><h2 id="zenExercise">Press de banca con barra</h2></div>
+                <span class="badge badge-copper" id="zenState">Sesión sin iniciar</span>
+              </div>
+              <p class="card-sub" id="zenPrescription">4 × 6 · 60 kg · descanso 90 s</p>
+              <ol class="detail-list" id="zenSets"><li class="hint">Sin series registradas todavía.</li></ol>
+              <p class="live-note" id="zenNote" role="status" aria-live="polite"></p>
+              <div class="card-actions">
+                <button class="btn btn-primary" id="zenLogSet" type="button">Registrar serie de ejemplo</button>
+                <button class="btn btn-quiet" id="zenBack" type="button">Volver a Inicio</button>
+              </div>
+            </article>
+          </section>
+
+          <!-- ============================ RUTINAS ============================ -->
+          <section class="view" id="view-rutinas" aria-labelledby="titulo-rutinas" hidden>
+            <header class="page-head">
+              <div><p class="eyebrow">Planea tu semana</p><h1 id="titulo-rutinas">Mis Rutinas</h1></div>
+              <button class="btn btn-primary" type="button" data-demo-button><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg> Nueva rutina</button>
+            </header>
+            <a class="back-link" href="#/inicio">← Volver a Inicio</a>
+
+            <div class="week-strip" aria-label="Semana del 16 al 22 de noviembre">
+              <button type="button" class="week-day" data-day="16"><small>L</small><strong>16</strong><span>Descanso</span></button>
+              <button type="button" class="week-day" data-day="17" data-routine="pierna"><small>M</small><strong>17</strong><span>Pierna</span></button>
+              <button type="button" class="week-day" data-day="18"><small>X</small><strong>18</strong><span>Descanso</span></button>
+              <button type="button" class="week-day" data-day="19" data-routine="superior" aria-pressed="true"><small>J</small><strong>19</strong><span>Tren superior</span></button>
+              <button type="button" class="week-day" data-day="20" data-routine="hiit"><small>V</small><strong>20</strong><span>HIIT</span></button>
+              <button type="button" class="week-day" data-day="21" data-routine="full"><small>S</small><strong>21</strong><span>Full body</span></button>
+              <button type="button" class="week-day is-today" data-day="22" data-routine="superior"><small>D</small><strong>22</strong><span>Hoy</span></button>
+            </div>
+
+            <div class="layout-two routines-layout">
+              <article class="card" aria-labelledby="guardadas-titulo">
+                <div class="card-head"><h2 id="guardadas-titulo">Rutinas guardadas</h2><span class="badge">4</span></div>
+                <ul class="selection-list">
+                  <li><button type="button" class="selection-item is-selected" data-routine="superior" aria-current="true"><strong>Fuerza · Tren superior</strong><small>50 min · 6 ejercicios</small><span class="chip chip-copper">Barra y mancuernas</span></button></li>
+                  <li><button type="button" class="selection-item" data-routine="pierna"><strong>Pierna y glúteo en casa</strong><small>45 min · 5 ejercicios</small><span class="chip">Peso corporal</span></button></li>
+                  <li><button type="button" class="selection-item" data-routine="full"><strong>Fuerza full body</strong><small>55 min · 7 ejercicios</small><span class="chip">Gimnasio</span></button></li>
+                  <li><button type="button" class="selection-item" data-routine="hiit"><strong>HIIT y cardio</strong><small>25 min · 5 ejercicios</small><span class="chip">Sin equipo</span></button></li>
+                </ul>
+              </article>
+              <article class="card" aria-labelledby="detalle-titulo">
+                <div class="card-head">
+                  <h2 id="detalle-titulo">Fuerza · Tren superior</h2>
+                  <button class="btn btn-quiet btn-small" type="button" data-demo-button>Editar</button>
+                </div>
+                <p class="card-sub" id="detalle-meta">Jueves 19 de noviembre · 50 min · 6 ejercicios</p>
+                <ol class="exercise-list detail-list" id="detalle-ejercicios" aria-live="polite">
+                  <li><span class="exercise-index">01</span><span class="exercise-main"><strong>Press de banca con barra</strong><small>4 × 6 · 60 kg · descanso 90 s</small></span><span class="chip">Barra y discos</span></li>
+                  <li><span class="exercise-index">02</span><span class="exercise-main"><strong>Dominadas en casa</strong><small>3 × 8 · peso corporal · descanso 75 s</small></span><span class="chip">Barra</span></li>
+                  <li><span class="exercise-index">03</span><span class="exercise-main"><strong>Press de hombros con mancuernas</strong><small>3 × 12 · 14 kg · descanso 75 s</small></span><span class="chip">Mancuernas</span></li>
+                  <li><span class="exercise-index">04</span><span class="exercise-main"><strong>Remo con barra</strong><small>4 × 10 · 45 kg · descanso 90 s</small></span><span class="chip">Barra y discos</span></li>
+                  <li><span class="exercise-index">05</span><span class="exercise-main"><strong>Fondos en banca</strong><small>3 × 12 · peso corporal · descanso 60 s</small></span><span class="chip">Banca</span></li>
+                </ol>
+                <div class="card-actions"><button class="btn btn-primary" type="button" data-demo-button>Iniciar rutina</button></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ========================== EQUIPAMIENTO ========================== -->
+          <section class="view" id="view-equipamiento" aria-labelledby="titulo-equipamiento" hidden>
+            <header class="page-head">
+              <div><p class="eyebrow">Lo que tienes disponible</p><h1 id="titulo-equipamiento">Mi Equipamiento</h1></div>
+              <button class="btn btn-primary" type="button" data-demo-button><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg> Añadir equipo</button>
+            </header>
+            <a class="back-link" href="#/inicio">← Volver a Inicio</a>
+
+            <div class="filter-row" role="group" aria-label="Filtrar inventario">
+              <button class="filter-chip" type="button" data-filter="todos" aria-pressed="true">Todos (6)</button>
+              <button class="filter-chip" type="button" data-filter="fuerza" aria-pressed="false">Fuerza (4)</button>
+              <button class="filter-chip" type="button" data-filter="cardio" aria-pressed="false">Cardio (0)</button>
+              <button class="filter-chip" type="button" data-filter="accesorios" aria-pressed="false">Accesorios (2)</button>
+            </div>
+            <p class="live-note" id="gearNote" role="status" aria-live="polite"></p>
+
+            <div class="layout-two equipo-layout">
+              <div class="inventory-grid" id="inventoryGrid">
+                <article class="card inventory-item" data-family="fuerza" data-gear="dumbbell">
+                  <div class="card-head"><h2>Mancuernas regulables</h2><span class="badge badge-green" data-habitual>En uso</span></div>
+                  <img class="gear-img inventory-img" src="recursos/mancuernas.svg" alt="Mancuernas regulables" onerror="this.hidden=true" />
+                  <p data-description>Par de 2 a 24 kg · 12 niveles</p>
+                  <span class="badge" data-today>Hoy: Disponible</span><span class="chip">Fuerza</span>
+                  <button class="btn btn-quiet btn-small edit-gear" type="button" aria-expanded="false">Editar equipo</button>
+                  <form class="gear-form" hidden>
+                    <label>Rango de carga (kg)<input name="range" type="text" value="2–24" /></label>
+                    <label>Incremento (kg)<input name="increment" type="text" value="2" /></label>
+                    <div class="form-row"><button class="btn btn-primary btn-small" type="submit">Guardar</button><button class="btn btn-quiet btn-small" data-cancel type="button">Cancelar</button></div>
+                  </form>
+                </article>
+                <article class="card inventory-item" data-family="fuerza" data-gear="barbell">
+                  <div class="card-head"><h2>Barra y discos</h2><span class="badge badge-green" data-habitual>En uso</span></div>
+                  <img class="gear-img inventory-img" src="recursos/barra.svg" alt="Barra y discos" onerror="this.hidden=true" />
+                  <p data-description>Barra de 10 kg + 50 kg en discos</p>
+                  <span class="badge" data-today>Hoy: Disponible</span><span class="chip">Fuerza</span>
+                  <button class="btn btn-quiet btn-small edit-gear" type="button" aria-expanded="false">Editar equipo</button>
+                  <form class="gear-form" hidden>
+                    <label>Peso de la barra (kg)<input name="bar" type="text" value="10" /></label>
+                    <label>Discos (kg)<input name="plates" type="text" value="50" /></label>
+                    <div class="form-row"><button class="btn btn-primary btn-small" type="submit">Guardar</button><button class="btn btn-quiet btn-small" data-cancel type="button">Cancelar</button></div>
+                  </form>
+                </article>
+                <article class="card inventory-item" data-family="fuerza" data-gear="bench">
+                  <div class="card-head"><h2>Banca ajustable</h2><span class="badge badge-green" data-habitual>En uso</span></div>
+                  <img class="gear-img inventory-img" src="recursos/banca.svg" alt="Banca ajustable" onerror="this.hidden=true" />
+                  <p data-description>Inclinación de 0° a 90° · plegable</p>
+                  <span class="badge" data-today>Hoy: Disponible</span><span class="chip">Fuerza</span>
+                  <button class="btn btn-quiet btn-small edit-gear" type="button" aria-expanded="false">Editar equipo</button>
+                  <form class="gear-form" hidden>
+                    <label>Disponibilidad en el perfil<select name="availability"><option>En uso</option><option>Guardado</option><option>No disponible</option></select></label>
+                    <div class="form-row"><button class="btn btn-primary btn-small" type="submit">Guardar</button><button class="btn btn-quiet btn-small" data-cancel type="button">Cancelar</button></div>
+                  </form>
+                </article>
+                <article class="card inventory-item" data-family="fuerza" data-gear="pullup">
+                  <div class="card-head"><h2>Barra de dominadas</h2><span class="badge" data-habitual>Disponible</span></div>
+                  <img class="gear-img inventory-img" src="recursos/barra.svg" alt="Barra y discos" onerror="this.hidden=true" />
+                  <p data-description>Montaje en puerta · antideslizante</p>
+                  <span class="badge" data-today>Hoy: Disponible</span><span class="chip">Fuerza</span>
+                  <button class="btn btn-quiet btn-small edit-gear" type="button" aria-expanded="false">Editar equipo</button>
+                  <form class="gear-form" hidden>
+                    <label>Disponibilidad en el perfil<select name="availability"><option>Disponible</option><option>En uso</option><option>No disponible</option></select></label>
+                    <div class="form-row"><button class="btn btn-primary btn-small" type="submit">Guardar</button><button class="btn btn-quiet btn-small" data-cancel type="button">Cancelar</button></div>
+                  </form>
+                </article>
+                <article class="card inventory-item" data-family="accesorios" data-gear="bands">
+                  <div class="card-head"><h2>Bandas de resistencia</h2><span class="badge badge-green" data-habitual>En uso</span></div>
+                  <img class="gear-img inventory-img" src="recursos/bandas.svg" alt="Bandas de resistencia" onerror="this.hidden=true" />
+                  <p data-description>5 niveles · ligera a extra fuerte</p>
+                  <span class="badge" data-today>Hoy: Disponible</span><span class="chip">Accesorios</span>
+                  <button class="btn btn-quiet btn-small edit-gear" type="button" aria-expanded="false">Editar equipo</button>
+                  <form class="gear-form" hidden>
+                    <label>Niveles<input name="levels" type="text" value="5" /></label>
+                    <label>Disponibilidad en el perfil<select name="availability"><option>En uso</option><option>Guardado</option><option>No disponible</option></select></label>
+                    <div class="form-row"><button class="btn btn-primary btn-small" type="submit">Guardar</button><button class="btn btn-quiet btn-small" data-cancel type="button">Cancelar</button></div>
+                  </form>
+                </article>
+                <article class="card inventory-item" data-family="accesorios" data-gear="kettlebell">
+                  <div class="card-head"><h2>Pesa rusa</h2><span class="badge" data-habitual>Disponible</span></div>
+                  <img class="gear-img inventory-img" src="recursos/mancuernas.svg" alt="Mancuernas regulables" onerror="this.hidden=true" />
+                  <p data-description>16 kg · mango reforzado</p>
+                  <span class="badge" data-today>Hoy: Disponible</span><span class="chip">Accesorios</span>
+                  <button class="btn btn-quiet btn-small edit-gear" type="button" aria-expanded="false">Editar equipo</button>
+                  <form class="gear-form" hidden>
+                    <label>Peso (kg)<input name="weight" type="text" value="16" /></label>
+                    <label>Disponibilidad en el perfil<select name="availability"><option>Disponible</option><option>En uso</option><option>No disponible</option></select></label>
+                    <div class="form-row"><button class="btn btn-primary btn-small" type="submit">Guardar</button><button class="btn btn-quiet btn-small" data-cancel type="button">Cancelar</button></div>
+                  </form>
+                </article>
+              </div>
+              <div class="context-column">
+                <article class="card" aria-labelledby="resumen-titulo">
+                  <h2 id="resumen-titulo">Resumen de inventario</h2>
+                  <dl class="stat-list"><div><dt>Total de equipos</dt><dd>6</dd></div><div><dt>En uso</dt><dd>4</dd></div><div><dt>Carga declarada</dt><dd>por equipo</dd></div></dl>
+                </article>
+                <article class="card tip-card">
+                  <p class="eyebrow">Consejo</p>
+                  <h2>Tu equipo manda</h2>
+                  <p>Las rutinas se generan solo con lo que tienes disponible. Editar el equipo cambia tu perfil; marcar «No disponible hoy» es un ajuste diario reversible y no borra el historial. Las cargas se declaran por equipo: no se suman como si sirvieran para cualquier ejercicio.</p>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================= MEDIDAS ============================= -->
+          <section class="view" id="view-medidas" aria-labelledby="titulo-medidas" hidden>
+            <header class="page-head">
+              <div><p class="eyebrow">Registra y compara</p><h1 id="titulo-medidas">Medidas corporales</h1></div>
+              <button class="btn btn-primary" type="button" data-demo-button><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg> Registrar medida</button>
+            </header>
+            <a class="back-link" href="#/inicio">← Volver a Inicio</a>
+
+            <div class="tabs" role="tablist" aria-label="Categorías de medidas">
+              <button class="tab" type="button" role="tab" id="tab-perimetros" aria-controls="panel-perimetros" aria-selected="true" tabindex="0">Perímetros</button>
+              <button class="tab" type="button" role="tab" id="tab-pliegues" aria-controls="panel-pliegues" aria-selected="false" tabindex="-1">Pliegues Cutáneos</button>
+              <button class="tab" type="button" role="tab" id="tab-huesos" aria-controls="panel-huesos" aria-selected="false" tabindex="-1">Anchuras Óseas</button>
+              <button class="tab" type="button" role="tab" id="tab-composicion" aria-controls="panel-composicion" aria-selected="false" tabindex="-1">Composición</button>
+            </div>
+
+            <div class="tab-panel" id="panel-perimetros" role="tabpanel" aria-labelledby="tab-perimetros">
+              <div class="layout-three medidas-layout">
+                <article class="card" aria-labelledby="anatomia-titulo">
+                  <h2 id="anatomia-titulo">Anatomía y puntos</h2>
+                  <p class="hint hint-top">Guía anatómica de Medidas · distinta del mapa muscular de fuerza y exposición.</p>
+                  <div class="body-stage">
+                    <svg viewBox="0 0 160 300" aria-hidden="true">
+                      <path class="body-fill" d="M80 14a16 16 0 1 1 0 32 16 16 0 0 1 0-32ZM63 54h34l20 16-8 30-8-5 5 63-6 80H60l-6-80 5-63-8 5-8-30z" />
+                      <path class="body-line" d="M80 46v94M63 54 48 100M97 54l15 46M69 163l-4 78M91 163l4 78" />
+                    </svg>
+                    <button class="body-point" type="button" data-point="pecho" data-name="Pecho" style="left: 50%; top: 22%" aria-label="Punto de pecho" aria-pressed="false" data-guide="A la altura del pezón, cinta horizontal rodeando el torso, brazos relajados. Marca el punto para repetir la misma medición (Navy/J-P).">Pecho</button>
+                    <button class="body-point is-selected" type="button" data-point="cintura" data-name="Cintura" style="left: 50%; top: 36%" aria-label="Punto de cintura" aria-pressed="true" data-guide="Cinta flexible: en hombres a la altura del ombligo; en mujeres, en el punto más estrecho del torso. Abdomen relajado y lectura al final de una exhalación normal (F3/Navy).">Cintura</button>
+                    <button class="body-point" type="button" data-point="brazo" data-name="Brazo relajado" style="left: 27%; top: 50%" aria-label="Punto de brazo relajado" aria-pressed="false" data-guide="Brazo colgando y relajado; circunferencia en el punto medio entre el acromion y el pliegue del codo. Registrar también el brazo flexionado como par informativo.">Brazo</button>
+                    <button class="body-point" type="button" data-point="cadera" data-name="Cadera" style="left: 50%; top: 56%" aria-label="Punto de cadera" aria-pressed="false" data-guide="Punto más ancho de caderas y glúteos, pies juntos y cinta horizontal. No confundir con la cadera alta, que se mide por encima del trocánter (F3).">Cadera</button>
+                  </div>
+                  <div class="anatomy-readout" role="status" aria-live="polite">
+                    <strong id="punto-nombre">Cintura</strong>
+                    <p id="punto-guia">Cinta flexible: en hombres a la altura del ombligo; en mujeres, en el punto más estrecho del torso. Abdomen relajado y lectura al final de una exhalación normal (F3/Navy).</p>
+                  </div>
+                </article>
+
+                <article class="card" aria-labelledby="registro-titulo">
+                  <h2 id="registro-titulo">Registro reciente y guía</h2>
+                  <ul class="measure-list">
+                    <li><span>Peso</span><strong>78,4 kg</strong><small>18 nov 2026</small></li>
+                    <li><span>Cintura</span><strong>85,5 cm</strong><small>12 oct 2026</small></li>
+                    <li><span>Cintura</span><strong>84,5 cm</strong><small>8 nov 2026</small></li>
+                  </ul>
+                  <details class="protocol" open>
+                    <summary id="protocolSummary">Cómo se mide la cintura</summary>
+                    <p id="protocolText">Cinta flexible: en hombres a la altura del <strong>ombligo</strong>; en mujeres, en el <strong>punto más estrecho del torso</strong>. Abdomen relajado, de pie, sin comprimir la piel; lectura al final de una exhalación normal. Método F3/Navy, el mismo que usa BodyLab.</p>
+                  </details>
+                  <form class="mini-form" id="measureForm">
+                    <label for="measureValue">Valor de ejemplo (coma decimal)</label>
+                    <div class="form-row">
+                      <input id="measureValue" name="value" inputmode="decimal" type="text" value="84,5" autocomplete="off" />
+                      <span class="date-example" id="measureDate">22/11/2026</span>
+                      <button class="btn btn-primary btn-small" type="submit">Guardar</button>
+                    </div>
+                    <p class="hint date-hint">Fecha de ejemplo estática; la edición con validación se retoma en T03.3.</p>
+                    <p class="live-note" id="measureNote" role="status" aria-live="polite"></p>
+                  </form>
+                </article>
+
+                <article class="card" aria-labelledby="evolucion-medidas-titulo">
+                  <h2 id="evolucion-medidas-titulo">Evolución comparable</h2>
+                  <p class="chart-label" id="medidasPeriod">Cintura · 12 oct → 8 nov 2026 · eje Y en centímetros (cm)</p>
+                  <svg class="medidas-chart" viewBox="0 0 320 200" role="img" aria-label="Cintura: 85,5 centímetros el 12 de octubre y 84,5 centímetros el 8 de noviembre">
+                    <line class="chart-axis" x1="50" y1="30" x2="50" y2="170" />
+                    <line class="chart-axis" x1="50" y1="170" x2="300" y2="170" />
+                    <line class="grid-line" x1="50" y1="30" x2="300" y2="30" />
+                    <line class="grid-line" x1="50" y1="100" x2="300" y2="100" />
+                    <line class="grid-line" x1="50" y1="170" x2="300" y2="170" />
+                    <text class="chart-tick" x="44" y="34" text-anchor="end">86,0</text>
+                    <text class="chart-tick" x="44" y="69" text-anchor="end">85,5</text>
+                    <text class="chart-tick" x="44" y="104" text-anchor="end">85,0</text>
+                    <text class="chart-tick" x="44" y="139" text-anchor="end">84,5</text>
+                    <text class="chart-tick" x="44" y="174" text-anchor="end">84,0</text>
+                    <path class="chart-area-teal" d="M70 65 250 135V170H70Z" />
+                    <path class="chart-line chart-line-teal" d="M70 65 250 135" />
+                    <circle class="chart-point chart-point-teal" cx="70" cy="65" r="4" />
+                    <circle class="chart-point chart-point-teal" cx="250" cy="135" r="4" />
+                    <text class="chart-tick" x="70" y="190" text-anchor="middle">12 oct</text>
+                    <text class="chart-tick" x="250" y="190" text-anchor="middle">8 nov</text>
+                  </svg>
+                  <table class="data-table">
+                    <caption>Datos de la gráfica · alternativa textual</caption>
+                    <tbody>
+                      <tr><th scope="row">12 oct 2026</th><td>85,5 cm</td></tr>
+                      <tr><th scope="row">8 nov 2026</th><td>84,5 cm</td></tr>
+                      <tr><th scope="row">Delta</th><td id="tableDelta">−1,0 cm</td></tr>
+                    </tbody>
+                  </table>
+                  <p class="delta-readout" id="deltaReadout" role="status" aria-live="polite">La cintura bajó 1,0 cm del 12 de octubre al 8 de noviembre.</p>
+                  <div class="chart-controls">
+                    <label>Objetivo (demo)
+                      <select id="goalSelect"><option value="">Sin objetivo</option><option value="82">82,0 cm</option></select>
+                    </label>
+                    <label class="check-control"><input id="methodChanged" type="checkbox" /> El método cambió</label>
+                  </div>
+                  <p class="hint" id="comparableNote">Misma postura, punto de referencia y método: las dos lecturas son comparables.</p>
+                </article>
+              </div>
+            </div>
+
+            <div class="tab-panel" id="panel-pliegues" role="tabpanel" aria-labelledby="tab-pliegues" hidden><article class="card pending-panel"><h2>Pliegues Cutáneos</h2><p>Vista preliminar: anatomía, registro en mm, guía del plicómetro y tendencia. Las sumas y estimaciones requieren el conjunto de sitios y el método documentados.</p></article></div>
+            <div class="tab-panel" id="panel-huesos" role="tabpanel" aria-labelledby="tab-huesos" hidden><article class="card pending-panel"><h2>Anchuras Óseas</h2><p>Vista preliminar: reparos marcados, registro en cm y guía del instrumento. Sin simetría ni masa ósea inferida. «Hombros» del historial y «biacromial» son conceptos distintos.</p></article></div>
+            <div class="tab-panel" id="panel-composicion" role="tabpanel" aria-labelledby="tab-composicion" hidden><article class="card pending-panel"><h2>Composición</h2><p>Vista preliminar: peso, grasa y masa magra con fuente, método y fecha. Lecturas registradas y estimaciones diferenciadas.</p></article></div>
+          </section>
+
+          <!-- ============================ PROGRESO ============================ -->
+          <section class="view" id="view-evolucion" aria-labelledby="titulo-evolucion" hidden>
+            <header class="page-head progress-head">
+              <div>
+                <p class="eyebrow">Resumen con origen verificable</p>
+                <h1 id="titulo-evolucion">Progreso</h1>
+                <p class="progress-window" id="progressWindow">Periodo: últimos 30 días · 24 oct → 22 nov 2026</p>
+              </div>
+              <div class="period-control">
+                <label for="progressPeriod">Periodo del resumen</label>
+                <select id="progressPeriod">
+                  <option value="30d">Últimos 30 días</option>
+                  <option value="7d">Últimos 7 días</option>
+                  <option value="vacio">1–7 nov 2026 · sin registros</option>
+                </select>
+              </div>
+            </header>
+            <a class="back-link" href="#/inicio">← Volver a Inicio</a>
+            <p class="progress-conclusion" id="progressConclusion" role="status" aria-live="polite"></p>
+            <p class="progress-scope">Datos sintéticos. Cada cifra abre la sesión que la originó; la unidad y el periodo se dicen una sola vez por bloque.</p>
+
+            <div id="progressResumen" class="progress-level">
+              <div class="progress-top">
+                <article class="card" aria-labelledby="rendimiento-titulo">
+                  <div class="card-head"><h2 id="rendimiento-titulo">Rendimiento</h2><span class="badge" id="perfBadge">2 sesiones</span></div>
+                  <p class="chart-label" id="perfLabel"></p>
+                  <div id="perfEmpty" class="empty-inline" hidden>Sin registros de banca en este periodo. No se dibuja una línea vacía.</div>
+                  <svg id="perfChart" class="perf-chart" viewBox="0 0 320 180" role="img" aria-label="Carga de la serie de 8 repeticiones por sesión"></svg>
+                  <table class="data-table perf-table" id="perfTable">
+                    <caption>Series comparables · cada fecha abre su sesión</caption>
+                    <tbody id="perfRows"></tbody>
+                  </table>
+                  <p class="hint" id="perfOther"></p>
+                  <a class="card-link" href="#/progreso" data-progress="exercise" data-exercise="banca" id="perfDetailLink">Ver banca y sus sesiones <span aria-hidden="true">→</span></a>
+                </article>
+
+                <article class="card" aria-labelledby="exposicion-titulo">
+                  <div class="card-head"><h2 id="exposicion-titulo">Exposición por series</h2><span class="badge badge-copper">Solo series de trabajo</span></div>
+                  <p class="chart-label" id="expoLegend"></p>
+                  <div id="expoEmpty" class="empty-inline" hidden>Sin series de trabajo en este periodo: las zonas figuran como «sin registros», no como cero.</div>
+                  <div class="body-map-stage" id="bodyMapStage">
+                    <img class="body-map-img" src="recursos/body-map.png" alt="Mapa corporal interno del prototipo, con vistas frontal y posterior" />
+                    <span class="figure-caption figure-front" aria-hidden="true">Frente</span>
+                    <span class="figure-caption figure-back" aria-hidden="true">Espalda</span>
+                    <button class="zone-dot zone-covered" type="button" data-progress="zone" data-zone="pecho" style="left: 25%; top: 30%" aria-label="Zona pecho: con registros. Pulsa para ver su detalle."><span aria-hidden="true">1</span></button>
+                    <button class="zone-dot zone-empty" type="button" data-progress="zone" data-zone="gemelos" style="left: 75%; top: 67%" aria-label="Zona gemelos: sin registros. Pulsa para ver su detalle."><span aria-hidden="true">2</span></button>
+                  </div>
+                  <p class="hint map-source">Contorno: recurso interno <code>body-map.png</code>; los marcadores son de demostración.</p>
+                  <ul class="zone-list" id="zoneList">
+                    <li><button class="zone-option" type="button" data-progress="zone" data-zone="pecho" aria-pressed="true">Pecho <small id="zoneCountPecho">6 series</small></button></li>
+                    <li><button class="zone-option" type="button" data-progress="zone" data-zone="gemelos" aria-pressed="false">Gemelos <small>Sin registros</small></button></li>
+                  </ul>
+                  <div class="zone-readout" role="status" aria-live="polite">
+                    <strong id="zoneName">Pecho</strong>
+                    <p id="zoneDetail"></p>
+                    <a class="card-link" id="zoneLink" href="#/progreso" data-progress="exercise" data-exercise="banca">Ver ejercicio y sus sesiones <span aria-hidden="true">→</span></a>
+                  </div>
+                </article>
+              </div>
+
+              <div class="progress-bottom">
+                <article class="card" aria-labelledby="actividad-titulo">
+                  <div class="card-head"><h2 id="actividad-titulo">Actividad</h2><span class="badge" id="activityRange">17–22 nov</span></div>
+                  <p class="chart-label" id="activityLabel">Semana de ejemplo · entrenos, descanso previsto y días sin registro</p>
+                  <ul class="activity-strip" id="activityStrip"></ul>
+                  <p class="activity-legend"><span class="legend-dot legend-trained"></span> Entrenado <span class="legend-dot legend-rest"></span> Descanso previsto <span class="legend-dot legend-missing"></span> Sin registro</p>
+                </article>
+
+                <article class="card" aria-labelledby="medidas-progreso-titulo">
+                  <div class="card-head"><h2 id="medidas-progreso-titulo">Medidas</h2><span class="badge">cm / kg</span></div>
+                  <p class="chart-label">Últimas lecturas · unidad y referencia declaradas</p>
+                  <ul class="measure-list">
+                    <li><span>Cintura · 12 oct → 8 nov</span><strong>85,5 → 84,5 cm</strong><small>F3/Navy · cinta flexible; ombligo en hombres, punto más estrecho en mujeres</small></li>
+                    <li><span>Peso · 18 nov</span><strong>78,4 kg</strong><small>Una sola lectura: sin evolución que comparar</small></li>
+                    <li><span>Hombros</span><strong>No comparable</strong><small>102 cm de perímetro y 39 cm biacromiales: métodos incompatibles</small></li>
+                  </ul>
+                  <a class="card-link" id="waistLink" href="#/medidas">Ver cintura en Medidas <span aria-hidden="true">→</span></a>
+                </article>
+
+                <article class="card" aria-labelledby="marcas-titulo">
+                  <div class="card-head"><h2 id="marcas-titulo">Marcas y cambios</h2><span class="badge">Sin índice global</span></div>
+                  <p class="chart-label">Mismo ejercicio y protocolo en cada comparación</p>
+                  <ul class="demo-list compact">
+                    <li><a href="#/progreso" data-progress="exercise" data-exercise="banca"><strong>Banca · 60 → 62,5 kg × 8</strong></a><small>17 nov 2026 · dos sesiones comparables</small></li>
+                    <li><strong>Dominadas · 8 → 8 repeticiones</strong><small>Peso corporal · estable en el mismo periodo</small></li>
+                    <li><strong>Peso muerto · 95 kg</strong><small>12 nov 2026 · una sola marca, sin par</small></li>
+                  </ul>
+                  <p class="hint">Aún faltan registros comparables para el resto de ejercicios.</p>
+                </article>
+              </div>
+            </div>
+
+            <div id="progressEjercicio" class="progress-level" hidden>
+              <a class="back-link" href="#/progreso" data-progress="summary">← Volver al resumen</a>
+              <article class="card progress-detail">
+                <p class="eyebrow">Detalle de ejercicio · datos sintéticos</p>
+                <h2 id="titulo-ejercicio">Press de banca con barra</h2>
+                <p class="chart-label" id="ejercicioResumen"></p>
+                <ul class="session-list" id="ejercicioSesiones"></ul>
+                <a class="btn btn-quiet" id="ejercicioVolver" href="#/progreso" data-progress="summary">Volver al resumen</a>
+              </article>
+            </div>
+
+            <div id="progressSesion" class="progress-level" hidden>
+              <a class="back-link" id="sessionBack" href="#/progreso" data-progress="exercise" data-exercise="banca">← Volver a banca</a>
+              <article class="card progress-detail">
+                <p class="eyebrow">Sesión de origen · datos sintéticos</p>
+                <h2 id="titulo-sesion">Sesión del 27 oct 2026</h2>
+                <p class="chart-label" id="sesionOrigen"></p>
+                <table class="data-table" id="sesionSeries">
+                  <caption>Series registradas · carga en kg y repeticiones</caption>
+                  <thead><tr><th scope="col">Serie</th><th scope="col">Ejercicio</th><th scope="col">Carga</th><th scope="col">Repeticiones</th></tr></thead>
+                  <tbody id="sesionRows"></tbody>
+                </table>
+                <a class="btn btn-quiet" id="sessionResumen" href="#/progreso" data-progress="summary">Volver al resumen</a>
+              </article>
+            </div>
+          </section>
+
+          <!-- ==================== VISTAS PENDIENTES ==================== -->
+          <section class="view" id="view-pendiente" aria-labelledby="titulo-pendiente" hidden>
+            <header class="page-head"><div><p class="eyebrow">Fuera del alcance de T03.1</p><h1 id="titulo-pendiente">Vista</h1></div></header>
+            <article class="card pending-panel">
+              <h2 id="pendiente-copy">Esta pantalla se resolverá en otra entrega.</h2>
+              <p>El prototipo T03.1 cubre Inicio y las vistas preliminares de Rutinas, Equipamiento y Medidas. La navegación queda accesible para comprobar el orden y el regreso. «Ver desglose» de Evolución apunta aquí hasta que exista el contrato de índice.</p>
+              <a class="btn btn-primary" href="#/inicio">Volver a Inicio</a>
+            </article>
+          </section>
+        </main>
+      </div>
+
+      <nav class="mobile-nav" aria-label="Navegación móvil">
+        <a href="#/inicio" data-route="inicio" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home" /></svg><span>Inicio</span></a>
+        <a href="#/rutinas" data-route="rutinas"><svg class="icon" aria-hidden="true"><use href="#i-routine" /></svg><span>Rutinas</span></a>
+        <a href="#/equipamiento" data-route="equipamiento"><svg class="icon" aria-hidden="true"><use href="#i-gear" /></svg><span>Equipo</span></a>
+        <a href="#/medidas" data-route="medidas"><svg class="icon" aria-hidden="true"><use href="#i-ruler" /></svg><span>Medidas</span></a>
+        <a href="#/historial" data-route="historial" id="mobileMore"><svg class="icon" aria-hidden="true"><use href="#i-more" /></svg><span>Más</span></a>
+      </nav>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

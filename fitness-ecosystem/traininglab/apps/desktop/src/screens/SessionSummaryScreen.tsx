@@ -20,35 +20,47 @@
  */
 
 import { useMemo } from "react";
-import { HASH, hashFor } from "../app/router";
+import { HASH, hashFor, useRoute } from "../app/router";
 import { useStore } from "../app/store";
 import { getLanguage, t, tInterp } from "../lib/i18n";
 import { exerciseName } from "../lib/plan";
 import { summariseSession } from "../lib/session-summary";
 import { ExerciseThumb } from "../features/exercises/ExerciseThumb";
+import { historyHashForSession } from "../features/session/session-links";
 import { MIcons } from "../ui/mockup-icons";
 
 const LB_PER_KG = 2.2046226218488;
 
 export default function SessionSummaryScreen() {
-  const { sessions, sets, settings, loading } = useStore();
+  const { sessions, sets, settings, loading, finished } = useStore();
+  const route = useRoute();
   const lang = getLanguage();
 
   /**
-   * The newest closed session that still has its sets. If the most recent one
-   * was emptied (a deleted set, an import without ids), the next one is shown
-   * instead of a page of zeros.
+   * A close navigates here with the id it just wrote. Older entry points (and a
+   * hand-typed `#/resumen`) have no parameter, so the store's `finished` session
+   * is the next best fact; only when neither exists do we fall back to the
+   * newest record with sets. The derivation itself is still `summariseSession`,
+   * shared with Historial — never a second set-by-set rule.
    */
+  const requestedId = route.params[0] ?? finished?.id ?? null;
   const summary = useMemo(() => {
     const closed = sessions
       .filter((session) => session.completedAt !== null)
       .sort((a, b) => (b.completedAt ?? "").localeCompare(a.completedAt ?? ""));
+    if (requestedId) {
+      const exact = closed.find((session) => session.id === requestedId);
+      if (exact) {
+        const found = summariseSession(exact, sets);
+        if (found) return found;
+      }
+    }
     for (const session of closed) {
       const found = summariseSession(session, sets);
       if (found) return found;
     }
     return null;
-  }, [sessions, sets]);
+  }, [sessions, sets, requestedId]);
 
   if (loading || !settings) {
     return <div className="tl-loading">{t("common.loading")}</div>;
@@ -64,7 +76,11 @@ export default function SessionSummaryScreen() {
           {t("nav.summary")}
         </span>
         <div className="spacer" />
-        <a className="btn btn-sm tl-focusable" href={HASH.history}>
+        <a
+          className="btn btn-sm tl-focusable"
+          href={summary ? historyHashForSession(summary.id) : HASH.history}
+          data-testid="summary-history-link"
+        >
           <MIcons.clock />
           {t("summary.toHistory")}
         </a>
@@ -299,7 +315,10 @@ export default function SessionSummaryScreen() {
             </section>
 
             <div className="summary-actions">
-              <a className="btn tl-focusable" href={HASH.history}>
+              <a
+                className="btn tl-focusable"
+                href={summary ? historyHashForSession(summary.id) : HASH.history}
+              >
                 <MIcons.clock />
                 {t("summary.toHistory")}
               </a>

@@ -1,0 +1,703 @@
+{
+  "url": "file:///C:/Users/andyh/Documents/Projects/FreeBody/worktrees/t03-1-inicio-prototipo/fitness-ecosystem/docs/prototypes/traininglab-t03-1/index.html",
+  "browser": "chromium",
+  "results": [
+    {
+      "viewport": "1440x900",
+      "checks": {
+        "initialOverflow": {
+          "document": 1440,
+          "body": 1440,
+          "viewport": 1440
+        },
+        "arrowControls": 0,
+        "navHidden": true,
+        "typeScale": {
+          "content": "16px",
+          "metadata": "14px",
+          "panelTitle": "20px",
+          "control": "16px"
+        },
+        "primaryAction": {
+          "x": 295,
+          "y": 600.828125,
+          "width": 233.28125,
+          "height": 46
+        },
+        "keyboardFocus": {
+          "id": "primaryCta",
+          "label": "Iniciar entrenamiento",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px"
+        },
+        "zenNuevo": {
+          "exercise": "Press de banca con barra",
+          "sets": 1
+        },
+        "continuarOverflow": {
+          "document": 1440,
+          "body": 1440,
+          "viewport": 1440
+        },
+        "zenReanudado": {
+          "exercise": "Press de hombros con mancuernas",
+          "sets": 3
+        },
+        "ctaStartsSession": true,
+        "gearImages": [
+          {
+            "src": "recursos/mancuernas.svg",
+            "alt": "Mancuernas regulables",
+            "loaded": true
+          },
+          {
+            "src": "recursos/banca.svg",
+            "alt": "Banca ajustable",
+            "loaded": true
+          },
+          {
+            "src": "recursos/barra.svg",
+            "alt": "Barra y discos",
+            "loaded": true
+          },
+          {
+            "src": "recursos/bandas.svg",
+            "alt": "Bandas de resistencia",
+            "loaded": true
+          },
+          {
+            "src": "recursos/mancuernas.svg",
+            "alt": "Mancuernas regulables",
+            "loaded": true
+          },
+          {
+            "src": "recursos/barra.svg",
+            "alt": "Barra y discos",
+            "loaded": true
+          },
+          {
+            "src": "recursos/banca.svg",
+            "alt": "Banca ajustable",
+            "loaded": true
+          },
+          {
+            "src": "recursos/barra.svg",
+            "alt": "Barra y discos",
+            "loaded": true
+          },
+          {
+            "src": "recursos/bandas.svg",
+            "alt": "Bandas de resistencia",
+            "loaded": true
+          },
+          {
+            "src": "recursos/mancuernas.svg",
+            "alt": "Mancuernas regulables",
+            "loaded": true
+          }
+        ],
+        "dailyGearWarning": "No disponible hoy: barra",
+        "rutinasOverflow": {
+          "document": 1440,
+          "body": 1440,
+          "viewport": 1440
+        },
+        "routineDetail": {
+          "prescriptions": 6,
+          "sample": "4 × 6 · 60 kg · descanso 90 s"
+        },
+        "equipamientoOverflow": {
+          "document": 1440,
+          "body": 1440,
+          "viewport": 1440
+        },
+        "gearEdit": "guardar y cancelar sin persistencia",
+        "medidasOverflow": {
+          "document": 1440,
+          "body": 1440,
+          "viewport": 1440
+        },
+        "waistGuide": "Cinta flexible: en hombres a la altura del ombligo; en mujeres, en el punto más estrecho del torso. Abdomen relajado, de pie, sin comprimir la piel; lectura al final de una exhalación normal. Método F3/Navy, el mismo que usa BodyLab.",
+        "staticDate": "22/11/2026",
+        "editableDateControls": 0,
+        "anatomyGuide": "brazo relajado",
+        "chart": {
+          "period": "Cintura · 12 oct → 8 nov 2026 · eje Y en centímetros (cm)",
+          "ticks": [
+            "86,0",
+            "85,5",
+            "85,0",
+            "84,5",
+            "84,0",
+            "12 oct",
+            "8 nov"
+          ],
+          "table": [
+            "12 oct 202685,5 cm",
+            "8 nov 202684,5 cm",
+            "Delta−1,0 cm"
+          ],
+          "delta": "La cintura bajó 1,0 cm del 12 de octubre al 8 de noviembre. Sin objetivo declarado, el cambio se describe de forma neutra."
+        },
+        "referenceAndMethod": true,
+        "progresoOverflow": {
+          "document": 1440,
+          "body": 1440,
+          "viewport": 1440
+        },
+        "progresoPeriodoInicial": "Periodo: Últimos 30 días · 24 oct → 22 nov 2026",
+        "progresoTeclado": {
+          "periodControl": true,
+          "coveredDot": "Zona pecho: con registros. Pulsa para ver su detalle.",
+          "emptyDot": "Zona gemelos: sin registros. Pulsa para ver su detalle.",
+          "coveredList": "Pecho 6 series",
+          "emptyList": "Gemelos Sin registros",
+          "periodChange": "Periodo: Últimos 7 días · 16 → 22 nov 2026"
+        },
+        "progresoZonas": "gemelos sin registros y pecho con series, por teclado y por tacto",
+        "progresoSinDatos": true,
+        "progresoRecorrido": "Inicio → Progreso → banca → dos sesiones → volver (periodo conservado)",
+        "progresoEnlacesOrigen": 5,
+        "progresoCintura": "enlace a Medidas con unidad, método y guía de cintura",
+        "finalOverflow": {
+          "document": 1440,
+          "body": 1440,
+          "viewport": 1440
+        },
+        "consoleErrors": []
+      },
+      "screenshots": [
+        "inicio-nav-oculta-1440x900.png",
+        "inicio-iniciar-1440x900.png",
+        "zen-nuevo-1440x900.png",
+        "inicio-continuar-1440x900.png",
+        "zen-reanudado-1440x900.png",
+        "inicio-equipo-no-disponible-1440x900.png",
+        "rutinas-1440x900.png",
+        "equipamiento-1440x900.png",
+        "medidas-1440x900.png",
+        "progreso-1440x900.png",
+        "progreso-sin-datos-1440x900.png",
+        "progreso-sesion-1440x900.png"
+      ]
+    },
+    {
+      "viewport": "1280x720",
+      "checks": {
+        "initialOverflow": {
+          "document": 1280,
+          "body": 1280,
+          "viewport": 1280
+        },
+        "arrowControls": 0,
+        "navHidden": true,
+        "typeScale": {
+          "content": "16px",
+          "metadata": "14px",
+          "panelTitle": "20px",
+          "control": "16px"
+        },
+        "primaryAction": {
+          "x": 265,
+          "y": 606.828125,
+          "width": 233.28125,
+          "height": 46
+        },
+        "keyboardFocus": {
+          "id": "primaryCta",
+          "label": "Iniciar entrenamiento",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px"
+        },
+        "zenNuevo": {
+          "exercise": "Press de banca con barra",
+          "sets": 1
+        },
+        "continuarOverflow": {
+          "document": 1280,
+          "body": 1280,
+          "viewport": 1280
+        },
+        "zenReanudado": {
+          "exercise": "Press de hombros con mancuernas",
+          "sets": 3
+        },
+        "ctaStartsSession": true,
+        "gearImages": [
+          {
+            "src": "recursos/mancuernas.svg",
+            "alt": "Mancuernas regulables",
+            "loaded": true
+          },
+          {
+            "src": "recursos/banca.svg",
+            "alt": "Banca ajustable",
+            "loaded": true
+          },
+          {
+            "src": "recursos/barra.svg",
+            "alt": "Barra y discos",
+            "loaded": true
+          },
+          {
+            "src": "recursos/bandas.svg",
+            "alt": "Bandas de resistencia",
+            "loaded": true
+          },
+          {
+            "src": "recursos/mancuernas.svg",
+            "alt": "Mancuernas regulables",
+            "loaded": true
+          },
+          {
+            "src": "recursos/barra.svg",
+            "alt": "Barra y discos",
+            "loaded": true
+          },
+          {
+            "src": "recursos/banca.svg",
+            "alt": "Banca ajustable",
+            "loaded": true
+          },
+          {
+            "src": "recursos/barra.svg",
+            "alt": "Barra y discos",
+            "loaded": true
+          },
+          {
+            "src": "recursos/bandas.svg",
+            "alt": "Bandas de resistencia",
+            "loaded": true
+          },
+          {
+            "src": "recursos/mancuernas.svg",
+            "alt": "Mancuernas regulables",
+            "loaded": true
+          }
+        ],
+        "dailyGearWarning": "No disponible hoy: barra",
+        "rutinasOverflow": {
+          "document": 1280,
+          "body": 1280,
+          "viewport": 1280
+        },
+        "routineDetail": {
+          "prescriptions": 6,
+          "sample": "4 × 6 · 60 kg · descanso 90 s"
+        },
+        "equipamientoOverflow": {
+          "document": 1280,
+          "body": 1280,
+          "viewport": 1280
+        },
+        "gearEdit": "guardar y cancelar sin persistencia",
+        "medidasOverflow": {
+          "document": 1280,
+          "body": 1280,
+          "viewport": 1280
+        },
+        "waistGuide": "Cinta flexible: en hombres a la altura del ombligo; en mujeres, en el punto más estrecho del torso. Abdomen relajado, de pie, sin comprimir la piel; lectura al final de una exhalación normal. Método F3/Navy, el mismo que usa BodyLab.",
+        "staticDate": "22/11/2026",
+        "editableDateControls": 0,
+        "anatomyGuide": "brazo relajado",
+        "chart": {
+          "period": "Cintura · 12 oct → 8 nov 2026 · eje Y en centímetros (cm)",
+          "ticks": [
+            "86,0",
+            "85,5",
+            "85,0",
+            "84,5",
+            "84,0",
+            "12 oct",
+            "8 nov"
+          ],
+          "table": [
+            "12 oct 202685,5 cm",
+            "8 nov 202684,5 cm",
+            "Delta−1,0 cm"
+          ],
+          "delta": "La cintura bajó 1,0 cm del 12 de octubre al 8 de noviembre. Sin objetivo declarado, el cambio se describe de forma neutra."
+        },
+        "referenceAndMethod": true,
+        "progresoOverflow": {
+          "document": 1280,
+          "body": 1280,
+          "viewport": 1280
+        },
+        "progresoPeriodoInicial": "Periodo: Últimos 30 días · 24 oct → 22 nov 2026",
+        "progresoTeclado": {
+          "periodControl": true,
+          "coveredDot": "Zona pecho: con registros. Pulsa para ver su detalle.",
+          "emptyDot": "Zona gemelos: sin registros. Pulsa para ver su detalle.",
+          "coveredList": "Pecho 6 series",
+          "emptyList": "Gemelos Sin registros",
+          "periodChange": "Periodo: Últimos 7 días · 16 → 22 nov 2026"
+        },
+        "progresoZonas": "gemelos sin registros y pecho con series, por teclado y por tacto",
+        "progresoSinDatos": true,
+        "progresoRecorrido": "Inicio → Progreso → banca → dos sesiones → volver (periodo conservado)",
+        "progresoEnlacesOrigen": 5,
+        "progresoCintura": "enlace a Medidas con unidad, método y guía de cintura",
+        "finalOverflow": {
+          "document": 1280,
+          "body": 1280,
+          "viewport": 1280
+        },
+        "consoleErrors": []
+      },
+      "screenshots": [
+        "inicio-iniciar-1280x720.png",
+        "inicio-continuar-1280x720.png"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "checks": {
+        "initialOverflow": {
+          "document": 390,
+          "body": 390,
+          "viewport": 390
+        },
+        "arrowControls": 0,
+        "navHidden": true,
+        "typeScale": {
+          "content": "16px",
+          "metadata": "14px",
+          "panelTitle": "20px",
+          "control": "16px"
+        },
+        "primaryAction": {
+          "x": 28,
+          "y": 677.359375,
+          "width": 334,
+          "height": 46
+        },
+        "keyboardFocus": {
+          "id": "primaryCta",
+          "label": "Iniciar entrenamiento",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px"
+        },
+        "zenNuevo": {
+          "exercise": "Press de banca con barra",
+          "sets": 1
+        },
+        "continuarOverflow": {
+          "document": 390,
+          "body": 390,
+          "viewport": 390
+        },
+        "zenReanudado": {
+          "exercise": "Press de hombros con mancuernas",
+          "sets": 3
+        },
+        "ctaStartsSession": true,
+        "gearImages": [
+          {
+            "src": "recursos/mancuernas.svg",
+            "alt": "Mancuernas regulables",
+            "loaded": true
+          },
+          {
+            "src": "recursos/banca.svg",
+            "alt": "Banca ajustable",
+            "loaded": true
+          },
+          {
+            "src": "recursos/barra.svg",
+            "alt": "Barra y discos",
+            "loaded": true
+          },
+          {
+            "src": "recursos/bandas.svg",
+            "alt": "Bandas de resistencia",
+            "loaded": true
+          },
+          {
+            "src": "recursos/mancuernas.svg",
+            "alt": "Mancuernas regulables",
+            "loaded": true
+          },
+          {
+            "src": "recursos/barra.svg",
+            "alt": "Barra y discos",
+            "loaded": true
+          },
+          {
+            "src": "recursos/banca.svg",
+            "alt": "Banca ajustable",
+            "loaded": true
+          },
+          {
+            "src": "recursos/barra.svg",
+            "alt": "Barra y discos",
+            "loaded": true
+          },
+          {
+            "src": "recursos/bandas.svg",
+            "alt": "Bandas de resistencia",
+            "loaded": true
+          },
+          {
+            "src": "recursos/mancuernas.svg",
+            "alt": "Mancuernas regulables",
+            "loaded": true
+          }
+        ],
+        "dailyGearWarning": "No disponible hoy: barra",
+        "rutinasOverflow": {
+          "document": 390,
+          "body": 390,
+          "viewport": 390
+        },
+        "routineDetail": {
+          "prescriptions": 6,
+          "sample": "4 × 6 · 60 kg · descanso 90 s"
+        },
+        "equipamientoOverflow": {
+          "document": 390,
+          "body": 390,
+          "viewport": 390
+        },
+        "gearEdit": "guardar y cancelar sin persistencia",
+        "medidasOverflow": {
+          "document": 390,
+          "body": 390,
+          "viewport": 390
+        },
+        "waistGuide": "Cinta flexible: en hombres a la altura del ombligo; en mujeres, en el punto más estrecho del torso. Abdomen relajado, de pie, sin comprimir la piel; lectura al final de una exhalación normal. Método F3/Navy, el mismo que usa BodyLab.",
+        "staticDate": "22/11/2026",
+        "editableDateControls": 0,
+        "anatomyGuide": "brazo relajado",
+        "chart": {
+          "period": "Cintura · 12 oct → 8 nov 2026 · eje Y en centímetros (cm)",
+          "ticks": [
+            "86,0",
+            "85,5",
+            "85,0",
+            "84,5",
+            "84,0",
+            "12 oct",
+            "8 nov"
+          ],
+          "table": [
+            "12 oct 202685,5 cm",
+            "8 nov 202684,5 cm",
+            "Delta−1,0 cm"
+          ],
+          "delta": "La cintura bajó 1,0 cm del 12 de octubre al 8 de noviembre. Sin objetivo declarado, el cambio se describe de forma neutra."
+        },
+        "referenceAndMethod": true,
+        "progresoOverflow": {
+          "document": 390,
+          "body": 390,
+          "viewport": 390
+        },
+        "progresoPeriodoInicial": "Periodo: Últimos 30 días · 24 oct → 22 nov 2026",
+        "progresoOrdenMovil": {
+          "conclusionBeforeFigure": true,
+          "sameColumn": true,
+          "performanceBeforeFigure": true
+        },
+        "progresoTeclado": {
+          "periodControl": true,
+          "coveredDot": "Zona pecho: con registros. Pulsa para ver su detalle.",
+          "emptyDot": "Zona gemelos: sin registros. Pulsa para ver su detalle.",
+          "coveredList": "Pecho 6 series",
+          "emptyList": "Gemelos Sin registros",
+          "periodChange": "Periodo: Últimos 7 días · 16 → 22 nov 2026"
+        },
+        "progresoZonas": "gemelos sin registros y pecho con series, por teclado y por tacto",
+        "progresoSinDatos": true,
+        "progresoRecorrido": "Inicio → Progreso → banca → dos sesiones → volver (periodo conservado)",
+        "progresoEnlacesOrigen": 5,
+        "progresoCintura": "enlace a Medidas con unidad, método y guía de cintura",
+        "finalOverflow": {
+          "document": 390,
+          "body": 390,
+          "viewport": 390
+        },
+        "consoleErrors": []
+      },
+      "screenshots": [
+        "inicio-nav-oculta-390x844.png",
+        "inicio-iniciar-390x844.png",
+        "inicio-continuar-390x844.png",
+        "zen-reanudado-390x844.png",
+        "inicio-equipo-no-disponible-390x844.png",
+        "rutinas-390x844.png",
+        "medidas-390x844.png",
+        "progreso-390x844.png"
+      ]
+    },
+    {
+      "viewport": "1868x939",
+      "checks": {
+        "initialOverflow": {
+          "document": 1868,
+          "body": 1868,
+          "viewport": 1868
+        },
+        "arrowControls": 0,
+        "navHidden": true,
+        "typeScale": {
+          "content": "16px",
+          "metadata": "14px",
+          "panelTitle": "20px",
+          "control": "16px"
+        },
+        "primaryAction": {
+          "x": 327,
+          "y": 600.828125,
+          "width": 233.28125,
+          "height": 46
+        },
+        "keyboardFocus": {
+          "id": "primaryCta",
+          "label": "Iniciar entrenamiento",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px"
+        },
+        "zenNuevo": {
+          "exercise": "Press de banca con barra",
+          "sets": 1
+        },
+        "continuarOverflow": {
+          "document": 1868,
+          "body": 1868,
+          "viewport": 1868
+        },
+        "zenReanudado": {
+          "exercise": "Press de hombros con mancuernas",
+          "sets": 3
+        },
+        "ctaStartsSession": true,
+        "gearImages": [
+          {
+            "src": "recursos/mancuernas.svg",
+            "alt": "Mancuernas regulables",
+            "loaded": true
+          },
+          {
+            "src": "recursos/banca.svg",
+            "alt": "Banca ajustable",
+            "loaded": true
+          },
+          {
+            "src": "recursos/barra.svg",
+            "alt": "Barra y discos",
+            "loaded": true
+          },
+          {
+            "src": "recursos/bandas.svg",
+            "alt": "Bandas de resistencia",
+            "loaded": true
+          },
+          {
+            "src": "recursos/mancuernas.svg",
+            "alt": "Mancuernas regulables",
+            "loaded": true
+          },
+          {
+            "src": "recursos/barra.svg",
+            "alt": "Barra y discos",
+            "loaded": true
+          },
+          {
+            "src": "recursos/banca.svg",
+            "alt": "Banca ajustable",
+            "loaded": true
+          },
+          {
+            "src": "recursos/barra.svg",
+            "alt": "Barra y discos",
+            "loaded": true
+          },
+          {
+            "src": "recursos/bandas.svg",
+            "alt": "Bandas de resistencia",
+            "loaded": true
+          },
+          {
+            "src": "recursos/mancuernas.svg",
+            "alt": "Mancuernas regulables",
+            "loaded": true
+          }
+        ],
+        "dailyGearWarning": "No disponible hoy: barra",
+        "rutinasOverflow": {
+          "document": 1868,
+          "body": 1868,
+          "viewport": 1868
+        },
+        "routineDetail": {
+          "prescriptions": 6,
+          "sample": "4 × 6 · 60 kg · descanso 90 s"
+        },
+        "equipamientoOverflow": {
+          "document": 1868,
+          "body": 1868,
+          "viewport": 1868
+        },
+        "gearEdit": "guardar y cancelar sin persistencia",
+        "medidasOverflow": {
+          "document": 1868,
+          "body": 1868,
+          "viewport": 1868
+        },
+        "waistGuide": "Cinta flexible: en hombres a la altura del ombligo; en mujeres, en el punto más estrecho del torso. Abdomen relajado, de pie, sin comprimir la piel; lectura al final de una exhalación normal. Método F3/Navy, el mismo que usa BodyLab.",
+        "staticDate": "22/11/2026",
+        "editableDateControls": 0,
+        "anatomyGuide": "brazo relajado",
+        "chart": {
+          "period": "Cintura · 12 oct → 8 nov 2026 · eje Y en centímetros (cm)",
+          "ticks": [
+            "86,0",
+            "85,5",
+            "85,0",
+            "84,5",
+            "84,0",
+            "12 oct",
+            "8 nov"
+          ],
+          "table": [
+            "12 oct 202685,5 cm",
+            "8 nov 202684,5 cm",
+            "Delta−1,0 cm"
+          ],
+          "delta": "La cintura bajó 1,0 cm del 12 de octubre al 8 de noviembre. Sin objetivo declarado, el cambio se describe de forma neutra."
+        },
+        "referenceAndMethod": true,
+        "progresoOverflow": {
+          "document": 1868,
+          "body": 1868,
+          "viewport": 1868
+        },
+        "progresoPeriodoInicial": "Periodo: Últimos 30 días · 24 oct → 22 nov 2026",
+        "progresoTeclado": {
+          "periodControl": true,
+          "coveredDot": "Zona pecho: con registros. Pulsa para ver su detalle.",
+          "emptyDot": "Zona gemelos: sin registros. Pulsa para ver su detalle.",
+          "coveredList": "Pecho 6 series",
+          "emptyList": "Gemelos Sin registros",
+          "periodChange": "Periodo: Últimos 7 días · 16 → 22 nov 2026"
+        },
+        "progresoZonas": "gemelos sin registros y pecho con series, por teclado y por tacto",
+        "progresoSinDatos": true,
+        "progresoRecorrido": "Inicio → Progreso → banca → dos sesiones → volver (periodo conservado)",
+        "progresoEnlacesOrigen": 5,
+        "progresoCintura": "enlace a Medidas con unidad, método y guía de cintura",
+        "finalOverflow": {
+          "document": 1868,
+          "body": 1868,
+          "viewport": 1868
+        },
+        "consoleErrors": []
+      },
+      "screenshots": [
+        "inicio-iniciar-1868x939.png",
+        "inicio-continuar-1868x939.png"
+      ]
+    }
+  ]
+}

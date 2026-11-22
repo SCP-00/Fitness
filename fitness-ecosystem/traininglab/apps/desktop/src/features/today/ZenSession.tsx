@@ -408,6 +408,21 @@ export function ZenSession({
 
   const previous = previousSetsFor(row.exerciseId);
   const latestPrevious = previous[previous.length - 1];
+  /*
+   * U4.2: the last set sits next to the numbers being edited, not only in the
+   * right column. Today's last *work* set wins; until one exists, the last set
+   * of the previous session is the honest reference. Warm-ups are deliberately
+   * skipped — a 50 % ramp is not the load the owner repeats.
+   */
+  const lastLogged = [...todaySets]
+    .reverse()
+    .find((set) => set.warmup !== true);
+  const lastReference = lastLogged ?? latestPrevious;
+  const lastWeightLabel =
+    lastReference && lastReference.weight !== null
+      ? `${Math.round(fromKg(lastReference.weight, unit) * 10) / 10} ${unit}`
+      : "—";
+  const lastRepsLabel = lastReference?.reps ?? "—";
   const technique = getExerciseTechnique(row.exerciseId);
   /*
    * The hero's pill (mockup 03) names the media the frame below is showing, so it
@@ -899,7 +914,18 @@ export function ZenSession({
                           );
                         }
                         return (
-                          <tr key={i} className={isCurrent ? "is-active" : ""}>
+                          <tr
+                            key={i}
+                            className={isCurrent ? "is-active" : ""}
+                            data-testid={
+                              logged && !logged.warmup
+                                ? "zen-logged-set"
+                                : undefined
+                            }
+                            data-set-id={
+                              logged && !logged.warmup ? logged.id : undefined
+                            }
+                          >
                             <td className="bold">{i + 1}</td>
                             <td>
                               {logged ? (
@@ -1063,10 +1089,27 @@ export function ZenSession({
                 <button
                   type="button"
                   className="btn btn-sm zen-mobile-tech tl-focusable"
+                  data-testid="zen-tech-entry"
                   onClick={() => setDemoOpen(true)}
                 >
                   <MIcons.notebook />
                   {t("zen.guide")}
+                </button>
+                {/*
+                 * U4.2: technique and substitution are one gesture from the
+                 * numbers in hand. The top bar keeps its own controls for the
+                 * desktop layout; these are the phone-reachable pair in the
+                 * entry card, using the stylesheet's existing mobile class.
+                 */}
+                <button
+                  type="button"
+                  className="btn btn-sm zen-mobile-tech tl-focusable"
+                  data-testid="zen-swap-entry"
+                  onClick={() => setSwapping(true)}
+                  aria-label={t("session.swap")}
+                >
+                  <MIcons.repeat />
+                  {t("session.swap")}
                 </button>
                 <span className="tiny muted zen-entry-hint">
                   {warmupSet ? t("zen.warmupHint") : t("zen.entryHint")}
@@ -1130,6 +1173,64 @@ export function ZenSession({
                   </>
                 ) : (
                   <>
+                    {/*
+                     * The last set is beside the fields it informs (U4.2): load
+                     * and reps are both explicit, and one tap copies them down.
+                     * It is a view of the same arrays as the log and the right
+                     * column — no third source of truth for "last".
+                     */}
+                    <div
+                      className="card card-pad"
+                      data-testid="zen-last-set"
+                      style={{ marginBottom: 12 }}
+                    >
+                      <div
+                        className="row"
+                        style={{ gap: 8, alignItems: "center", flexWrap: "wrap" }}
+                      >
+                        <span className="card-title" style={{ fontSize: 15 }}>
+                          <MIcons.repeat />
+                          {lang === "es" ? "Última serie" : "Last set"}
+                        </span>
+                        <div className="spacer" />
+                        {lastReference && (
+                          <button
+                            type="button"
+                            className="btn btn-sm tl-focusable"
+                            data-testid="zen-repeat-last"
+                            onClick={() => copyPrevious(lastReference)}
+                            title={t("zen.repeatPrev")}
+                            aria-label={t("zen.repeatPrev")}
+                          >
+                            <MIcons.rotate />
+                            {t("zen.repeatPrev")}
+                          </button>
+                        )}
+                      </div>
+                      <p
+                        className="zen-previous-value"
+                        style={{ margin: "6px 0 0" }}
+                      >
+                        <span data-testid="zen-last-set-weight">
+                          {lastWeightLabel}
+                        </span>
+                        {" × "}
+                        <span data-testid="zen-last-set-reps">
+                          {lastRepsLabel}
+                        </span>{" "}
+                        {t("log.reps")}
+                      </p>
+                      <p className="tiny muted" style={{ margin: "2px 0 0" }}>
+                        {lastLogged
+                          ? lang === "es"
+                            ? "Registrada hoy"
+                            : "Logged today"
+                          : lang === "es"
+                            ? "Sesión anterior"
+                            : "Previous session"}
+                      </p>
+                    </div>
+
                     <div className="stepper-row">
                       {!isCardio && (
                         <div className="field zen-weight-field">
@@ -1347,6 +1448,44 @@ export function ZenSession({
                         )}
                       </div>
                     </div>
+
+                    {/*
+                     * U4.2: the rest is reachable where the set was logged, with
+                     * pause/resume and +15 s on the same deadline as the card in
+                     * the right column and the floating overlay. No second timer.
+                     */}
+                    {rest && (
+                      <div
+                        className="card card-pad"
+                        data-testid="zen-rest-inline"
+                        style={{ marginTop: 12 }}
+                      >
+                        <div className="row" style={{ marginBottom: 8 }}>
+                          <h2 className="card-title" style={{ fontSize: 16 }}>
+                            <MIcons.timer />
+                            {t("timer.rest")}
+                          </h2>
+                          <div className="spacer" />
+                          <button
+                            type="button"
+                            onClick={onSkipRest}
+                            title={t("timer.skip")}
+                            aria-label={t("timer.skip")}
+                            className="icon-btn tl-focusable"
+                          >
+                            <MIcons.x />
+                          </button>
+                        </div>
+                        <RestTimer
+                          rest={rest}
+                          variant="inline"
+                          nextExercise={row.name[lang]}
+                          onExtend={onExtendRest}
+                          onTogglePause={onToggleRestPause}
+                          onSkip={onSkipRest}
+                        />
+                      </div>
+                    )}
 
                     {/*
                      * What the load field just became and why — the proposal is

@@ -34,6 +34,7 @@ import { localDayKey } from "../lib/day";
 import { familyLabel } from "../lib/format";
 import { t, tInterp } from "../lib/i18n";
 import { resolveBodyMapFigure } from "../lib/settings";
+import { formatWeight } from "../lib/units";
 import { Badge, Chip, EmptyState, MetricTile } from "../ui/primitives";
 import { IconLayers } from "../ui/icons";
 import { useStore } from "../app/store";
@@ -44,6 +45,8 @@ import { WeightCard } from "../features/stats/WeightCard";
 import { BodyMap } from "../features/stats/BodyMap";
 import { ConstancyCard } from "../features/stats/ConstancyCard";
 import { NumbersCard } from "../features/stats/NumbersCard";
+import { ProgressActivityCard } from "../features/stats/ProgressActivityCard";
+import { ProgressPerformanceCard } from "../features/stats/ProgressPerformanceCard";
 import ConditionCard from "../features/today/ConditionCard";
 import { conditionProfile, heightMOf } from "../features/stats/condition";
 import {
@@ -55,7 +58,6 @@ import {
   consistency,
   dayBuckets,
   familyBalance,
-  isoDay,
   topMarks,
   volumeByFamily,
   workingSets,
@@ -65,8 +67,9 @@ import {
 const PERIODS = [7, 30, 90] as const;
 
 export default function ProgressScreen() {
-  const { sets, payload, settings, patch } = useStore();
+  const { sets, sessions, payload, settings, patch } = useStore();
   const [days, setDays] = useState<(typeof PERIODS)[number]>(30);
+  const unit = settings?.unit ?? "kg";
 
   // The map's lens (2026-09-29 e): training stimulus by default, goal
   // proximity on demand. Both read the same period's log where relevant.
@@ -137,7 +140,6 @@ export default function ProgressScreen() {
   );
   const periodDays = new Set(periodSets.map((s) => localDayKey(s.timestamp)))
     .size;
-  const peak = Math.max(1, ...buckets.map((b) => b.sets));
   const maxFamily = Math.max(1, ...families.map((f) => f.total));
 
   const hasData = workingSets(sets).length > 0;
@@ -175,7 +177,7 @@ export default function ProgressScreen() {
       ) : (
         <>
           {/* ── KPIs ─────────────────────────────────────────────────────── */}
-          <section className="tl-metrics">
+          <section className="tl-metrics" data-testid="u3-kpis">
             <MetricTile
               icon={<Dumbbell className="w-4 h-4" />}
               label={t("progress.kpi.sets")}
@@ -185,7 +187,7 @@ export default function ProgressScreen() {
             <MetricTile
               icon={<Bike className="w-4 h-4" />}
               label={t("progress.kpi.volume")}
-              value={`${Math.round(periodVolume).toLocaleString()} kg`}
+              value={formatWeight(periodVolume, unit)}
               info={t("progress.kpi.volumeHint")}
             />
             <MetricTile
@@ -193,7 +195,7 @@ export default function ProgressScreen() {
               label={t("progress.kpi.perSet")}
               value={
                 periodSets.length > 0
-                  ? `${Math.round(periodVolume / periodSets.length)} kg`
+                  ? formatWeight(periodVolume / periodSets.length, unit)
                   : "—"
               }
               info={t("progress.kpi.perSetHint")}
@@ -205,6 +207,14 @@ export default function ProgressScreen() {
               info={tInterp("progress.kpi.consistencyHint", { pct: stats.pct })}
             />
           </section>
+
+          {/* ── U3: one question answered with the log itself ─────────────── */}
+          <ProgressPerformanceCard
+            sets={sets}
+            sessions={sessions}
+            fromDay={buckets[0]?.date ?? ""}
+            unit={unit}
+          />
 
           {/* ── Physical condition: you vs the published norms ───────────── */}
           <ConditionCard axes={condition.axes} mean={condition.mean} />
@@ -314,35 +324,11 @@ export default function ProgressScreen() {
 
           <div className="tl-dash">
             <div className="tl-col">
-              {/* ── Trend ────────────────────────────────────────────────── */}
-              <section className="card">
-                <div className="card-head">
-                  <h2>{t("progress.trend")}</h2>
-                  <span className="tabular-nums">
-                    {buckets[0]?.date} → {isoDay(new Date())}
-                  </span>
-                </div>
-                <div className="card-body">
-                  {/* Bars, not a line: sets per day are counts, and a line would
-                      imply a value between the days that does not exist. */}
-                  <div className="tl-chart">
-                    {buckets.map((b) => (
-                      <span
-                        key={b.date}
-                        title={`${b.date}: ${b.sets}`}
-                        className={b.sets > 0 ? "is-live" : "is-empty"}
-                        style={{
-                          height: `${Math.max(4, (b.sets / peak) * 100)}%`,
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <div className="tl-chart-axis">
-                    <span>{buckets[0]?.date}</span>
-                    <span>{tInterp("progress.peak", { n: peak })}</span>
-                  </div>
-                </div>
-              </section>
+              {/* ── Activity ──────────────────────────────────────────────── */}
+              <ProgressActivityCard
+                buckets={buckets}
+                weekOverrides={settings?.weekOverrides}
+              />
 
               {/* ── Split per family ─────────────────────────────────────── */}
               <section className="card">
@@ -418,9 +404,9 @@ export default function ProgressScreen() {
                             </span>
                           </span>
                           <span className="tl-row-value">
-                            {mark.bestWeightKg} kg × {mark.reps}
+                            {formatWeight(mark.bestWeightKg, unit)} × {mark.reps}
                             <span className="tl-row-sub">
-                              ~{mark.est1Rm} kg 1RM
+                              ~{formatWeight(mark.est1Rm, unit)} 1RM
                             </span>
                           </span>
                         </div>
@@ -471,7 +457,13 @@ function FamilyRow({ row }: { row: FamilyBalance }) {
   return (
     <div className="tl-muscle-row">
       <span className="tl-muscle-name">{familyLabel(row.family)}</span>
-      <span className="tl-muscle-score tabular-nums">{row.index}%</span>
+      <span
+        className="tl-muscle-score tabular-nums"
+        title="Índice relativo al grupo con mayor cobertura de este periodo (máx. 100), no un porcentaje poblacional"
+        aria-label={`Índice relativo ${row.index} de 100`}
+      >
+        Índice {row.index}
+      </span>
       <span
         className={`${trendClass} text-center text-sm`}
         title={`${title} (${row.previousStimulus.toFixed(1)} → ${row.stimulus.toFixed(1)} ESE)`}

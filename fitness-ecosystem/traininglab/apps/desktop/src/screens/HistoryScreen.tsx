@@ -27,7 +27,7 @@ import { EFFORT_MARKERS, EFFORT_MEANING } from "../lib/effort";
 import { exerciseName } from "../lib/plan";
 import { localDayKey } from "../lib/day";
 import { useStore } from "../app/store";
-import { hashFor } from "../app/router";
+import { hashFor, useRoute } from "../app/router";
 import {
   closedSessionHistory,
   type SessionHistoryEntry,
@@ -37,6 +37,10 @@ import { summariseSession, type SummarySet } from "../lib/session-summary";
 import { setEditPatch } from "../lib/set-edit";
 import { sessionDeletePlan } from "../lib/session-delete";
 import { ExerciseThumb } from "../features/exercises/ExerciseThumb";
+import {
+  readHistorySelection,
+  rememberHistorySelection,
+} from "../features/session/session-links";
 import { ArchivedMaxEffortsCard } from "../features/stats/ArchivedMaxEffortsCard";
 import { MIcons } from "../ui/mockup-icons";
 import type { TLSet, TLSession } from "../lib/types";
@@ -64,6 +68,8 @@ export default function HistoryScreen() {
     editSet,
   } = useStore();
   const lang = getLanguage();
+  const route = useRoute();
+  const linkedId = route.params[0] ?? null;
 
   // The archive is the whole local log, not the MCP/list default of 60: a
   // period or exercise filter must be able to reach an old session too.
@@ -75,7 +81,20 @@ export default function HistoryScreen() {
 
   const [search, setSearch] = useState("");
   const [period, setPeriod] = useState<Period>("all");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  /*
+   * A close links here with the session id in the hash; a plain visit restores
+   * the last record the owner opened in this tab. Both are the same selection
+   * state, so leaving for a set's exercise and coming back keeps the detail.
+   */
+  const [selectedId, setSelectedId] = useState<string | null>(
+    () => linkedId ?? readHistorySelection(),
+  );
+
+  useEffect(() => {
+    if (!linkedId) return;
+    setSelectedId(linkedId);
+    rememberHistorySelection(linkedId);
+  }, [linkedId]);
 
   /** The session that can still be brought back, with the sets it took. */
   const [undo, setUndo] = useState<{
@@ -101,6 +120,12 @@ export default function HistoryScreen() {
   }, [undo, secondsLeft]);
 
   const closeDetail = useCallback(() => setSelectedId(null), []);
+
+  /** Opening a card is the one gesture that changes the remembered selection. */
+  const openDetail = useCallback((id: string) => {
+    setSelectedId(id);
+    rememberHistorySelection(id);
+  }, []);
 
   const query = search.trim().toLocaleLowerCase(lang);
   const cutoff = useMemo(() => {
@@ -129,6 +154,17 @@ export default function HistoryScreen() {
   const selectedSession = selectedId
     ? sessions.find((session) => session.id === selectedId)
     : undefined;
+
+  // A remembered id that no longer has a closed record must not keep a ghost
+  // sheet on screen after a deletion or an import.
+  useEffect(() => {
+    // While the log is still loading, `entries` is empty for every id; clearing
+    // here would lose a link that arrived in the hash on a fresh page load.
+    if (loading || !selectedId) return;
+    if (entries.some((entry) => entry.id === selectedId)) return;
+    setSelectedId(null);
+    rememberHistorySelection(null);
+  }, [entries, loading, selectedId]);
 
   if (loading) return <div className="tl-loading">{t("common.loading")}</div>;
 
@@ -308,7 +344,7 @@ export default function HistoryScreen() {
                     key={entry.id}
                     entry={entry}
                     lang={lang}
-                    onOpen={() => setSelectedId(entry.id)}
+                    onOpen={() => openDetail(entry.id)}
                   />
                 ))}
               </ul>
@@ -593,6 +629,7 @@ function SessionDetail({
         aria-modal="true"
         aria-labelledby="history-detail-title"
         data-testid="history-detail"
+        data-session-id={session.id}
       >
         <div className="mobile-sheet-head">
           <span className="mobile-sheet-brand">

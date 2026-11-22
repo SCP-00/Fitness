@@ -18,6 +18,11 @@ import {
   loadWeightMeasurements,
   saveWeightMeasurement,
 } from "../../lib/weight-db";
+import {
+  MeasurementTrendChart,
+  type MeasurementChartRow,
+} from "./MeasurementTrendChart";
+import { WeightProtocolHint } from "./WeightProtocolHint";
 
 export function WeightCard({
   firstDay,
@@ -54,6 +59,31 @@ export function WeightCard({
   const available = archived.filter(
     (item) => !rows?.some((row) => row.id === item.id),
   );
+  const archivedById = new Map(archived.map((item) => [item.id, item]));
+  const chartRows: MeasurementChartRow[] = history.map((row) => {
+    const source = row.sourceId ? archivedById.get(row.sourceId) : undefined;
+    return {
+      id: row.id,
+      day: row.day,
+      value: fromKg(row.kg, unit),
+      unit,
+      reference: source
+        ? `${es ? "Registro original" : "Original record"} · ${source.originalUnit}`
+        : es
+          ? "Báscula / peso corporal"
+          : "Scale / body weight",
+      method: source ? "BodyLab · manual" : "Manual",
+      sourceId: row.sourceId,
+    };
+  });
+  const trendNote =
+    history.length > 1
+      ? es
+        ? "Se comparan pesos del mismo periodo. Se guardan en kg; cambiar la unidad de pantalla no altera la comparación."
+        : "Weights in the same period are compared. Storage is kg; changing the display unit does not alter the comparison."
+      : es
+        ? "Una sola lectura: todavía no hay comparación. Registra otro peso en el mismo periodo para ver la evolución."
+        : "One reading only: no comparison yet. Log another weight in the same period to see the trend.";
 
   useEffect(() => {
     let active = true;
@@ -143,7 +173,6 @@ export function WeightCard({
           ? await importWeightMeasurement(row)
           : await saveWeightMeasurement(row);
       setRows(next);
-      setArchived((current) => current.filter((item) => item.id !== row.id));
       void schedulePrivateAutobackup();
       setStatus(
         source
@@ -219,6 +248,7 @@ export function WeightCard({
         )}
         <form
           className="flex flex-col gap-3"
+          data-testid="measurement-form"
           onSubmit={(event) => void submit(event)}
         >
           <div className="row-wrap">
@@ -280,6 +310,18 @@ export function WeightCard({
         </form>
         {error && <p role="alert">{error}</p>}
         {status && <p role="status">{status}</p>}
+        <div data-testid="measurement-guide">
+          <WeightProtocolHint es={es} />
+        </div>
+        {chartRows.length > 0 && (
+          <MeasurementTrendChart
+            title={es ? "Peso corporal" : "Body weight"}
+            unit={unit}
+            rows={chartRows}
+            note={trendNote}
+            es={es}
+          />
+        )}
         {latest && (
           <p>
             {es ? "Último peso del periodo" : "Latest weight in period"} ·{" "}
@@ -306,7 +348,7 @@ export function WeightCard({
                 {format.format(fromKg(row.kg, unit))} {unit}
                 {row.sourceId && (
                   <span className="text-xs text-[var(--tl-text-muted)]">
-                    {es ? "Desde BodyLab" : "From BodyLab"}
+                    {es ? "Desde BodyLab" : "From BodyLab"} · {row.sourceId}
                   </span>
                 )}
                 <button
