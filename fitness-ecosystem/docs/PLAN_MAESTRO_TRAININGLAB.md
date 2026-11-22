@@ -113,6 +113,10 @@ Hay una condición concreta para retirar BodyLab. Su archivo `.bodylab` actual e
 - **Composición.** Peso, grasa, masa magra y otros indicadores disponibles con fuente, método y fecha. Distinguir lecturas registradas y estimaciones. Las series con unidades diferentes tienen ejes identificados o gráficas separadas.
 - **Recursos.** Usar las fichas bilingües con marcadores editables, la comparación de tensión de cinta y la secuencia de uso del plicómetro del paquete de Antropometría. Revisar cada recorte contra el protocolo antes de conectarlo. La anatomía de Medidas orienta el registro; el mapa de exposición, la fuerza de referencia y el experimento 3D conservan objetivos y criterios independientes.
 
+### Progreso: revisión de Symmetry y del mapa 2D
+
+La [auditoría de las 36 capturas](AUDITORIA_SYMMETRY_TRAININGLAB_2026-11-22.md) orienta el próximo prototipo de Progreso. Cada resumen enlaza con ejercicios y registros de origen. El adjunto del dueño fija como referencia el modelo 2D interno con frente, espalda y zonas inspeccionables. Exposición, fuerza frente a referencia y objetivos antropométricos conservan su significado. La interfaz y los datos son locales.
+
 ### Revisión del dueño: Inicio aprobado y ocho ajustes
 
 La distribución de T03.1 queda aprobada desde el candidato f607bcd. La [tarjeta operativa de la ronda](T03-1_REVISION_FRONTEND.md) define los cambios detallados, los responsables y su comprobación. Incluye legibilidad, navegación lateral plegable, acceso a ZEN, equipo, evolución de entrenamiento y los dos ajustes de Medidas. La puntuación de evolución y el prototipo muscular independiente conservan revisiones separadas.

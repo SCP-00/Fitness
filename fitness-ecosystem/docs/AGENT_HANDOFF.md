@@ -4448,3 +4448,10 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 - **Resultado.** Sol revisó 06522dd y preparó T03-1B_PROPUESTA_SOL_INDICE.md. Separa rendimiento, continuidad y volumen, ventanas 28/28, referencia antropométrica y pasos como contexto separado.
 - **Verificación.** Los ejemplos de escala y agregado se calcularon en JavaScript: P=72,9167; índice 78,0833 con 10/12 y volumen 90; 68,0833 con 7/12 y volumen 65; techo 100. Se revisaron dos capturas de OpenCode en 4a5c0c5, Evolución escritorio y Medidas móvil. Sin pruebas de motor en esta entrega documental.
 - **Reanudación.** Freebuff puede simular ambos enfoques y reportar sensibilidad, datos ausentes y vuelta de pausa. OpenCode mantiene ejemplos de demo hasta validar la métrica. Pendiente proponer montaje técnico del índice y probar su comparación con registros compatibles.
+
+## 2026-11-22 (i) — Auditoría de Symmetry y dirección de Progreso
+
+- **Resultado.** Revisadas las 36 capturas de Downloads/Symmetry y el adjunto del dueño relativo al modelo 2D. Síntesis en AUDITORIA_SYMMETRY_TRAININGLAB_2026-11-22.md, enlazada en el plan maestro y la hoja de ruta.
+- **Evidencia.** Hojas de contacto locales para lectura. Contraste con ProgressScreen, derive, BodyMap, ExerciseDetailScreen, HistoryScreen, SessionSummaryScreen y la maqueta 4a5c0c5. No se ejecutó Symmetry. El material visual de terceros permanece fuera del repositorio.
+- **Reanudación.** OpenCode prepara Progreso v2 en el carril documental. Usa el 2D interno como referencia y mantiene la aprobación independiente del prototipo muscular. El índice de evolución pertenece a su carril de validación, con referencia en bf56324.
+- **Verificación.** Recuento y revisión visual de las 36 capturas, lectura de código y git diff --cached --check. Entrega documental.

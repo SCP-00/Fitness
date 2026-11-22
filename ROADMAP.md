@@ -26,6 +26,8 @@
 
 > **2026-11-22 (Inicio aprobado).** El dueño aprobó la distribución de T03.1 y dejó ocho ajustes. OpenCode revisa la interfaz y Freebuff prepara el índice de evolución en paralelo. [Tarjetas y criterios](fitness-ecosystem/docs/T03-1_REVISION_FRONTEND.md).
 
+> **2026-11-22 (Progreso).** La [auditoría de Symmetry](fitness-ecosystem/docs/AUDITORIA_SYMMETRY_TRAININGLAB_2026-11-22.md) revisó 36 capturas. Próxima tarjeta: prototipo de Progreso enlazado con evidencia de sesiones, con modelo 2D de referencia interna y datos sintéticos.
+
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
 > terminar** (marcar hecho con fecha, añadir lo descubierto, reordenar).
