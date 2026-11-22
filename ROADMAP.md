@@ -12,7 +12,9 @@
 
 > **2026-11-21 (T05.3).** Historial permite consultar los máximos originales del archivo privado de BodyLab, incluidas las marcas de ejercicios que ya no aparecen en el catálogo. La fecha corresponde al resumen archivado. Implementación local en `81950f8`.
 
-> **2026-11-21 (T05.6).** Ajustes → Mis datos permite revisar y exportar una copia compatible con BodyLab. Incluye perfil, medidas e instantáneas. Series y máximos quedan en TrainingLab. OpenCode verificó la importación en BodyLab limpio y poblado. Desde `0cad2ec`, Ajustes avisa que BodyLab conserva los registros con IDs distintos. T05.7 prepara una guía para medir la cintura en Progreso.
+> **2026-11-21 (T05.6).** Ajustes → Mis datos permite revisar y exportar una copia compatible con BodyLab. Incluye perfil, medidas e instantáneas. Series y máximos quedan en TrainingLab. OpenCode verificó la importación en BodyLab limpio y poblado. Desde `0cad2ec`, Ajustes avisa que BodyLab conserva los registros con IDs distintos.
+
+> **2026-11-21 (T05.7).** Progreso incorpora una guía desplegable de cintura en español e inglés, con punto anatómico, condiciones de medición y fuente compartidos con BodyLab. Integración local en `3a3c8e8`.
 
 > **Cómo usar este archivo (regla operativa):** es la memoria de trabajo entre
 > sesiones. Toda sesión nueva lo **lee al empezar** y lo **actualiza al
