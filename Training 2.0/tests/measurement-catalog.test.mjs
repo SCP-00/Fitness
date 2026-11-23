@@ -46,8 +46,8 @@ test("the inventory counts the atlas without hiding a metric", () => {
   assert.deepEqual(
     catalogInventory().map((entry) => [entry.family, entry.count]),
     [
-      ["perimeter", 15],
-      ["breadth", 8],
+      ["perimeter", 16],
+      ["breadth", 7],
       ["length", 11],
       ["skinfold", 5],
     ],
@@ -133,14 +133,19 @@ test("a bilateral metric resolves its sides without duplicating the ID", () => {
   assert.equal(measurementOf("unknown_metric"), null);
 });
 
-test("shoulder breadth and biacromial stay two IDs, and neither is a perimeter", () => {
+test("the historical shoulder perimeter stays separate from biacromial breadth", () => {
   const shoulders = measurementOf("shoulders");
   const biacromial = measurementOf("biacromial");
   assert.ok(shoulders && biacromial);
   assert.notEqual(shoulders.id, biacromial.id);
-  assert.equal(shoulders.family, "breadth");
+  assert.equal(shoulders.family, "perimeter");
   assert.equal(biacromial.family, "breadth");
-  assert.equal(shoulders.method, "anthropometer");
+  assert.equal(shoulders.method, "tape");
+  assert.equal(shoulders.protocolId, null);
+  assert.equal(shoulders.guide.status, "pending");
+  assert.equal(shoulders.image, null);
+  assert.equal(biacromial.protocolId, "biacromial");
+  assert.equal(biacromial.method, "anthropometer");
   assert.match(shoulders.note, /biacromial/);
   assert.match(shoulders.note, /shoulders_left/);
   assert.equal(
@@ -156,6 +161,7 @@ test("a pending guide carries its reason and no invented instruction", () => {
     "chest_skinfold",
     "height",
     "mid_axillary",
+    "shoulders",
     "suprailiac_skinfold",
     "thigh_skinfold",
     "triceps_skinfold",

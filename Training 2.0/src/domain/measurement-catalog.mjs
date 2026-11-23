@@ -27,10 +27,9 @@
  *     steps stay empty;
  *   · `waist` is one ID with two sex variants (navel for men, natural waist for
  *     women), not two catalogue entries;
- *   · `shoulders` and `biacromial` stay separate IDs. The shared protocol calls
- *     both of them a breadth at the acromia, so the overlap is declared in a
- *     note instead of being merged; `shoulders_left`/`shoulders_right` are
- *     listed by the atlas as pending protocol and receive no guide;
+ *   · `shoulders` is the historical shoulder perimeter. The acromial breadth
+ *     protocol belongs to `biacromial`. The perimeter and pending side measures
+ *     receive no guide until their protocols have been reviewed;
  *   · skinfolds have no side: the atlas declares none, so the catalogue does not
  *     invent left and right;
  *   · an image is referenced only where the atlas has a card for that metric
@@ -575,6 +574,17 @@ export const MEASUREMENT_CATALOG = Object.freeze([
     sides: "bilateral",
   }),
 
+  measurement({
+    id: "shoulders",
+    label: "Hombros (perímetro)",
+    family: "perimeter",
+    unit: "cm",
+    method: "tape",
+    tileId: "shoulders",
+    protocolId: null,
+    note: "El perímetro conserva el ID histórico. La anchura de hombros se registra en biacromial. Las variantes shoulders_left y shoulders_right siguen pendientes de protocolo.",
+  }),
+
   // ── Anchuras ─────────────────────────────────────────────────────────────
   measurement({
     id: "biacromial",
@@ -583,15 +593,6 @@ export const MEASUREMENT_CATALOG = Object.freeze([
     unit: "cm",
     method: "anthropometer",
     tileId: "biacromial",
-  }),
-  measurement({
-    id: "shoulders",
-    label: "Hombros",
-    family: "breadth",
-    unit: "cm",
-    method: "anthropometer",
-    tileId: "shoulders",
-    note: "ID separado de «biacromial» y no se fusiona con él: el protocolo compartido mide ambos de acromio a acromio (una anchura, no un contorno), así que la ficha declara el solapamiento en lugar de inventar un perímetro. Las variantes «shoulders_left» y «shoulders_right» figuran en el atlas como protocolo pendiente y no reciben guía.",
   }),
   measurement({
     id: "bi_iliac",
