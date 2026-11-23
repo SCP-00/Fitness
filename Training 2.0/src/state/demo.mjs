@@ -1,0 +1,44 @@
+export function createDemoState() {
+  return {
+    today: "2026-11-23",
+    athlete: "Wendy",
+    profileId: "home",
+    temporaryProfile: null,
+    pendingEquipment: null,
+    profiles: {
+      home: { name: "Casa", gear: ["dumbbells", "dip-bars", "pull-up-bar"] },
+      away: { name: "Fuera de casa", gear: ["jump-rope"] },
+    },
+    week: [
+      { day: "2026-11-23", title: "Tren superior", exerciseIds: ["dumbbell-floor-press", "pull-ups", "dips"] },
+      { day: "2026-11-25", title: "Tren inferior", exerciseIds: ["dumbbell-split-squat", "glute-bridge"] },
+      { day: "2026-11-27", title: "Cuerpo completo", exerciseIds: ["dumbbell-floor-press", "pull-ups", "dumbbell-split-squat"] },
+    ],
+    exercises: {
+      "dumbbell-floor-press": { name: "Press de suelo con mancuernas", gear: ["dumbbells"] },
+      "pull-ups": { name: "Dominadas", gear: ["pull-up-bar"] },
+      dips: { name: "Fondos en paralelas", gear: ["dip-bars"] },
+      "dumbbell-split-squat": { name: "Sentadilla dividida con mancuernas", gear: ["dumbbells"] },
+      "glute-bridge": { name: "Puente de glúteos", gear: [] },
+      "push-ups": { name: "Flexiones", gear: [] },
+      "reverse-lunge": { name: "Zancada hacia atrás", gear: [] },
+    },
+    session: {
+      status: "planned",
+      exerciseId: "dumbbell-floor-press",
+      plannedSets: 3,
+      previous: { weightKg: 20, reps: 10, restSec: 75 },
+      recorded: [],
+      preview: { weightKg: 20, reps: 10, restSec: 75 },
+      pendingSetChange: null,
+    },
+    history: [
+      { id: "demo-session-1", day: "2026-11-09", exerciseId: "dumbbell-floor-press", weightKg: 17.5, reps: 10 },
+      { id: "demo-session-2", day: "2026-11-16", exerciseId: "dumbbell-floor-press", weightKg: 20, reps: 10 },
+    ],
+    measurements: [
+      { id: "demo-waist-1", type: "waist", day: "2026-11-09", value: 86, unit: "cm", method: "F3/Navy" },
+      { id: "demo-waist-2", type: "waist", day: "2026-11-16", value: 84.5, unit: "cm", method: "F3/Navy" },
+    ],
+  };
+}
