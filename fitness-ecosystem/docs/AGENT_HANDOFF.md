@@ -4855,3 +4855,9 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 - Sol verificó e incorporó los commits de Freebuff `eec438d`, `4429fb6` y `8b02ce3` en `codex/training-2-prototipo` como `349ccdb`, `116d270` y `66e14d3`. Su worktree quedó limpio. Se corrigió `shoulders` a perímetro con cinta y guía pendiente, con `biacromial` como anchura. No se cambian IDs de registros ni el catálogo anterior.
 - Desde `Training 2.0` el comando del carril completo `node --test tests/equipment-catalog.test.mjs tests/measurement-catalog.test.mjs tests/muscle-exposure.test.mjs tests/plan-equipment.test.mjs tests/unilateral.test.mjs src/state/demo.test.mjs` pasó 87/87 tras la corrección. `git diff --check 1d4bf93 8b02ce3` limpio.
 - Los tres procesos de OpenCode seguían activos; O1 y O2 ya tenían archivos en sus respectivos worktrees y aún no había SHAs de entrega. No se les asignó otra tarea. Próximo punto de integración: recibir sus SHAs y comprobar la conexión del catálogo y los registros antes de abrir un nuevo candidato en Work.
+
+## 2026-11-23 — Órdenes de cierre visual para OpenCode y Freebuff
+
+- [Órdenes vigentes para esta entrega](../../Training%202.0/ORDEN_CIERRE_VISUAL.md). Se verificó actividad en O1, O2 y O3 sobre `1d4bf93`, con archivos de trabajo y sin commits finales. Continúan desde sus sesiones actuales.
+- Preparado `worktrees/training-2-acabado-integracion`, rama `codebuff/training-2-acabado-integracion`, HEAD limpio `6289213`. Orden lista para reenvío y copia local en `.tmp-verify`. Freebuff tiene adaptador puro al estado real y QA de compatibilidad, sin tocar vistas. Sol conserva la integración y abrirá el candidato conjunto para anotaciones.
+- Comprobaciones de esta tarjeta: HEAD de las ramas, estado de los worktrees y `git diff --check`. Sin modificaciones del prototipo ni pruebas nuevas ejecutadas.
