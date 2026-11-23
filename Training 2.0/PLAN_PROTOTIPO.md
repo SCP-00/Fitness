@@ -1,6 +1,6 @@
 # Training 2.0 · Prototipo navegable
 
-> **Orden vigente:** la [revisión visual 02](REVISION_VISUAL_02.md) reemplaza las instrucciones del primer prototipo cuando difieren.
+> **Orden vigente:** [acabado visual y contenido](ACABADO_VISUAL.md). La interfaz funcional quedó aprobada en `6149667`. Este documento conserva el plan del primer prototipo.
 
 ## Decisiones de producto
 

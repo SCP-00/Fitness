@@ -4829,3 +4829,10 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 - Las rondas guardadas en Entrenar llegan al mismo día de Historial y al comparador de Progreso con enlace al registro. Progreso usa `compareSides`; los relojes y el registro por lado siguen en la sesión de OpenCode. Los tiempos de muestra y las sugerencias de descanso siguen siendo de demostración.
 - Verificación: `node --test tests/unilateral.test.mjs tests/plan-equipment.test.mjs src/state/demo.test.mjs` desde `Training 2.0`: 58/58. `node --check` en los módulos de vista. Chromium: 1868 × 939, 1280 × 720 y 390 × 844, sin errores de página en el recorrido; plancha 35/25 s desde Entrenar a Historial y Progreso, equipo aplicado en inventario y plantilla aplicada en Inicio. Capturas locales en `.tmp-verify/training-2-review3`. QA de prototipo, sin instaladores ni push.
 - Relevo: vista previa local en `http://127.0.0.1:5280/#entrenar`, lista para anotaciones. Los registros pertenecen a esta instancia del prototipo.
+
+## 2026-11-23 — Training 2.0 · funcionamiento aprobado, acabado en paralelo
+
+- El dueño aprobó el funcionamiento de `6149667`. [Orden vigente](../../Training%202.0/ACABADO_VISUAL.md) define tres carriles de OpenCode y un worktree de Freebuff con tres commits independientes. Los cuatro parten de `1d4bf93` (formatos de imágenes para el servidor de revisión). El plan del prototipo apunta a la orden vigente.
+- OpenCode se abrió con el documento adjunto mediante CLI y el modelo predeterminado de su sesión. Registros en `%TEMP%/training2-acabado-coordinacion/`. Freebuff no tiene una sesión accesible desde esta terminal. Su orden se entrega para reenvío y el worktree ya existe.
+- Verificado en el servidor local 5310: PNG, JPG/JPEG, WebP, GIF y SVG devuelven 200 con su MIME; recurso ausente devuelve 404. `node --check` del servidor. Sin cambios al comportamiento aprobado ni sustitución de la vista previa vigente en 5280.
+- Relevo para Sol: revisar los commits de los carriles, integrar la ficha técnica y el contenido verificado, revisar el mapa con leyenda de participación y esfuerzo separado, y abrir el candidato en Work para anotaciones.
