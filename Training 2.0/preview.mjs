@@ -11,6 +11,11 @@ const types = {
   ".css": "text/css",
   ".ts": "text/javascript",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
 };
 const adapterPath = "/src/domain/next-set.ts";
 const adapter = stripTypeScriptTypes(await readFile(new URL("." + adapterPath, import.meta.url), "utf8"));
