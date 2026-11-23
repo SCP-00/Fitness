@@ -168,12 +168,11 @@ function sparkline(values, label) {
  * from `state.goals`; a suggestion is labelled as such, never as a goal.
  */
 export function evolutionMetrics(state) {
+  const exerciseId = state.session?.exerciseId;
   const loadRows = [...(state.history ?? []), ...(state.session?.recorded ?? [])]
-    .filter((row) => row && Number.isFinite(Number(row.weightKg)))
+    .filter((row) => row?.exerciseId === exerciseId && Number.isFinite(row.weightKg))
     .sort((a, b) => String(a.day ?? state.today).localeCompare(String(b.day ?? state.today)));
   const load = loadRows.map((row) => Number(row.weightKg));
-  const lastLoad = load[load.length - 1];
-  const suggestedLoad = Number.isFinite(lastLoad) ? Math.round((lastLoad + 2.5) * 10) / 10 : null;
   const loads = weightSeries(state);
   const weights = loads.map((row) => row.value);
   const measures = (state.measurements ?? [])
@@ -189,8 +188,8 @@ export function evolutionMetrics(state) {
       unit: "kg",
       series: load,
       reference: load[0] ?? null,
-      target: Number.isFinite(Number(goals.loadKg)) ? Number(goals.loadKg) : suggestedLoad,
-      targetKind: Number.isFinite(Number(goals.loadKg)) ? "objetivo" : "sugerencia",
+      target: Number.isFinite(goals.loadKg) ? goals.loadKg : null,
+      targetKind: "objetivo",
       note: loadRows.length
         ? `${exerciseName} · ${esc(loadRows[loadRows.length - 1].reps ?? "—")} rep en la última serie`
         : "Sin cargas registradas",

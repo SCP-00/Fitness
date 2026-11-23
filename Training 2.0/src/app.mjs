@@ -39,6 +39,7 @@ function navigate(id) {
 }
 
 let renderVersion = 0;
+let renderedRoute;
 async function render() {
   const version = ++renderVersion;
   const requested = location.hash.slice(1);
@@ -49,7 +50,10 @@ async function render() {
   }
   const view = await import("./views/" + screen + ".mjs");
   if (version !== renderVersion) return;
+  const changedRoute = screen !== renderedRoute;
+  renderedRoute = screen;
   screenRoot.replaceChildren();
+  if (changedRoute) window.scrollTo(0, 0);
   view.render(screenRoot, {
     state, navigate,
     update(edit, { redraw = true } = {}) {

@@ -1,3 +1,5 @@
+import { EXERCISE_PARTICIPATION } from "./exercise-participation.mjs";
+
 export function createDemoState() {
   return {
     today: "2026-11-23",
@@ -25,13 +27,13 @@ export function createDemoState() {
       { day: "2026-11-27", title: "Cuerpo completo", exerciseIds: ["dumbbell-floor-press", "pull-ups", "dumbbell-split-squat"] },
     ],
     exercises: {
-      "dumbbell-floor-press": { name: "Press de suelo con mancuernas", gear: ["dumbbells"] },
-      "pull-ups": { name: "Dominadas", gear: ["pull-up-bar"] },
-      dips: { name: "Fondos en paralelas", gear: ["dip-bars"] },
-      "dumbbell-split-squat": { name: "Sentadilla dividida con mancuernas", gear: ["dumbbells"] },
-      "glute-bridge": { name: "Puente de glúteos", gear: [] },
-      "push-ups": { name: "Flexiones", gear: [] },
-      "reverse-lunge": { name: "Zancada hacia atrás", gear: [] },
+      "dumbbell-floor-press": { name: "Press de suelo con mancuernas", gear: ["dumbbells"], muscles: EXERCISE_PARTICIPATION["dumbbell-floor-press"] },
+      "pull-ups": { name: "Dominadas", gear: ["pull-up-bar"], muscles: EXERCISE_PARTICIPATION["pull-ups"] },
+      dips: { name: "Fondos en paralelas", gear: ["dip-bars"], muscles: EXERCISE_PARTICIPATION["dips"] },
+      "dumbbell-split-squat": { name: "Sentadilla dividida con mancuernas", gear: ["dumbbells"], muscles: EXERCISE_PARTICIPATION["dumbbell-split-squat"] },
+      "glute-bridge": { name: "Puente de glúteos", gear: [], muscles: EXERCISE_PARTICIPATION["glute-bridge"] },
+      "push-ups": { name: "Flexiones", gear: [], muscles: EXERCISE_PARTICIPATION["push-ups"] },
+      "reverse-lunge": { name: "Zancada hacia atrás", gear: [], muscles: EXERCISE_PARTICIPATION["reverse-lunge"] },
     },
     session: {
       status: "planned",

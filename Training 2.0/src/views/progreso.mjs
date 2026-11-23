@@ -1,3 +1,5 @@
+import { exposureSetsFromState } from "../domain/exposure-records.mjs";
+import { muscleExposure, EFFORT_LABELS } from "../domain/muscle-exposure.mjs";
 import { compareSides } from "../domain/unilateral.mjs";
 import {
   button,
@@ -11,6 +13,7 @@ import {
   loadUnit,
   loadValue,
   localDay,
+  periodMatches,
   rowsFor,
   shortDate,
   trackingUI,
@@ -500,6 +503,26 @@ function plotRadar(state, ctx) {
   return card;
 }
 
+function effortCard(state, filters) {
+  const input = exposureSetsFromState(state);
+  const sets = input.sets.filter((set) =>
+    periodMatches(state, set.day, filters.period) &&
+    (filters.exercise === "all" || filters.exercise === set.exerciseId),
+  );
+  const exposure = muscleExposure({ ...input, sets });
+  const { recordedSets, setsWithEffort } = exposure.totals;
+  const section = el("section", "st-card");
+  section.dataset.progressEffort = "true";
+  section.append(el("h2", "st-card-title", "Esfuerzo registrado"));
+  section.append(el("p", "st-note", `${setsWithEffort} de ${recordedSets} registros con esfuerzo · cada lado cuenta por separado.`));
+  if (!recordedSets) return section;
+  const summary = Object.entries(exposure.effort)
+    .filter(([, count]) => count > 0)
+    .map(([key, count]) => `${EFFORT_LABELS[key]} ${count}`);
+  section.append(el("p", null, summary.join(" · ")));
+  return section;
+}
+
 export function render(root, ctx) {
   const state = ctx.state;
   const ui = trackingUI(state);
@@ -567,7 +590,7 @@ export function render(root, ctx) {
       ),
     );
     card.append(button("Ver la serie registrada", () => openSource(ctx, points[0].row), "st-btn st-btn-primary"));
-    root.append(card, plotRadar(state, ctx));
+    root.append(card, effortCard(state, ui.progress), plotRadar(state, ctx));
     return;
   }
 
@@ -597,5 +620,5 @@ export function render(root, ctx) {
       "Cada punto es la última serie registrada de ese día local. La tabla muestra los mismos valores y sirve como equivalente legible con teclado.",
     ),
   );
-  root.append(plotRadar(state, ctx));
+  root.append(effortCard(state, ui.progress), plotRadar(state, ctx));
 }

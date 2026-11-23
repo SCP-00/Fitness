@@ -929,3 +929,16 @@
   .training-layout { grid-template-columns: minmax(0, 1fr); }
   .session-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.sets-table .set-field .numeric-input {
+  appearance: textfield;
+  padding-inline: .4rem 1.8rem;
+}
+
+.sets-table .set-field .numeric-input::-webkit-inner-spin-button,
+.sets-table .set-field .numeric-input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.sets-table .set-field .unit-badge { inset-inline-end: .35rem; }

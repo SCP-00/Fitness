@@ -1,3 +1,4 @@
+import { ACTIVE_GYM_IDS, EQUIPMENT_CATALOG, equipmentOf } from "../domain/equipment-catalog.mjs";
 import { DEMO_SUBSTITUTES, equipmentRevision } from "../domain/plan-equipment.mjs";
 
 const GEAR_NAMES = {
@@ -87,7 +88,7 @@ export function ui1(state) {
 }
 
 export function gearName(id) {
-  return GEAR_NAMES[id] ?? String(id ?? "");
+  return GEAR_NAMES[id] ?? equipmentOf(id)?.name ?? String(id ?? "");
 }
 
 /** Own line icons: no external assets, no third-party icon font. */
@@ -97,11 +98,12 @@ export function gearIcon(id, className = "org-gear__icon") {
 }
 
 export function gearCategory(id) {
-  return GEAR_VISUALS[id]?.category ?? "accesorios";
+  return GEAR_VISUALS[id]?.category ?? equipmentOf(id)?.category ?? "accesorios";
 }
 
 export function gearImage(id, className = "org-gear__image") {
   const name = gearName(id);
+  if (!GEAR_VISUALS[id]) return gearIcon(id, className);
   const src = `./assets/equipment/${encodeURIComponent(id)}.svg`;
   return `<img class="${className}" src="${esc(src)}" alt="${esc(name)}" width="24" height="24" loading="lazy" decoding="async" data-gear-image="${esc(id)}">`;
 }
@@ -151,6 +153,9 @@ export function declaredInventory(state) {
   for (const item of Array.isArray(state.inventory) ? state.inventory : []) add(item);
   if (state.gearCatalog && typeof state.gearCatalog === "object") {
     for (const id of Object.keys(state.gearCatalog)) add(id);
+  }
+  for (const entry of EQUIPMENT_CATALOG) {
+    if (entry.source === "extension" && entry.engine.support !== "none") add(entry.id);
   }
   return ids;
 }
@@ -459,7 +464,8 @@ export function render(root, { state, navigate, update } = {}) {
   const friday = state.week[state.week.length - 1].day;
   const fridayProfileId = effectiveProfileId(state, friday);
   const inventory = declaredInventory(state);
-  const gym = Object.keys(state.gearCatalog ?? {});
+  const gym = [...ACTIVE_GYM_IDS, ...EQUIPMENT_CATALOG.filter((item) => item.source === "extension").map((item) => item.id)];
+  const catalogIds = [...new Set([...inventory, ...EQUIPMENT_CATALOG.map((item) => item.id)])];
   const scopeText = Array.isArray(state.gearToday)
     ? `Solo hoy: ${effectiveGear(state).map(gearName).join(" · ") || "sin equipo"}. El ${formatShortDay(friday)} sigue con ${state.profiles[fridayProfileId]?.name ?? fridayProfileId}.`
     : baseProfileId(state) !== "home"
@@ -505,7 +511,7 @@ export function render(root, { state, navigate, update } = {}) {
     <section class="org-card org-gym-catalog" aria-labelledby="org-gym-title">
       <div class="org-section-head">
         <h2 id="org-gym-title" class="org-card-title">Catálogo de gimnasio</h2>
-        <span class="org-chip">${gym.length} entradas de gimnasio</span>
+        <span class="org-chip">${catalogIds.length} piezas</span>
       </div>
       <div class="org-categories" role="group" aria-label="Categorías del catálogo">
         ${Object.entries(CATEGORY_LABELS)
@@ -516,17 +522,23 @@ export function render(root, { state, navigate, update } = {}) {
           .join("")}
       </div>
       <div class="org-inventory org-inventory--catalog">
-        ${inventory
-          .filter((id) => GEAR_VISUALS[id]?.category === ui.gearCategory)
+        ${catalogIds
+          .filter((id) => gearCategory(id) === ui.gearCategory)
           .sort(
             (a, b) =>
               Number(Boolean(GEAR_VISUALS[b]?.priority)) - Number(Boolean(GEAR_VISUALS[a]?.priority)) ||
               gearName(a).localeCompare(gearName(b), "es"),
           )
-          .map((id) => gearButton(state, id, true, { gym: Boolean(GEAR_VISUALS[id]?.gym) }))
+          .map((id) => {
+            const item = equipmentOf(id);
+            if (item?.source === "extension" && item.engine.support === "none") {
+              return `<div class="org-gear" data-catalog-only="${esc(id)}">${gearIcon(id)}<span class="org-gear__name">${esc(item.name)}</span><span class="org-gear__state">Solo catálogo</span></div>`;
+            }
+            return gearButton(state, id, true, { gym: Boolean(GEAR_VISUALS[id]?.gym || item?.source === "extension") });
+          })
           .join("")}
       </div>
-      <p class="org-note" data-role="catalog-note">Los IDs son los canónicos del prototipo. La ficha compartida de Freebuff debe reutilizarlos, no duplicarlos.</p>
+      <p class="org-note" data-role="catalog-note">Las piezas marcadas como Solo catálogo todavía no se usan para planificar.</p>
     </section>
 
     ${Array.isArray(state.gearToday)

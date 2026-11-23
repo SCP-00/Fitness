@@ -6,6 +6,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const phase = process.argv[2] === "antes" ? "antes" : "despues";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(here, "..");
+const evidenceDir = process.env.O3_EVIDENCE_DIR ? path.resolve(process.env.O3_EVIDENCE_DIR) : here;
+fs.mkdirSync(evidenceDir, { recursive: true });
 const baseUrl = process.env.O3_URL ?? "http://127.0.0.1:5303/";
 const entry =
   "C:/Users/andyh/Documents/Projects/FreeBody/Old/fitness-ecosystem/node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/index.mjs";
@@ -106,7 +108,7 @@ async function clickText(page, needle) {
 async function shot(page, name) {
   await page.evaluate(() => window.scrollTo(0, 0));
   await sleep(80);
-  const target = path.join(here, `acabado-${phase}-${name}.png`);
+  const target = path.join(evidenceDir, `acabado-${phase}-${name}.png`);
   await page.screenshot({ path: target });
   return target;
 }
@@ -216,7 +218,7 @@ async function runChecks(page, record, vp) {
 
   await goto(page, "medidas", "Antropometría");
   const tabs = await page.evaluate(() => [...document.querySelectorAll('[role="tab"]')].map((node) => node.textContent));
-  check(`${vp.tag} cuatro familias`, tabs.join("|") === "Perímetros|Pliegues|Anchuras|Composición", tabs.join("|"));
+  check(`${vp.tag} cuatro familias y composición`, tabs.join("|") === "Perímetros|Pliegues|Anchuras|Longitudes y básicas|Composición", tabs.join("|"));
   const quick = await page.evaluate(() => [...document.querySelectorAll("[data-quick-measure]")].map((node) => node.getAttribute("data-quick-measure")));
   check(`${vp.tag} cuatro medidas prioritarias`, quick.join("|") === "weight|waist|hips|arm", quick.join("|"));
 
@@ -289,6 +291,7 @@ async function runChecks(page, record, vp) {
   m = await metrics(page);
   check(`${vp.tag} hombro perímetro separado de biacromial`, m.text.includes("Perímetro de hombros") && m.text.includes("anchura biacromial"), m.text.slice(0, 360));
 
+  await page.locator('[data-tab="breadths"]').click();
   await page.locator('[data-zone-measure="biacromial"]').click();
   await sleep(100);
   m = await metrics(page);
@@ -347,7 +350,7 @@ try {
   server?.kill("SIGTERM");
 }
 
-const out = path.join(here, `acabado-seguimiento-${phase}.json`);
+const out = path.join(evidenceDir, `acabado-seguimiento-${phase}.json`);
 fs.writeFileSync(out, JSON.stringify(results, null, 2));
 for (const vp of results.viewports) {
   const passed = vp.checks.filter((item) => item.ok).length;

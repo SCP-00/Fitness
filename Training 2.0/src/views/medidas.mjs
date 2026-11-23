@@ -1,11 +1,8 @@
+import { COMPOSITION_ESTIMATES, MEASUREMENT_CATALOG, PRIORITY_MEASUREMENT_IDS, storageIdFor } from "../domain/measurement-catalog.mjs";
 import {
   button,
   el,
   fmt,
-  lengthUnit,
-  lengthValue,
-  loadUnit,
-  loadValue,
   shortDate,
   trackingUI,
   usesImperial,
@@ -15,30 +12,46 @@ const tabs = [
   { id: "perimeters", label: "Perímetros" },
   { id: "skinfolds", label: "Pliegues" },
   { id: "breadths", label: "Anchuras" },
+  { id: "lengths", label: "Longitudes y básicas" },
   { id: "composition", label: "Composición" },
 ];
 
-const priorityIds = ["weight", "waist", "hips", "arm"];
+const priorityIds = PRIORITY_MEASUREMENT_IDS.map((id) => id === "biceps" ? "arm" : id);
+const families = { perimeter: "perimeters", breadth: "breadths", skinfold: "skinfolds", length: "lengths" };
+const instruments = { tape: "Cinta métrica", anthropometer: "Antropómetro", caliper: "Calibre", scale: "Báscula", stadiometer: "Estadiómetro" };
 
-const measures = [
-  { id: "weight", label: "Peso corporal", type: "weight", family: "composition", priority: true, allowWithoutGuide: true, guideStatus: " Medida básica sin guía en el paquete revisado" },
-  { id: "waist", label: "Cintura", type: "waist", family: "perimeters", priority: true, figure: "waist", guideStatus: "Guía revisada · marcas para localizar el punto" },
-  { id: "hips", label: "Cadera", type: "hips", family: "perimeters", priority: true, guideStatus: "Guía pendiente de validación" },
-  { id: "arm", label: "Brazo relajado", type: "arm", family: "perimeters", priority: true, figure: "arm", guideStatus: "Guía revisada · esquema propio" },
-  { id: "chest", label: "Pecho", type: "chest", family: "perimeters", guideStatus: "Guía pendiente de validación" },
-  { id: "neck", label: "Cuello", type: "neck", family: "perimeters", guideStatus: "Guía pendiente de validación" },
-  { id: "thigh", label: "Muslo", type: "thigh", family: "perimeters", guideStatus: "Guía pendiente de validación" },
-  { id: "calf", label: "Pantorrilla", type: "calf", family: "perimeters", guideStatus: "Guía pendiente de validación" },
-  { id: "shoulders", label: "Perímetro de hombros", type: "shoulders", family: "perimeters", guideStatus: "Guía pendiente de validación", notes: "Perímetro de hombros: cinta alrededor de los deltoides. No equivale a la anchura biacromial, que es un diámetro óseo de la familia Anchuras." },
-  { id: "biacromial", label: "Anchura biacromial", type: "biacromial", family: "perimeters", guideStatus: "Guía pendiente de validación", notes: "Anchura biacromial: distancia entre acromions con calibrador. Es una anchura, no el perímetro de hombros." },
-];
+const measures = MEASUREMENT_CATALOG.map((entry) => {
+  const figure = entry.id === "waist" ? "waist" : entry.id === "biceps" ? "arm" : null;
+  return {
+    id: entry.id === "biceps" ? "arm" : entry.id,
+    type: entry.id,
+    label: entry.id === "shoulders" ? "Perímetro de hombros" : entry.id === "biacromial" ? "Anchura biacromial" : entry.label,
+    family: families[entry.family],
+    unit: entry.unit,
+    sides: entry.sides,
+    figure,
+    methodLabel: (entry.family === "skinfold" ? "Plicómetro" : instruments[entry.method]) ?? "Lectura manual",
+    guideStatus: figure ? "Guía revisada" : "Guía visual pendiente",
+    notes: entry.id === "shoulders"
+      ? "La guía del perímetro está pendiente. La anchura biacromial se consulta en la pestaña Anchuras."
+      : entry.guide.note ?? entry.note,
+  };
+});
 
 const methods = {
   weight: ["Báscula · misma hora y condiciones", "Otro método documentado"],
   waist: ["F3/Navy", "Otro método documentado"],
-  arm: ["BodyLab · brazo relajado", "Otro método documentado"],
+  biceps: ["BodyLab · brazo relajado", "Otro método documentado"],
   hips: ["Cinta horizontal · punto más ancho", "Otro método documentado"],
 };
+
+function methodsFor(measure) {
+  return methods[measure.type] ?? [measure.methodLabel, "Otro método documentado"];
+}
+
+function storedType(state, measure) {
+  return storageIdFor(measure.type, trackingUI(state).measures.sides?.[measure.id]);
+}
 
 function parseDecimal(raw) {
   const normalized = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
@@ -49,7 +62,7 @@ function parseDecimal(raw) {
 
 function latest(type, state) {
   return [...(state.measurements ?? [])]
-    .filter((row) => row.type === type)
+    .filter((row) => row.type === type || (type === "biceps" && row.type === "arm"))
     .sort((a, b) => String(a.day).localeCompare(String(b.day)));
 }
 
@@ -58,25 +71,26 @@ function measureById(id) {
 }
 
 function unitOptions(state, measure) {
-  if (measure.type === "weight") return usesImperial(state) ? ["lb", "kg"] : ["kg", "lb"];
-  return usesImperial(state) ? ["in", "cm"] : ["cm", "in"];
+  const units = measure.unit === "kg" ? ["kg", "lb"] : [measure.unit, "in"];
+  return usesImperial(state) ? units.reverse() : units;
+}
+
+function factorToBase(measure, unit) {
+  if (unit === "lb") return 1 / 2.2046226218;
+  if (unit === "in") return measure.unit === "mm" ? 25.4 : 2.54;
+  return 1;
 }
 
 function toBase(measure, value, unit) {
-  if (measure.type === "weight") return unit === "lb" ? value / 2.2046226218 : value;
-  return unit === "in" ? value * 2.54 : value;
-}
-
-function fromBase(state, measure, value) {
-  return measure.type === "weight" ? loadValue(state, value) : lengthValue(state, value);
-}
-
-function baseUnit(measure) {
-  return measure.type === "weight" ? "kg" : "cm";
+  return value * factorToBase(measure, unit);
 }
 
 function displayUnit(state, measure) {
-  return measure.type === "weight" ? loadUnit(state) : lengthUnit(state);
+  return unitOptions(state, measure)[0];
+}
+
+function fromBase(state, measure, value, unit = displayUnit(state, measure)) {
+  return value / factorToBase(measure, unit);
 }
 
 function measureText(state, measure, value) {
@@ -85,21 +99,21 @@ function measureText(state, measure, value) {
 
 function draftFor(state, measure) {
   const ui = trackingUI(state).measures;
-  const existing = ui.drafts[measure.id];
+  const type = storedType(state, measure);
+  const existing = ui.drafts[type];
   if (existing) return existing;
-  const rows = latest(measure.type, state);
-  const last = rows.at(-1);
+  const last = latest(type, state).at(-1);
   const units = unitOptions(state, measure);
-  const initialValue = measure.id === "weight" ? "84,0" : measure.id === "waist" ? "84,5" : "";
+  const unit = units.includes(last?.unit) ? last.unit : units[0];
   const draft = {
-    value: last ? String(fromBase(state, measure, last.value)).replace(".", ",") : initialValue,
-    unit: last?.unit ?? units[0],
-    method: last?.method ?? methods[measure.type]?.[0] ?? "F3/Navy",
+    value: last ? String(fromBase(state, measure, last.value, unit)).replace(".", ",") : "",
+    unit,
+    method: last?.method ?? methodsFor(measure)[0],
     day: last?.day ?? state.today,
     editingId: last?.id ?? null,
     addingNew: false,
   };
-  ui.drafts[measure.id] = draft;
+  ui.drafts[type] = draft;
   return draft;
 }
 
@@ -245,7 +259,14 @@ function formCard(state, ctx, measure) {
   }
   unitSelect.addEventListener("change", () =>
     ctx.update((next) => {
-      draftFor(next, measure).unit = unitSelect.value;
+      const current = draftFor(next, measure);
+      const value = parseDecimal(current.value);
+      if (value !== null) {
+        const converted = fromBase(next, measure, toBase(measure, value, current.unit), unitSelect.value);
+        current.value = String(Number(converted.toFixed(6))).replace(".", ",");
+        valueInput.value = current.value;
+      }
+      current.unit = unitSelect.value;
     }, { redraw: false }),
   );
   unitField.append(unitSelect);
@@ -254,7 +275,7 @@ function formCard(state, ctx, measure) {
   methodField.append(el("span", "st-label", "Método"));
   const methodSelect = el("select", "st-select");
   methodSelect.name = "method";
-  for (const method of methods[measure.type] ?? ["F3/Navy"]) {
+  for (const method of methodsFor(measure)) {
     const option = el("option", null, method);
     option.value = method;
     option.selected = draft.method === method;
@@ -285,7 +306,7 @@ function formCard(state, ctx, measure) {
     el(
       "p",
       "st-note",
-      `Fecha base: ${draft.day || "sin fecha"} · Unidad elegida: ${unitSelect.value}. Los datos compartidos se guardan en ${baseUnit(measure)}; la interfaz puede mostrar otra unidad sin cambiar la medición.`,
+      `Fecha base: ${draft.day || "sin fecha"} · Unidad elegida: ${unitSelect.value}. Los datos compartidos se guardan en ${measure.unit}; la interfaz puede mostrar otra unidad sin cambiar la medición.`,
     ),
   );
 
@@ -303,7 +324,7 @@ function formCard(state, ctx, measure) {
     "st-btn st-btn-small r2-guide-toggle",
   );
   guideToggle.dataset.guideToggle = "true";
-  actions.append(guideToggle);
+  if (measure.figure) actions.append(guideToggle);
   actions.append(
     button("Añadir nueva lectura", () =>
       ctx.update((next) => {
@@ -316,7 +337,7 @@ function formCard(state, ctx, measure) {
 
   card.addEventListener("submit", (event) => {
     event.preventDefault();
-    const current = draftFor(state, measure);
+    const current = { ...draftFor(state, measure), value: valueInput.value, day: dayInput.value };
     const value = parseDecimal(current.value);
     if (value === null || !/^\d{4}-\d{2}-\d{2}$/.test(current.day || "")) {
       ctx.update((next) => {
@@ -326,12 +347,13 @@ function formCard(state, ctx, measure) {
     }
     const baseValue = toBase(measure, value, current.unit);
     ctx.update((next) => {
-      const rows = latest(measure.type, next);
+      const type = storedType(next, measure);
+      const rows = latest(type, next);
       const targetId = current.addingNew ? null : current.editingId ?? rows.at(-1)?.id ?? null;
       const existing = rows.find((row) => row.id === targetId);
       const record = {
-        id: existing?.id ?? `r2-${measure.type}-${Date.now()}`,
-        type: measure.type,
+        id: existing?.id ?? `r2-${type}-${Date.now()}`,
+        type,
         day: current.day,
         value: baseValue,
         unit: current.unit,
@@ -342,8 +364,8 @@ function formCard(state, ctx, measure) {
       const nextDraft = draftFor(next, measure);
       nextDraft.editingId = record.id;
       nextDraft.addingNew = false;
-      nextDraft.value = String(fromBase(next, measure, baseValue)).replace(".", ",");
-      const supported = latest(measure.type, next).length >= 2;
+      nextDraft.value = String(fromBase(next, measure, baseValue, current.unit)).replace(".", ",");
+      const supported = latest(type, next).length >= 2;
       trackingUI(next).measures.message = `Guardado: ${fmt(value)} ${current.unit} · ${current.method} · ${current.day}. Sin duplicados.${supported ? " Segunda lectura respaldada." : ""}`;
     });
   });
@@ -355,7 +377,7 @@ function formCard(state, ctx, measure) {
 
 function evolutionCard(state, ctx, measure) {
   const card = el("div", "st-card r2-evolution");
-  const series = latest(measure.type, state);
+  const series = latest(storedType(state, measure), state);
   card.append(el("h2", "st-card-title", `Evolución de ${measure.label.toLowerCase()}`));
   if (series.length < 2) {
     card.append(el("p", "st-note", "Con una sola lectura no hay comparación: no se dibuja una curva de ceros."));
@@ -365,22 +387,23 @@ function evolutionCard(state, ctx, measure) {
   const last = series.at(-1);
   const delta = last.value - first.value;
   const sameMethod = first.method === last.method;
-  const sameUnit = first.unit === last.unit;
   card.append(
     el(
       "p",
       "st-conclusion",
-      `${shortDate(first.day)}: ${measureText(state, measure, first.value)} → ${shortDate(last.day)}: ${measureText(state, measure, last.value)}. ${delta >= 0 ? "+" : "−"}${fmt(fromBase(state, measure, Math.abs(delta)))} ${displayUnit(state, measure)}`,
+      `${shortDate(first.day)}: ${measureText(state, measure, first.value)} → ${shortDate(last.day)}: ${measureText(state, measure, last.value)}.${sameMethod ? ` ${delta >= 0 ? "+" : "−"}${fmt(fromBase(state, measure, Math.abs(delta)))} ${displayUnit(state, measure)}` : ""}`,
     ),
   );
   card.append(
     el(
       "p",
-      sameMethod && sameUnit ? "st-note st-highlight" : "st-note st-warn",
+      sameMethod ? "st-note st-highlight" : "st-note st-warn",
       `Unidad: ${first.unit} → ${last.unit} · método: ${first.method} → ${last.method}. ${
-        sameMethod && sameUnit
-          ? "Misma unidad y método: la comparación es válida."
-          : "Unidad o método distintos: la comparación no es válida sin convertir o repetir la medición."
+        sameMethod
+          ? first.unit === last.unit
+            ? "Misma unidad y método: la comparación es válida."
+            : `Las lecturas se comparan en ${displayUnit(state, measure)} con el mismo método.`
+          : "Métodos distintos: se muestran las lecturas sin calcular el cambio."
       }`,
     ),
   );
@@ -422,6 +445,7 @@ function priorityStrip(state, ctx) {
       ctx.update((draft) => {
         const next = trackingUI(draft).measures;
         next.openId = item.id;
+        next.tab = item.family;
         next.message = "";
         next.revealGuide = true;
         next.guideOpen = true;
@@ -436,11 +460,11 @@ function priorityStrip(state, ctx) {
   return wrap;
 }
 
-function perimetersPanel(root, ctx) {
+function measurementsPanel(root, ctx) {
   const state = ctx.state;
   const ui = trackingUI(state).measures;
-  const measure = measureById(ui.openId);
-  const catalog = measures.filter((entry) => entry.family === "perimeters");
+  const catalog = measures.filter((entry) => entry.family === ui.tab);
+  const measure = catalog.find((entry) => entry.id === ui.openId) ?? catalog[0];
   const query = (ui.search ?? "").trim().toLocaleLowerCase("es");
   const chips = el("div", "st-zones");
   for (const item of catalog.filter((entry) => !query || entry.label.toLocaleLowerCase("es").includes(query))) {
@@ -470,11 +494,13 @@ function perimetersPanel(root, ctx) {
   searchInput.value = ui.search ?? "";
   searchInput.placeholder = "cintura, hombros, brazo…";
   searchInput.dataset.measureSearch = "true";
-  searchInput.addEventListener("input", () =>
+  searchInput.addEventListener("input", () => {
     ctx.update((draft) => {
-      trackingUI(draft).measures.search = searchInput.value;
-    }),
-  );
+      const next = trackingUI(draft).measures;
+      next.search = searchInput.value;
+      next.searchSelection = searchInput.selectionStart;
+    });
+  });
   searchField.append(searchInput);
 
   root.append(
@@ -487,17 +513,6 @@ function perimetersPanel(root, ctx) {
     ),
   );
 
-  if (!measure.figure && !measure.allowWithoutGuide) {
-    root.append(
-      pendingCard(`Guía pendiente de ${measure.label}`, [
-        measure.notes ?? "No hay una ilustración revisada para este protocolo en esta ronda.",
-        "No se muestra ninguna imagen pendiente como válida ni se dibuja una curva de demostración.",
-        "La ficha permanece accesible como catálogo hasta revisar su punto anatómico y su método.",
-      ]),
-    );
-    return;
-  }
-
   const open = el("section", "st-stack r2-measure-open");
   open.dataset.measureOpen = measure.id;
   if (measure.figure) {
@@ -509,10 +524,25 @@ function perimetersPanel(root, ctx) {
   } else {
     open.append(
       pendingCard(`Guía pendiente de ${measure.label}`, [
-        "Puedes registrar el valor, pero esta ronda no incluye una ilustración revisada para la báscula.",
-        "Usa la misma hora, la misma báscula y la misma ropa para que la tendencia sea comparable.",
+        measure.notes ?? "Esta ficha aún no tiene una ilustración revisada. Puedes guardar una lectura que ya tengas.",
       ]),
     );
+  }
+  if (measure.sides === "bilateral") {
+    const controls = el("div", "st-controls");
+    controls.setAttribute("role", "group");
+    controls.setAttribute("aria-label", "Lado de la medición");
+    for (const [side, label] of [["", "Sin especificar"], ["left", "Izquierda"], ["right", "Derecha"]]) {
+      const node = button(label, () => ctx.update((draft) => {
+        const ui = trackingUI(draft).measures;
+        ui.sides ??= {};
+        ui.sides[measure.id] = side;
+        ui.message = "";
+      }), "st-btn");
+      node.setAttribute("aria-pressed", String((ui.sides?.[measure.id] ?? "") === side));
+      controls.append(node);
+    }
+    open.append(controls);
   }
   open.append(formCard(state, ctx, measure), evolutionCard(state, ctx, measure));
   root.append(open);
@@ -526,7 +556,7 @@ export function render(root, ctx) {
     el(
       "p",
       "st-sub",
-      "Cuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.",
+      "Selecciona una medida para registrar su valor y consultar su evolución.",
     ),
   );
 
@@ -562,38 +592,20 @@ export function render(root, ctx) {
   panel.id = "st-panel";
   panel.setAttribute("role", "tabpanel");
   panel.setAttribute("aria-labelledby", "st-tabs");
-  switch (ui.tab) {
-    case "skinfolds":
-      panel.append(
-        pendingCard("Pliegues: pendiente de validación", [
-          "F2 exige plicómetro: no es un recurso de cinta métrica ni de casa.",
-          "Sitios del protocolo: tríceps, subescapular, suprailiaco, abdominal, pecho y muslo; sus figuras no están aprobadas en esta ronda.",
-          "No se muestra un porcentaje de grasa individual: el error individual de los pliegues es grande.",
-        ]),
-      );
-      break;
-    case "breadths":
-      panel.append(
-        pendingCard("Anchuras: pendiente de validación", [
-          "Diámetros óseos: biacromial, biiliaco, bicéfalo, biepicondíleo, rotuliano y bimaleolar.",
-          "Son anclajes estables frente a la grasa, pero no hay figuras validadas ni valores de demostración.",
-          "No se presenta ninguna anchura como aprobada hasta revisar su guía.",
-        ]),
-      );
-      break;
-    case "composition":
-      panel.append(
-        pendingCard("Composición: pendiente de validación", [
-          "F3 Navy: estimación con error publicado de ±3,5 % frente a pesaje hidrostático.",
-          "F2 pliegues: error individual grande; válido para grupos, no para afirmar el %grasa de una persona.",
-          "Esta demo no calcula ni muestra un %grasa individual.",
-        ]),
-      );
-      break;
-    default:
-      perimetersPanel(panel, ctx);
+  if (ui.tab === "composition") {
+    panel.append(pendingCard("Estimaciones de composición", COMPOSITION_ESTIMATES.map(
+      (entry) => `${entry.label} (${entry.unit}). ${entry.note}`,
+    )));
+  } else {
+    measurementsPanel(panel, ctx);
   }
   root.append(panel);
+  if (ui.searchSelection != null) {
+    const input = root.querySelector("[data-measure-search]");
+    input?.focus({ preventScroll: true });
+    input?.setSelectionRange(ui.searchSelection, ui.searchSelection);
+    delete ui.searchSelection;
+  }
   if (ui.revealGuide) {
     ui.revealGuide = false;
     setTimeout(() => document.querySelector(".r2-guide-figure")?.scrollIntoView({ block: "center" }), 0);

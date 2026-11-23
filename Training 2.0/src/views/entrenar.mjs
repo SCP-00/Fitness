@@ -1,3 +1,6 @@
+import { EXERCISE_PARTICIPATION } from "../state/exercise-participation.mjs";
+import { rolesFromInvolvement, muscleExposure, EFFORT_LABELS } from "../domain/muscle-exposure.mjs";
+import { exposureSetsFromState } from "../domain/exposure-records.mjs";
 /**
  * Training 2.0 — active session surface (table + shared ZEN logic).
  *
@@ -92,6 +95,7 @@ export function ensureCatalogFixtures(state) {
     if (fields.demoUnilateral && current.demoUnilateral === undefined) {
       current.demoUnilateral = { ...fields.demoUnilateral };
     }
+    if (EXERCISE_PARTICIPATION[id]) current.muscles ??= EXERCISE_PARTICIPATION[id];
     state.exercises[id] = current;
   }
 }
@@ -2199,6 +2203,7 @@ const MAP_REGIONS = Object.freeze([
   { key: "abs", label: "Abdomen", view: "front", shape: '<rect x="20" y="45" width="24" height="33" rx="6"/>' },
   { key: "obliques", label: "Oblicuos", view: "front", shape: '<rect x="14" y="50" width="7" height="26" rx="3"/><rect x="43" y="50" width="7" height="26" rx="3"/>' },
   { key: "quads", label: "Cuádriceps", view: "front", shape: '<rect x="16" y="82" width="13" height="42" rx="6"/><rect x="35" y="82" width="13" height="42" rx="6"/>' },
+  { key: "adductors", label: "Aductores", view: "front", shape: '<path d="M27 87h9l-4 31h-2z"/>' },
   { key: "calves", label: "Gemelos", view: "front", shape: '<rect x="18" y="126" width="10" height="30" rx="5"/><rect x="36" y="126" width="10" height="30" rx="5"/>' },
   { key: "back", label: "Espalda alta", view: "back", shape: '<rect x="14" y="20" width="36" height="24" rx="7"/>' },
   { key: "rear-delts", label: "Hombros posteriores", view: "back", shape: '<ellipse cx="9" cy="26" rx="8" ry="12"/><ellipse cx="55" cy="26" rx="8" ry="12"/>' },
@@ -2213,6 +2218,19 @@ const REGION_ALIASES = Object.freeze({
   "5": "forearms", "6": "abs", "7": "obliques", "8": "quads",
   "9": "hamstrings", "10": "glutes", "11": "calves", "12": "back",
   "13": "lower-back",
+  chest_upper: "chest", chest_lower: "chest",
+  anterior_deltoid: "front-delts", lateral_deltoid: "front-delts",
+  posterior_deltoid: "rear-delts",
+  triceps_long: "triceps", triceps_lateral: "triceps", triceps_medial: "triceps",
+  biceps_long: "biceps", biceps_short: "biceps", brachialis: "biceps",
+  forearm_flexors: "forearms", forearm_extensors: "forearms", brachioradialis: "forearms",
+  rectus_abdominis: "abs",
+  rectus_femoris: "quads", vastus_lateralis: "quads", vastus_medialis: "quads", vastus_intermedius: "quads", quadriceps: "quads",
+  biceps_femoris: "hamstrings", semitendinosus: "hamstrings", semimembranosus: "hamstrings",
+  gluteus_maximus: "glutes", gluteus_medius: "glutes", gluteus_minimus: "glutes",
+  gastrocnemius: "calves", soleus: "calves",
+  lats_upper: "back", lats_mid: "back", lats_lower: "back", latissimus_dorsi: "back", trapezius_upper: "back", trapezius_middle: "back", trapezius_lower: "back", rhomboids: "back", teres_major: "back",
+  erector_spinae: "lower-back",
 });
 
 function regionKey(value) {
@@ -2222,16 +2240,19 @@ function regionKey(value) {
 
 function participationFor(state) {
   const exercise = state?.exercises?.[state?.session?.exerciseId];
-  const muscles = exercise?.muscles ?? exercise?.muscleParticipation ?? null;
+  const involvement = exercise?.muscles ?? exercise?.muscleParticipation ?? null;
+  const roles = Array.isArray(involvement) ? rolesFromInvolvement(involvement) : involvement;
+  const muscles = roles && { ...roles, stabilizers: roles.stabilization ?? roles.stabilizers };
   if (!muscles || typeof muscles !== "object") return null;
   const categories = ["primary", "secondary", "stabilizers"];
   const supported = categories.some((key) => Array.isArray(muscles[key]) && muscles[key].length > 0);
   if (!supported) return null;
-  return {
-    primary: (muscles.primary ?? []).map(regionKey),
-    secondary: (muscles.secondary ?? []).map(regionKey),
-    stabilizers: (muscles.stabilizers ?? []).map(regionKey),
-  };
+  const primary = [...new Set((muscles.primary ?? []).map(regionKey))];
+  const secondary = [...new Set((muscles.secondary ?? []).map(regionKey))].filter((region) => !primary.includes(region));
+  const stabilizers = [...new Set((muscles.stabilizers ?? []).map(regionKey))].filter(
+    (region) => !primary.includes(region) && !secondary.includes(region),
+  );
+  return { primary, secondary, stabilizers };
 }
 
 function buildExerciseMedia(exerciseId) {
@@ -2277,7 +2298,7 @@ export function buildTechnique(state) {
   aside.append(buildExerciseMedia(exerciseId));
 
   const roleNames = (keys) =>
-    keys.map((key) => MAP_REGIONS.find((region) => region.key === key)?.label ?? key).join(", ");
+    [...new Set(keys)].map((key) => MAP_REGIONS.find((region) => region.key === key)?.label ?? key).join(", ");
   const participationRows = [
     ["Principal", participation?.primary ?? []],
     ["Secundaria", participation?.secondary ?? []],
@@ -2294,6 +2315,19 @@ export function buildTechnique(state) {
   );
   effortLegend.dataset.testid = "effort-legend";
   aside.append(effortLegend);
+  const input = exposureSetsFromState(state, { period: { from: state.today, to: state.today } });
+  const exposure = muscleExposure({ ...input, sets: input.sets.filter((set) => set.exerciseId === exerciseId) });
+  const effortSummary = element("p", "technique-note");
+  effortSummary.dataset.testid = "recorded-effort-summary";
+  const sides = exposure.byExercise[0]?.bySide;
+  effortSummary.textContent = sides && exposure.totals.recordedSets
+    ? [["both", "Serie"], ["left", "Izquierda"], ["right", "Derecha"]]
+        .filter(([side]) => sides[side]?.registeredSets)
+        .map(([side, label]) => `${label}: ${Object.entries(sides[side].effort)
+          .filter(([, count]) => count > 0)
+          .map(([effort, count]) => `${EFFORT_LABELS[effort]} ${count}`).join(", ")}`).join(" · ")
+    : "Todavía no hay esfuerzo registrado para este ejercicio hoy.";
+  aside.append(effortSummary);
 
   const figure = element("div", "muscle-map");
   figure.setAttribute("role", "img");
@@ -2309,7 +2343,7 @@ export function buildTechnique(state) {
     image.alt = "Mapa de regiones musculares del catálogo";
     figure.append(image);
   } else {
-    const parts = MAP_REGIONS.map((region) => {
+    const parts = (view) => MAP_REGIONS.filter((region) => region.view === view).map((region) => {
       const role = participation?.primary.includes(region.key)
         ? "primary"
         : participation?.secondary.includes(region.key)
@@ -2319,7 +2353,8 @@ export function buildTechnique(state) {
             : "none";
       return `<g class="map-region" data-region="${region.key}" data-participation="${role}"><title>${escapeHtml(region.label)}</title>${region.shape}</g>`;
     }).join("");
-    figure.innerHTML = `<svg viewBox="0 0 64 166" aria-hidden="true" focusable="false"><g class="map-outline"><rect x="14" y="18" width="36" height="60" rx="14"/><rect x="16" y="80" width="32" height="82" rx="12"/></g>${parts}</svg>`;
+    const outline = '<g class="map-outline"><rect x="14" y="18" width="36" height="60" rx="14"/><rect x="16" y="80" width="32" height="82" rx="12"/></g>';
+    figure.innerHTML = `<svg viewBox="0 0 148 170" aria-hidden="true" focusable="false"><g transform="translate(5 0)">${outline}${parts("front")}</g><g transform="translate(79 0)">${outline}${parts("back")}</g></svg>`;
   }
   aside.append(figure);
 
