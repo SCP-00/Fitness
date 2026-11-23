@@ -95,7 +95,7 @@
 .sets-table caption {
   padding-block-end: .6rem;
   color: var(--muted);
-  font-size: .75rem;
+  font-size: .875rem;
   font-weight: 700;
   letter-spacing: .04em;
   text-align: left;
@@ -106,7 +106,7 @@
   padding: .4rem .35rem;
   border-bottom: 1px solid var(--edge);
   color: var(--muted);
-  font-size: .6875rem;
+  font-size: .875rem;
   font-weight: 700;
   text-align: left;
   text-transform: uppercase;
@@ -138,7 +138,8 @@
 }
 
 .sets-table tbody tr[data-next="true"] {
-  background: rgba(245, 161, 107, .05);
+  background: rgba(245, 161, 107, .08);
+  box-shadow: inset 3px 0 0 var(--copper);
 }
 
 .set-index {
@@ -152,14 +153,14 @@
 .previous-values {
   display: block;
   color: var(--muted);
-  font-size: .75rem;
+  font-size: .875rem;
   overflow-wrap: anywhere;
 }
 
 .row-status {
   display: block;
   margin-block-start: .3rem;
-  font-size: .75rem;
+  font-size: .875rem;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -182,9 +183,9 @@
   padding: .25rem .35rem;
   border: 1px solid var(--copper);
   border-radius: .4rem;
-  background: rgba(245, 161, 107, .1);
+  background: rgba(245, 161, 107, .14);
   color: var(--copper);
-  font-size: .7rem;
+  font-size: .875rem;
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -205,15 +206,33 @@
   line-height: 1.25;
 }
 
+.field-row {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.unit-badge {
+  position: absolute;
+  inset-inline-end: .55rem;
+  top: 50%;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 700;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
 .numeric-input {
   width: 100%;
   min-width: 0;
   min-height: 2.75rem;
-  padding: .45rem .5rem;
+  padding: .45rem 2.6rem .45rem .5rem;
   border: 1px solid var(--edge);
   border-radius: .4rem;
   background: var(--canvas);
   color: var(--ink);
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -225,7 +244,7 @@
   display: block;
   margin-block-start: .2rem;
   color: var(--muted);
-  font-size: .6875rem;
+  font-size: .875rem;
 }
 
 .effort-selector {
@@ -241,7 +260,7 @@
   border-radius: .45rem;
   background: transparent;
   color: var(--muted);
-  font-size: .6875rem;
+  font-size: 1rem;
   line-height: 1.15;
   cursor: pointer;
   overflow-wrap: anywhere;
@@ -263,12 +282,12 @@
 .complete-button {
   min-height: 2.75rem;
   padding: .35rem .5rem;
-  font-size: .8125rem;
+  font-size: 1rem;
 }
 
 .row-action {
   min-height: 2.75rem;
-  font-size: .75rem;
+  font-size: .875rem;
 }
 
 /* Descanso y temporizador compartido. */
@@ -456,6 +475,44 @@
   top: 1rem;
 }
 
+.exercise-media-card {
+  margin: 0 0 .75rem;
+  padding: .4rem;
+  border: 1px solid var(--edge);
+  border-radius: .6rem;
+  background: var(--canvas);
+}
+
+.exercise-media-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 850 / 567;
+  border-radius: .4rem;
+  object-fit: cover;
+}
+
+.exercise-media-caption,
+.exercise-media-missing,
+.participation-summary,
+.effort-legend {
+  margin: .5rem 0;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.exercise-media-missing {
+  padding: .55rem .65rem;
+  border: 1px dashed var(--copper);
+  border-radius: .5rem;
+}
+
+.exercise-media-missing strong { color: var(--ink); }
+.participation-summary { color: var(--ink); font-weight: 700; }
+.effort-legend { border-inline-start: 3px solid var(--copper); padding-inline-start: .65rem; }
+
 .muscle-map {
   margin-block: .6rem;
   padding: .4rem;
@@ -624,9 +681,13 @@
   }
 
   .effort-option,
+  .training-shell .action.action-primary {
+    font-size: 1rem;
+  }
+
   .row-action,
-  .action {
-    font-size: .6875rem;
+  .training-shell .action {
+    font-size: .875rem;
   }
 }
 
@@ -743,7 +804,7 @@
 .side-last {
   margin: 0;
   color: var(--muted);
-  font-size: .75rem;
+  font-size: .875rem;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -763,7 +824,7 @@
 
 .side-field-caption {
   color: var(--muted);
-  font-size: .6875rem;
+  font-size: .875rem;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -783,11 +844,11 @@
 
 .unilateral-count {
   color: var(--muted);
-  font-size: .75rem;
+  font-size: .875rem;
 }
 
 .unilateral-round-status {
-  font-size: .75rem;
+  font-size: .875rem;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -849,14 +910,14 @@
 .training-header .announcement:empty { min-height: 0; }
 
 .training-shell .effort-option {
-  font-size: .875rem;
-  min-height: 40px;
+  font-size: 1rem;
+  min-height: 44px;
   overflow-wrap: normal;
   word-break: normal;
 }
 @media (min-width: 1001px) {
   .training-layout { grid-template-columns: minmax(0, 1fr) minmax(260px, 300px); }
-  .sets-table thead th { font-size: .75rem; }
+  .sets-table thead th { font-size: .875rem; }
   .sets-table thead th[data-col="previous"] { width: auto; }
   .sets-table thead th[data-col="weight"] { width: 12%; }
   .sets-table thead th[data-col="reps"] { width: 9%; }

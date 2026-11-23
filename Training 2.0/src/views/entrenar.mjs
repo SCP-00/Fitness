@@ -11,6 +11,7 @@ import {
   proposeSetCountChange,
   resolveSetCountChange,
 } from "../domain/next-set.ts";
+import { exerciseMedia, exerciseMediaGap } from "../../assets/exercises/manifest.mjs";
 
 /** Event emitted by UI1 when the effective equipment changes. */
 export const SESSION_EVENT = "training2:equipmentchange";
@@ -1124,9 +1125,13 @@ function inputWithSuggestion(number, field, values, context, config) {
   input.setAttribute("aria-label", label);
   if (testid) input.dataset.testid = testid;
 
+  const fieldRow = element("span", "field-row");
+  const unitBadge = element("span", "unit-badge", unit);
+  unitBadge.setAttribute("aria-hidden", "true");
+  fieldRow.append(input, unitBadge);
   const note = element("span", "field-note", config.note ?? "");
   note.dataset.role = `${field}-note`;
-  cell.append(input, note);
+  cell.append(fieldRow, note);
 
   input.addEventListener("input", () => {
     const nextDraft = ensureDraft(number, {
@@ -1372,10 +1377,18 @@ function buildSideEffortSelector(round, side, effort, context) {
 }
 
 function sideInput(context, round, side, draft, config) {
-  const { role, caption, value, unit, field, note } = config;
+  const { role, caption, value, unit, field, note, chipText, testid } = config;
   const cell = element("label", "side-field");
   cell.dataset.manual = String(Boolean(draft.manual?.[field]));
   cell.append(element("span", "side-field-caption", caption));
+  if (chipText) {
+    const chip = element("span", "suggestion-chip");
+    chip.dataset.testid = testid;
+    chip.dataset.source = "demo";
+    chip.append(element("span", "suggestion-arrow", "↳"));
+    chip.append(element("span", "suggestion-text", chipText));
+    cell.append(chip);
+  }
   const input = element("input", "numeric-input");
   input.type = "number";
   input.inputMode = field === "weightKg" ? "decimal" : "numeric";
@@ -1387,9 +1400,13 @@ function sideInput(context, round, side, draft, config) {
   input.dataset.side = side;
   input.dataset.focus = `${role}-${focusKey(round.round, side)}`;
   input.setAttribute("aria-label", `${caption} del lado ${SIDE_LABELS[side]}, ronda ${round.round}`);
+  const fieldRow = element("span", "field-row");
+  const unitBadge = element("span", "unit-badge", unit);
+  unitBadge.setAttribute("aria-hidden", "true");
+  fieldRow.append(input, unitBadge);
   const footnote = element("span", "field-note", note ?? "");
   footnote.dataset.role = `${role}-note`;
-  cell.append(input, footnote);
+  cell.append(fieldRow, footnote);
 
   input.addEventListener("input", () => {
     const current = ensureSideDraft(context.state, round.round, side, draft);
@@ -1636,14 +1653,13 @@ function buildSidePanel(context, round, side) {
   last.dataset.role = "side-last";
   panel.append(last);
 
-  if (proposal.last && proposal.editable.amount !== proposal.last.amount) {
-    const unit = info.amountKind === "seconds" ? "s" : "rep";
-    const chip = element("span", "suggestion-chip");
-    chip.dataset.testid = `suggestion-${info.amountKind}-${round.round}-${side}`;
-    chip.append(element("span", "suggestion-arrow", "↳"));
-    chip.append(element("span", "suggestion-text", `${proposal.last.amount} → ${proposal.editable.amount} ${unit} · demo`));
-    panel.append(chip);
-  }
+  const amountUnit = info.amountKind === "seconds" ? "s" : "rep";
+  const weightChipText = proposal.last && proposal.last.weightKg !== null && proposal.editable.weightKg !== null && proposal.last.weightKg !== proposal.editable.weightKg
+    ? `${weightLabel(proposal.last.weightKg)} → ${weightLabel(proposal.editable.weightKg)} · demo`
+    : "";
+  const amountChipText = proposal.last && proposal.editable.amount !== proposal.last.amount
+    ? `${proposal.last.amount} → ${proposal.editable.amount} ${amountUnit} · demo`
+    : "";
   if (draft.recalculated && hasManualValue(draft)) {
     const badge = element("span", "recalc-badge", "Recalculada · tu corrección sigue intacta");
     badge.dataset.testid = `recalc-${info.amountKind}-${round.round}-${side}`;
@@ -1658,13 +1674,17 @@ function buildSidePanel(context, round, side) {
     unit: "kg",
     field: "weightKg",
     note: draft.weightKg === null ? "Peso corporal" : "",
+    chipText: weightChipText,
+    testid: `suggestion-weight-${round.round}-${side}`,
   });
   const amount = sideInput(context, round, side, draft, {
     role: "amount",
     caption: info.amountKind === "seconds" ? "Segundos" : "Repeticiones",
     value: draft.amount,
-    unit: info.amountKind === "seconds" ? "s" : "rep",
+    unit: amountUnit,
     field: "amount",
+    chipText: amountChipText,
+    testid: `suggestion-${info.amountKind}-${round.round}-${side}`,
   });
   amount.input.dataset.amountKind = info.amountKind;
   fields.append(weight.cell, amount.cell);
@@ -2214,13 +2234,66 @@ function participationFor(state) {
   };
 }
 
+function buildExerciseMedia(exerciseId) {
+  const media = exerciseMedia(exerciseId);
+  if (!media) {
+    const gap = exerciseMediaGap(exerciseId);
+    const missing = element("p", "exercise-media-missing");
+    missing.dataset.testid = "exercise-media-missing";
+    missing.dataset.exercise = exerciseId;
+    missing.append(element("strong", null, "Sin referencia exacta"));
+    missing.append(
+      document.createTextNode(
+        ` · ${gap ?? "No hay una imagen local que coincida con movimiento, equipo y variante."} La técnica escrita sigue disponible.`,
+      ),
+    );
+    return missing;
+  }
+  const figure = element("figure", "exercise-media-card");
+  figure.dataset.testid = "exercise-media";
+  figure.dataset.exercise = exerciseId;
+  figure.dataset.source = media.sourceKey;
+  const image = element("img", "exercise-media-image");
+  image.src = media.still;
+  image.alt = media.stillAlt;
+  image.width = media.width;
+  image.height = media.height;
+  image.loading = "eager";
+  image.decoding = "async";
+  figure.append(image);
+  figure.append(element("figcaption", "exercise-media-caption", `${media.caption} · ${media.source}`));
+  return figure;
+}
+
 export function buildTechnique(state) {
   const aside = element("aside", "card technique-card");
   aside.dataset.testid = "technique-demo";
   aside.append(element("h2", null, "Técnica y mapa muscular 2D"));
-  const exercise = state?.exercises?.[state?.session?.exerciseId];
+  const exerciseId = state?.session?.exerciseId;
+  const exercise = state?.exercises?.[exerciseId];
   const participation = participationFor(state);
   const regionImage = state?.resources?.bodyMapRegions ?? null;
+
+  aside.append(buildExerciseMedia(exerciseId));
+
+  const roleNames = (keys) =>
+    keys.map((key) => MAP_REGIONS.find((region) => region.key === key)?.label ?? key).join(", ");
+  const participationRows = [
+    ["Principal", participation?.primary ?? []],
+    ["Secundaria", participation?.secondary ?? []],
+    ["Estabilización", participation?.stabilizers ?? []],
+  ].map(([label, keys]) => `${label}: ${keys.length ? roleNames(keys) : "sin dato"}`);
+  const participationSummary = element("p", "participation-summary", participationRows.join(" · "));
+  participationSummary.dataset.testid = "participation-summary";
+  aside.append(participationSummary);
+
+  const effortLegend = element(
+    "p",
+    "effort-legend",
+    "Esfuerzo declarado por serie: Fácil · Cerca del fallo · Al fallo · Sin registrar. No es intensidad por músculo.",
+  );
+  effortLegend.dataset.testid = "effort-legend";
+  aside.append(effortLegend);
 
   const figure = element("div", "muscle-map");
   figure.setAttribute("role", "img");
@@ -2263,27 +2336,15 @@ export function buildTechnique(state) {
   }
   aside.append(legend);
 
-  if (participation) {
-    const lines = [
-      ["Principal", participation.primary],
-      ["Secundaria", participation.secondary],
-      ["Estabilización", participation.stabilizers],
-    ]
-      .filter(([, keys]) => keys.length)
-      .map(([label, keys]) => {
-        const names = keys.map((key) => MAP_REGIONS.find((region) => region.key === key)?.label ?? key);
-        return `${label}: ${names.join(", ")}.`;
-      });
-    aside.append(element("p", "technique-note", lines.join(" ")));
-  } else {
-    aside.append(
-      element(
-        "p",
-        "technique-note",
-        "El catálogo cargado no declara participación muscular para este ejercicio: todas las regiones quedan neutras. No se inventan porcentajes.",
-      ),
-    );
-  }
+  aside.append(
+    element(
+      "p",
+      "technique-note",
+      participation
+        ? "Participación según el catálogo cargado; el mapa no deduce porcentajes ni asigna esfuerzo por músculo."
+        : "El catálogo cargado no declara participación muscular para este ejercicio: todas las regiones quedan neutras. No se inventan porcentajes.",
+    ),
+  );
   const source = exercise?.technique?.setup ?? exercise?.technique?.summary ?? null;
   aside.append(
     element(

@@ -123,13 +123,13 @@
 
 .zen-active-row .effort-option {
   min-height: 3rem;
-  font-size: .75rem;
+  font-size: 1rem;
 }
 
 .zen-active-row .set-actions .action {
   min-height: 3rem;
   flex: 1 1 9rem;
-  font-size: .9375rem;
+  font-size: 1rem;
 }
 
 .zen-stage .rest-card {
@@ -173,7 +173,9 @@
   }
 }
 
-.zen-row .zen-field-caption { display: block; color: var(--muted); font-size: .8125rem; font-weight: 650; }
+.zen-row .zen-field-caption { display: block; color: var(--muted); font-size: .875rem; font-weight: 650; }
+.zen-shell .unit-badge { display: none; }
+.zen-shell .numeric-input { padding-inline-end: .5rem; }
 
 /* ZEN unilateral: the active side is the hero; the other side is only a status. */
 
@@ -190,13 +192,13 @@
 
 .unilateral-round-status {
   color: var(--muted);
-  font-size: .8125rem;
+  font-size: .875rem;
 }
 
 .zen-other-side {
   margin: 0;
   color: var(--muted);
-  font-size: .75rem;
+  font-size: .875rem;
   text-align: center;
 }
 
@@ -209,7 +211,7 @@
 }
 
 .zen-shell[data-mode="unilateral"] .side-field-caption {
-  font-size: .75rem;
+  font-size: .875rem;
 }
 
 .zen-shell[data-mode="unilateral"] .side-actions .action {
