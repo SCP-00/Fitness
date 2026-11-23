@@ -271,6 +271,42 @@ describe("collision · the same id with different content", () => {
       conflict: { kind: "same-id", id: "g-4d" },
     });
   });
+  it("detects a moved start day even when both targets match", () => {
+    const moved = { ...STATUS.old, from: "2026-11-11" };
+    const raw = [STATUS.old, moved];
+    expect(findGoalConflicts(raw)).toMatchObject([{ kind: "same-id" }]);
+    expect(effectiveGoal(raw, "2026-11-02")).toMatchObject({
+      status: "conflict",
+    });
+    expect(effectiveGoal(raw, "2026-11-12")).toMatchObject({
+      status: "conflict",
+    });
+    expect(mergeGoalHistory(raw, undefined).conflicts).toMatchObject([
+      { kind: "same-id" },
+    ]);
+  });
+
+  it("reports a contested new id without selecting either incoming version", () => {
+    const moved = { ...STATUS.old, from: "2026-11-11" };
+    const copy = [STATUS.old, moved, STATUS.change];
+    const merged = mergeGoalHistory([], copy);
+    expect(merged.history).toEqual([STATUS.change]);
+    expect(merged.conflicts).toMatchObject([
+      { kind: "same-id", id: STATUS.old.id, variants: [STATUS.old, moved] },
+    ]);
+    expect(mergeGoalHistory(merged.history, copy)).toEqual(merged);
+  });
+
+  it("does not hide a contested identity behind an equivalent same-day goal", () => {
+    const sameDay = { ...STATUS.old, id: "a-clean" };
+    const moved = { ...STATUS.old, from: "2026-11-11" };
+    expect(
+      effectiveGoal([sameDay, STATUS.old, moved], "2026-11-02"),
+    ).toMatchObject({
+      status: "conflict",
+      conflict: { kind: "same-id", id: STATUS.old.id },
+    });
+  });
 });
 
 /** A second claim on 11 November: same day, different id and content. */

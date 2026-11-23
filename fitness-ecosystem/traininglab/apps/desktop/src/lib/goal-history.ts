@@ -128,12 +128,8 @@ export function parseGoalVersion(value: unknown): GoalVersion | null {
 const sameGoal = (a: GoalVersion, b: GoalVersion): boolean =>
   a.daysPerWeek === b.daysPerWeek && a.setsPerWeek === b.setsPerWeek;
 
-/** Same id, same start day, same targets — `recordedAt` is audit, not content. */
-const sameVersion = (a: GoalVersion, b: GoalVersion): boolean =>
-  a.id === b.id && a.from === b.from && sameGoal(a, b);
-
 const signature = (v: GoalVersion): string =>
-  `${v.id}@${v.from}#${v.daysPerWeek}/${v.setsPerWeek ?? "null"}`;
+  JSON.stringify([v.id, v.from, v.daysPerWeek, v.setsPerWeek]);
 
 const byTime = (a: GoalVersion, b: GoalVersion): number =>
   a.from.localeCompare(b.from) ||
@@ -168,17 +164,20 @@ function distinctContents(versions: readonly GoalVersion[]): GoalVersion[] {
  */
 export function normalizeGoalHistory(value: unknown): GoalVersion[] {
   if (!Array.isArray(value)) return [];
+  const parsed = value
+    .map(parseGoalVersion)
+    .filter((version) => version !== null);
+  return sortGoalHistory(uniqueVersions(parsed));
+}
+
+function uniqueVersions(versions: readonly GoalVersion[]): GoalVersion[] {
   const seen = new Set<string>();
-  const out: GoalVersion[] = [];
-  for (const raw of value) {
-    const version = parseGoalVersion(raw);
-    if (!version) continue;
+  return versions.filter((version) => {
     const key = signature(version);
-    if (seen.has(key)) continue;
+    if (seen.has(key)) return false;
     seen.add(key);
-    out.push(version);
-  }
-  return sortGoalHistory(out);
+    return true;
+  });
 }
 
 /**
@@ -201,7 +200,7 @@ export function findGoalConflicts(
     byId.set(version.id, rows);
   }
   for (const [id, versions] of byId) {
-    if (distinctContents(versions).length > 1) {
+    if (new Set(versions.map(signature)).size > 1) {
       conflicts.push({ kind: "same-id", id, variants: versions });
     }
   }
@@ -245,30 +244,19 @@ export function effectiveGoal(raw: unknown, day: string): GoalResolution {
 
   const latest = eligible[eligible.length - 1]!.from;
   const candidates = eligible.filter((version) => version.from === latest);
-  if (distinctContents(candidates).length > 1) {
-    const onlyId = new Set(candidates.map((v) => v.id)).size === 1;
-    return {
-      status: "conflict",
-      conflict: onlyId
-        ? { kind: "same-id", id: candidates[0]!.id, variants: candidates }
-        : { kind: "same-day", from: latest, variants: candidates },
-    };
-  }
+  const conflicts = findGoalConflicts(history);
+  const conflict =
+    conflicts.find(
+      (item) => item.kind === "same-day" && item.from === latest,
+    ) ??
+    conflicts.find(
+      (item) =>
+        item.kind === "same-id" &&
+        candidates.some((candidate) => candidate.id === item.id),
+    );
+  if (conflict) return { status: "conflict", conflict };
 
   const winner = candidates[0]!;
-  const contested = history.filter(
-    (version) => version.id === winner.id && !sameVersion(version, winner),
-  );
-  if (contested.length > 0) {
-    return {
-      status: "conflict",
-      conflict: {
-        kind: "same-id",
-        id: winner.id,
-        variants: [winner, ...contested],
-      },
-    };
-  }
 
   return { status: "known", goal: winner };
 }
@@ -280,9 +268,11 @@ export function effectiveGoal(raw: unknown, day: string): GoalResolution {
  * the device already has is either the same version (nothing to do) or a
  * contradiction: the local one is kept and the copy is reported, so a restore
  * cannot change the effective goal in silence. A copy version with a new id is
- * added even when it starts on a day the device already uses — dropping it would
+ * added when it has no contradictory claim under that id, even when it starts
+ * on a day the device already uses — dropping it would
  * be the silent choice — and `effectiveGoal` then reports that day as a
- * conflict instead of picking one.
+ * conflict instead of picking one. If a new id has multiple incompatible
+ * claims in the copy, report them and leave that id out of the merged history.
  *
  * Restoring is not changing the goal: no version is stamped with the restore
  * date, and the copy's `daysPerWeek` mirror is never promoted to a version.
@@ -293,39 +283,32 @@ export function mergeGoalHistory(
 ): GoalHistoryMerge {
   const history = normalizeGoalHistory(local);
   const copy = normalizeGoalHistory(incoming);
-  const reported: GoalConflict[] = [];
+  const localIds = new Set(history.map((version) => version.id));
+  const combined = [...history, ...copy];
+  const idConflicts = findGoalConflicts(combined).filter(
+    (conflict) => conflict.kind === "same-id",
+  );
+  const disputedIds = new Set(idConflicts.map((conflict) => conflict.id));
 
   for (const version of copy) {
-    const existing = history.find((row) => row.id === version.id);
-    if (!existing) {
+    if (!localIds.has(version.id) && !disputedIds.has(version.id)) {
       history.push(version);
-      continue;
+      localIds.add(version.id);
     }
-    if (sameVersion(existing, version)) continue;
-    reported.push({
-      kind: "same-id",
-      id: version.id,
-      variants: [existing, version],
-    });
   }
 
   const merged = sortGoalHistory(history);
-  for (const conflict of findGoalConflicts(merged)) {
-    // A same-id collision already reported above is the same fact; do not list
-    // it twice. Same-day collisions are found only after the union.
-    if (conflict.kind === "same-id") continue;
-    reported.push(conflict);
-  }
-
-  const seen = new Set<string>();
-  const conflicts = reported
-    .filter((conflict) => {
-      const key = conflictKey(conflict);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .sort((a, b) => conflictKey(a).localeCompare(conflictKey(b)));
+  const conflicts = [
+    ...idConflicts.map((conflict) => ({
+      ...conflict,
+      variants: uniqueVersions(
+        combined.filter((version) => version.id === conflict.id),
+      ),
+    })),
+    ...findGoalConflicts(merged).filter(
+      (conflict) => conflict.kind === "same-day",
+    ),
+  ];
 
   return { history: merged, conflicts };
 }
