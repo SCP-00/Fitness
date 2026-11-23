@@ -1,6 +1,7 @@
 import {
   button,
   el,
+  effortText,
   emptyCard,
   exerciseLabel,
   filterBar,
@@ -12,6 +13,8 @@ import {
   rowsFor,
   shortDate,
   trackingUI,
+  unilateralCaseControl,
+  unilateralRows,
 } from "./historial.mjs";
 
 // UI1 · Evolución widget contract (shared vocabulary, no global index):
@@ -41,6 +44,7 @@ function openSource(ctx, row) {
     ui.history.exercise = row.exerciseId;
     ui.history.period = "all";
     ui.history.selectedDay = localDay(row.day);
+    ui.history.unilateralFocusId = row.id ?? null;
   }, { redraw: false });
   ctx.navigate("historial");
 }
@@ -96,6 +100,156 @@ function goalControl(state, ctx) {
       }),
     "st-btn st-btn-small",
   );
+}
+
+/** Pure provisional comparison until Codebuff publishes the unilateral domain contract. */
+export function compareUnilateral(rows) {
+  const left = rows.find((row) => row.side === "left") ?? null;
+  const right = rows.find((row) => row.side === "right") ?? null;
+  const base = { left, right, comparable: false, delta: "", result: "Sin comparación", reason: "" };
+  if (!left || !right) {
+    return { ...base, reason: "Falta un lado: una ronda sin par no cuenta como comparable." };
+  }
+  if (left.status === "omitted" || right.status === "omitted") {
+    const missing = left.status === "omitted" ? "izquierdo" : "derecho";
+    return {
+      ...base,
+      reason: `Lado ${missing} omitido: se lee como «sin registro», no como cero. Una ronda con un lado ausente no es un par comparable.`,
+    };
+  }
+  const different = [];
+  if (left.exerciseId !== right.exerciseId) different.push("ejercicio");
+  if (left.variant !== right.variant) different.push("variante");
+  if (left.criterion !== right.criterion) different.push("criterio");
+  if (left.technique !== right.technique) different.push("técnica");
+  if (left.equipment !== right.equipment) different.push("equipo");
+  if (left.conditions !== right.conditions) different.push("condiciones");
+  if (left.context !== right.context) different.push("contexto");
+  if (different.length) {
+    return {
+      ...base,
+      reason: `Contexto no comparable: ${different.join(", ")} distinto(s) entre los dos lados.`,
+    };
+  }
+  if (left.criterion === "load") {
+    if (left.amountUnit !== right.amountUnit || Number(left.amount) !== Number(right.amount)) {
+      return {
+        ...base,
+        reason: "Criterio no comparable: cambian la carga y las repeticiones a la vez.",
+      };
+    }
+    const deltaKg = Math.abs(Number(left.weightKg) - Number(right.weightKg));
+    return {
+      ...base,
+      comparable: true,
+      delta: `${fmt(deltaKg)} kg`,
+      result: `Diferencia observada: ${fmt(deltaKg)} kg a ${fmt(left.amount)} repeticiones (izquierdo ${fmt(left.weightKg)} kg · derecho ${fmt(right.weightKg)} kg).`,
+    };
+  }
+  if (left.criterion === "endurance") {
+    const deltaSec = Math.abs(Number(left.amount) - Number(right.amount));
+    return {
+      ...base,
+      comparable: true,
+      delta: `${fmt(deltaSec)} s`,
+      result: `Diferencia observada: ${fmt(deltaSec)} s bajo las mismas condiciones (izquierdo ${fmt(left.amount)} s · derecho ${fmt(right.amount)} s).`,
+    };
+  }
+  return { ...base, reason: "Criterio no reconocido: no se calcula una diferencia." };
+}
+
+function unilateralReadingValue(row) {
+  if (!row) return "Sin registro";
+  if (row.status === "omitted") return "Omitido · sin registro";
+  if (row.criterion === "endurance") return `${fmt(row.amount)} s · resistencia`;
+  return `${fmt(row.weightKg)} kg · ${fmt(row.amount)} rep`;
+}
+
+function unilateralReading(state, ctx, row, label) {
+  const article = el("article", "u-reading");
+  article.dataset.unilateralReading = row?.side ?? label.toLowerCase();
+  const effort = row?.status === "omitted" ? "Sin registrar" : effortText(row ?? {});
+  article.append(
+    el("h3", "u-reading-title", label),
+    el("p", "u-reading-value", unilateralReadingValue(row)),
+    el(
+      "p",
+      "u-note",
+      row
+        ? `${exerciseLabel(state, row.exerciseId)} · ${row.variant} · criterio: ${row.criterionLabel} · fecha: ${shortDate(row.day)} · esfuerzo: ${effort} · técnica: ${row.technique} · equipo: ${row.equipment} · ${row.context} · origen ${row.id}`
+        : "Sin registro de origen.",
+    ),
+  );
+  if (row) {
+    const source = button(
+      `Abrir registro ${label.toLowerCase()} · ${row.id}`,
+      () => openSource(ctx, row),
+      "st-btn st-btn-small u-source-link",
+    );
+    source.dataset.unilateralSourceLink = row.side;
+    article.append(source);
+  }
+  return article;
+}
+
+function unilateralCard(state, ctx) {
+  const caseId = trackingUI(state).unilateral?.caseId ?? "off";
+  const rows = unilateralRows(state);
+  const comparison = compareUnilateral(rows);
+  const card = el("section", "st-card u-compare-card");
+  card.dataset.unilateralComparison = caseId;
+  card.append(
+    el("span", "st-pill st-pill-source", "Seguimiento unilateral · una sola ronda"),
+    el("h2", "st-card-title", "Comparación entre lados"),
+    el(
+      "p",
+      "st-note",
+      "Mismo ejercicio, variante, criterio y contexto. Una sola ronda describe una diferencia observada: no evalúa asimetría persistente ni sugiere ajustes.",
+    ),
+  );
+  if (!rows.length) {
+    card.append(
+      el(
+        "p",
+        "u-note",
+        "Sin caso unilateral cargado. El radar de metas y el índice global se mantienen como en la ronda 2.",
+      ),
+    );
+    return card;
+  }
+
+  const grid = el("div", "u-compare-grid");
+  grid.append(
+    unilateralReading(state, ctx, comparison.left, "Izquierdo"),
+    el("div", "u-compare-arrow", "↔"),
+    unilateralReading(state, ctx, comparison.right, "Derecho"),
+  );
+  card.append(grid);
+
+  const result = el(
+    "p",
+    comparison.comparable ? "u-result u-result-observed" : "u-result u-result-blocked",
+    comparison.comparable ? comparison.result : "No comparable.",
+  );
+  result.dataset.unilateralResult = comparison.comparable ? "observed" : "blocked";
+  card.append(result);
+  if (comparison.comparable) {
+    const delta = el("p", "u-delta", `${comparison.delta} · ${comparison.left.criterionLabel}`);
+    delta.dataset.unilateralDelta = comparison.delta;
+    card.append(delta);
+  } else {
+    const reason = el("p", "u-reason", `Motivo: ${comparison.reason}`);
+    reason.dataset.unilateralReason = comparison.reason;
+    card.append(reason);
+  }
+  card.append(
+    el(
+      "p",
+      "u-note",
+      "Fuente: dos registros independientes de la misma ronda. Este par no se agrega al radar de metas ni al índice global.",
+    ),
+  );
+  return card;
 }
 
 function axisMax(values) {
@@ -352,8 +506,8 @@ export function render(root, ctx) {
     }),
   );
   metricField.append(metricSelect);
-  bar.append(metricField);
-  root.append(bar);
+  bar.append(metricField, unilateralCaseControl(state, ctx));
+  root.append(bar, unilateralCard(state, ctx));
 
   if (rows.length === 0) {
     root.append(

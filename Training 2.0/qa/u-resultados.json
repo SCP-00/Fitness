@@ -1,0 +1,2002 @@
+{
+  "baseUrl": "http://127.0.0.1:5292/",
+  "server": "python -m http.server 5292 --bind 127.0.0.1",
+  "browser": "C:/Users/andyh/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe",
+  "round": 2,
+  "viewports": [
+    {
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "load historial mantiene una tarjeta por día",
+          "ok": true,
+          "detail": {
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ]
+          }
+        },
+        {
+          "name": "load par de la misma ronda",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "load dos filas ordenadas izquierdo/derecho",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "load carga, cantidad, esfuerzo y estado en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "load acceso a cada serie de origen",
+          "ok": true,
+          "detail": {
+            "buttons": 2,
+            "sides": [
+              "u-load-left",
+              "u-load-right"
+            ]
+          }
+        },
+        {
+          "name": "load sin valores NaN en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "load historial sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 390,
+            "clientWidth": 390,
+            "overflow": 0,
+            "scrollHeight": 1360,
+            "innerHeight": 844,
+            "pair": {
+              "w": 336,
+              "h": 620,
+              "top": 529,
+              "left": 27
+            },
+            "comparison": null,
+            "radar": null
+          }
+        },
+        {
+          "name": "load caso activo en Progreso",
+          "ok": true,
+          "detail": "load"
+        },
+        {
+          "name": "load dos lecturas ordenadas",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "load unidades, criterio, fecha y origen en las lecturas",
+          "ok": true,
+          "detail": [
+            "Izquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · téc",
+            "Derecho\n\n10 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica"
+          ]
+        },
+        {
+          "name": "load enlace a cada registro de origen",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "load sin valores NaN en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "load texto esperado en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "load diferencia observada con magnitud",
+          "ok": true,
+          "detail": {
+            "result": "observed",
+            "delta": "2 kg",
+            "text": "Diferencia observada: 2 kg a 8 repeticiones (izquierdo 12 kg · derecho 10 kg)."
+          }
+        },
+        {
+          "name": "load sin motivo de no comparación",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "load radar y global index intactos",
+          "ok": true,
+          "detail": {
+            "axes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %"
+          }
+        },
+        {
+          "name": "load progreso sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 390,
+            "clientWidth": 390,
+            "overflow": 0,
+            "scrollHeight": 2910,
+            "innerHeight": 844,
+            "pair": null,
+            "comparison": {
+              "w": 366,
+              "h": 866,
+              "top": 484,
+              "left": 12
+            },
+            "radar": {
+              "w": 366,
+              "h": 738,
+              "top": 2160,
+              "left": 12
+            }
+          }
+        },
+        {
+          "name": "load enlace de origen abre y enfoca la fila",
+          "ok": true,
+          "detail": {
+            "active": "u-load-left",
+            "detail": "Día local: 2026-11-16",
+            "sides": [
+              "left",
+              "right"
+            ]
+          }
+        },
+        {
+          "name": "duration historial mantiene una tarjeta por día",
+          "ok": true,
+          "detail": {
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ]
+          }
+        },
+        {
+          "name": "duration par de la misma ronda",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "duration dos filas ordenadas izquierdo/derecho",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "duration carga, cantidad, esfuerzo y estado en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "duration acceso a cada serie de origen",
+          "ok": true,
+          "detail": {
+            "buttons": 2,
+            "sides": [
+              "u-duration-left",
+              "u-duration-right"
+            ]
+          }
+        },
+        {
+          "name": "duration sin valores NaN en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "duration historial sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 390,
+            "clientWidth": 390,
+            "overflow": 0,
+            "scrollHeight": 1407,
+            "innerHeight": 844,
+            "pair": {
+              "w": 336,
+              "h": 596,
+              "top": 650,
+              "left": 27
+            },
+            "comparison": null,
+            "radar": null
+          }
+        },
+        {
+          "name": "duration caso activo en Progreso",
+          "ok": true,
+          "detail": "duration"
+        },
+        {
+          "name": "duration dos lecturas ordenadas",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "duration unidades, criterio, fecha y origen en las lecturas",
+          "ok": true,
+          "detail": [
+            "Izquierdo\n\n35 s · resistencia\n\nPlancha frontal · Plancha frontal · antebrazos · criterio: Resistencia a condiciones iguales · fecha: 16 nov 2026 · esfuerzo: Fácil · técnica: antebr",
+            "Derecho\n\n25 s · resistencia\n\nPlancha frontal · Plancha frontal · antebrazos · criterio: Resistencia a condiciones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: "
+          ]
+        },
+        {
+          "name": "duration enlace a cada registro de origen",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "duration sin valores NaN en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "duration texto esperado en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "duration diferencia observada con magnitud",
+          "ok": true,
+          "detail": {
+            "result": "observed",
+            "delta": "10 s",
+            "text": "Diferencia observada: 10 s bajo las mismas condiciones (izquierdo 35 s · derecho 25 s)."
+          }
+        },
+        {
+          "name": "duration sin motivo de no comparación",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "duration radar y global index intactos",
+          "ok": true,
+          "detail": {
+            "axes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %"
+          }
+        },
+        {
+          "name": "duration progreso sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 390,
+            "clientWidth": 390,
+            "overflow": 0,
+            "scrollHeight": 2910,
+            "innerHeight": 844,
+            "pair": null,
+            "comparison": {
+              "w": 366,
+              "h": 866,
+              "top": 484,
+              "left": 12
+            },
+            "radar": {
+              "w": 366,
+              "h": 738,
+              "top": 2160,
+              "left": 12
+            }
+          }
+        },
+        {
+          "name": "missing historial mantiene una tarjeta por día",
+          "ok": true,
+          "detail": {
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ]
+          }
+        },
+        {
+          "name": "missing par de la misma ronda",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "missing dos filas ordenadas izquierdo/derecho",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "missing carga, cantidad, esfuerzo y estado en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "missing acceso a cada serie de origen",
+          "ok": true,
+          "detail": {
+            "buttons": 2,
+            "sides": [
+              "u-missing-left",
+              "u-missing-right"
+            ]
+          }
+        },
+        {
+          "name": "missing sin valores NaN en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "missing lado omitido sin cero",
+          "ok": true,
+          "detail": {
+            "side": "right",
+            "source": "u-missing-right",
+            "status": "Omitido · sin dato (no cero)",
+            "text": "Derecho\nSin registro · Sin registro · Esfuerzo: Sin registrar\nOmitido · sin dato (no cero)\nVer serie de origen u-missing-right"
+          }
+        },
+        {
+          "name": "missing historial sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 390,
+            "clientWidth": 390,
+            "overflow": 0,
+            "scrollHeight": 1361,
+            "innerHeight": 844,
+            "pair": {
+              "w": 336,
+              "h": 621,
+              "top": 529,
+              "left": 27
+            },
+            "comparison": null,
+            "radar": null
+          }
+        },
+        {
+          "name": "missing caso activo en Progreso",
+          "ok": true,
+          "detail": "missing"
+        },
+        {
+          "name": "missing dos lecturas ordenadas",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "missing unidades, criterio, fecha y origen en las lecturas",
+          "ok": true,
+          "detail": [
+            "Izquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · téc",
+            "Derecho\n\nOmitido · sin registro\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar "
+          ]
+        },
+        {
+          "name": "missing enlace a cada registro de origen",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "missing sin valores NaN en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "missing texto esperado en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "missing no comparable con motivo explícito",
+          "ok": true,
+          "detail": {
+            "result": "blocked",
+            "reason": "Lado derecho omitido: se lee como «sin registro», no como cero. Una ronda con un lado ausente no es un par comparable."
+          }
+        },
+        {
+          "name": "missing sin magnitud de diferencia",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "missing lectura ausente nunca es cero",
+          "ok": true,
+          "detail": [
+            "12 kg · 8 rep",
+            "Omitido · sin registro"
+          ]
+        },
+        {
+          "name": "missing radar y global index intactos",
+          "ok": true,
+          "detail": {
+            "axes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %"
+          }
+        },
+        {
+          "name": "missing progreso sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 390,
+            "clientWidth": 390,
+            "overflow": 0,
+            "scrollHeight": 2932,
+            "innerHeight": 844,
+            "pair": null,
+            "comparison": {
+              "w": 366,
+              "h": 889,
+              "top": 484,
+              "left": 12
+            },
+            "radar": {
+              "w": 366,
+              "h": 738,
+              "top": 2182,
+              "left": 12
+            }
+          }
+        },
+        {
+          "name": "context historial mantiene una tarjeta por día",
+          "ok": true,
+          "detail": {
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ]
+          }
+        },
+        {
+          "name": "context par de la misma ronda",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "context dos filas ordenadas izquierdo/derecho",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "context carga, cantidad, esfuerzo y estado en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "context acceso a cada serie de origen",
+          "ok": true,
+          "detail": {
+            "buttons": 2,
+            "sides": [
+              "u-context-left",
+              "u-context-right"
+            ]
+          }
+        },
+        {
+          "name": "context sin valores NaN en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "context historial sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 390,
+            "clientWidth": 390,
+            "overflow": 0,
+            "scrollHeight": 1360,
+            "innerHeight": 844,
+            "pair": {
+              "w": 336,
+              "h": 620,
+              "top": 529,
+              "left": 27
+            },
+            "comparison": null,
+            "radar": null
+          }
+        },
+        {
+          "name": "context caso activo en Progreso",
+          "ok": true,
+          "detail": "context"
+        },
+        {
+          "name": "context dos lecturas ordenadas",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "context unidades, criterio, fecha y origen en las lecturas",
+          "ok": true,
+          "detail": [
+            "Izquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · téc",
+            "Derecho\n\n10 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica"
+          ]
+        },
+        {
+          "name": "context enlace a cada registro de origen",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "context sin valores NaN en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "context texto esperado en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "context no comparable con motivo explícito",
+          "ok": true,
+          "detail": {
+            "result": "blocked",
+            "reason": "Contexto no comparable: técnica, equipo, condiciones, contexto distinto(s) entre los dos lados."
+          }
+        },
+        {
+          "name": "context sin magnitud de diferencia",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "context lectura ausente nunca es cero",
+          "ok": true,
+          "detail": [
+            "12 kg · 8 rep",
+            "10 kg · 8 rep"
+          ]
+        },
+        {
+          "name": "context radar y global index intactos",
+          "ok": true,
+          "detail": {
+            "axes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %"
+          }
+        },
+        {
+          "name": "context progreso sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 390,
+            "clientWidth": 390,
+            "overflow": 0,
+            "scrollHeight": 2952,
+            "innerHeight": 844,
+            "pair": null,
+            "comparison": {
+              "w": 366,
+              "h": 908,
+              "top": 484,
+              "left": 12
+            },
+            "radar": {
+              "w": 366,
+              "h": 738,
+              "top": 2202,
+              "left": 12
+            }
+          }
+        }
+      ],
+      "failures": [],
+      "cases": [
+        {
+          "case": "load",
+          "historial": {
+            "round": "2",
+            "sides": [
+              {
+                "side": "left",
+                "source": "u-load-left",
+                "status": "Completado",
+                "text": "Izquierdo\n12 kg · 8 repeticiones · Esfuerzo: Cerca del fallo\nCompletado\nVer serie de origen u-load-left"
+              },
+              {
+                "side": "right",
+                "source": "u-load-right",
+                "status": "Completado",
+                "text": "Derecho\n10 kg · 8 repeticiones · Esfuerzo: Sin registrar\nCompletado\nVer serie de origen u-load-right"
+              }
+            ],
+            "sourceButtons": 2,
+            "text": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión del 16 nov 2026\n\nDía local: 2026-11-16\n\nAl volver se conservan ejercicio «Todos los ejercicios» y periodo «Todo el periodo».\n\nPress de suelo con mancuernas\nPar unilateral · ronda 2\nPress de suelo con mancuernas · Press de suelo · mancuerna\n\nCriterio: Carga a repeticiones iguales. Dos filas ordenadas: izquierdo y derecho.\n\nIzquierdo\n12 kg · 8 repeticiones · Esfuerzo: Cerca del fallo\nCompletado\nVer serie de origen u-load-left\nDerecho\n10 kg · 8 repeticiones · Esfuerzo: Sin registrar\nCompletado\nVer serie de origen u-load-right\n\nCada lado es un registro independiente. Un lado omitido se lee como «sin dato», nunca como cero ni como par comparable.\n\nSerie 1\n20 kg por mancuerna\n10 repeticiones\nEsfuerzo: Sin registrar\n\nFuente: state.history y, si hay una sesión en curso, state.session.recorded. El par unilateral procede del caso sintético cargado y no modifica esa serie.\n\nVer en Progreso\nVer registro en Entrenar",
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ],
+            "geometry": {
+              "scrollWidth": 390,
+              "clientWidth": 390,
+              "overflow": 0,
+              "scrollHeight": 1360,
+              "innerHeight": 844,
+              "pair": {
+                "w": 336,
+                "h": 620,
+                "top": 529,
+                "left": 27
+              },
+              "comparison": null,
+              "radar": null
+            }
+          },
+          "progreso": {
+            "caseId": "load",
+            "result": "observed",
+            "resultText": "Diferencia observada: 2 kg a 8 repeticiones (izquierdo 12 kg · derecho 10 kg).",
+            "delta": "2 kg",
+            "reason": "",
+            "readings": [
+              {
+                "side": "left",
+                "value": "12 kg · 8 rep",
+                "text": "Izquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-load-left\n\nAbrir registro izquierdo · u-load-left"
+              },
+              {
+                "side": "right",
+                "value": "10 kg · 8 rep",
+                "text": "Derecho\n\n10 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-load-right\n\nAbrir registro derecho · u-load-right"
+              }
+            ],
+            "sourceLinks": 2,
+            "radarAxes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "text": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nProgreso\n\nGráfico cartesiano con fecha y métrica elegida, unidades en los ejes, leyenda y tabla equivalente. Cada punto abre la sesión que lo produjo.\n\nEjercicio\nTodos los ejercicios\nPress de suelo con mancuernas\nPeriodo\nTodo el periodo\nÚltima semana\n1–8 nov (sin registros)\nMétrica del gráfico\nCarga + repeticiones (ejes dobles)\nCarga por mancuerna\nRepeticiones\nCaso unilateral\nSin caso unilateral\nCarga · 12 kg × 8 / 10 kg × 8\nResistencia · 35 s / 25 s\nIncompleto · lado derecho omitido\nIncompleto · contexto distinto\nSeguimiento unilateral · una sola ronda\nComparación entre lados\n\nMismo ejercicio, variante, criterio y contexto. Una sola ronda describe una diferencia observada: no evalúa asimetría persistente ni sugiere ajustes.\n\nIzquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-load-left\n\nAbrir registro izquierdo · u-load-left\n↔\nDerecho\n\n10 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-load-right\n\nAbrir registro derecho · u-load-right\n\nDiferencia observada: 2 kg a 8 repeticiones (izquierdo 12 kg · derecho 10 kg).\n\n2 kg · Carga a repeticiones iguales\n\nFuente: dos registros independientes de la misma ronda. Este par no se agrega al radar de metas ni al índice global.\n\nPress de suelo con mancuernas: 17,5 kg por mancuerna → 20 kg por mancuerna, 10 → 10 repeticiones. +2,5 kg entre el 09 nov 2026 y el 16 nov 2026.\n\n0\n11,5\n23\n0\n5,75\n11,5\n09 nov\n16 nov\nCarga (kg por mancuerna)\nRepeticiones (rep) · eje derecho\nCarga · kg\nRepeticiones · rep\nPuntos de Press de suelo con mancuernas: cada fila abre la sesión de ese día.\nFecha local\tCarga\tRepeticiones\tSesión\n09 nov 2026\t17,5 kg por mancuerna\t10 rep\tAbrir sesión del 09 nov 2026\n16 nov 2026\t20 kg por mancuerna\t10 rep\tAbrir sesión del 16 nov 2026\n\nCada punto es la última serie registrada de ese día local. La tabla muestra los mismos valores y sirve como equivalente legible con teclado.\n\nMetas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "geometry": {
+              "scrollWidth": 390,
+              "clientWidth": 390,
+              "overflow": 0,
+              "scrollHeight": 2910,
+              "innerHeight": 844,
+              "pair": null,
+              "comparison": {
+                "w": 366,
+                "h": 866,
+                "top": 484,
+                "left": 12
+              },
+              "radar": {
+                "w": 366,
+                "h": 738,
+                "top": 2160,
+                "left": 12
+              }
+            }
+          },
+          "screenshots": [
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-load-390x844.png",
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-load-390x844.png",
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-origen-load-390x844.png"
+          ]
+        },
+        {
+          "case": "duration",
+          "historial": {
+            "round": "2",
+            "sides": [
+              {
+                "side": "left",
+                "source": "u-duration-left",
+                "status": "Completado",
+                "text": "Izquierdo\nSin carga externa · 35 s · Esfuerzo: Fácil\nCompletado\nVer serie de origen u-duration-left"
+              },
+              {
+                "side": "right",
+                "source": "u-duration-right",
+                "status": "Completado",
+                "text": "Derecho\nSin carga externa · 25 s · Esfuerzo: Sin registrar\nCompletado\nVer serie de origen u-duration-right"
+              }
+            ],
+            "sourceButtons": 2,
+            "text": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión del 16 nov 2026\n\nDía local: 2026-11-16\n\nAl volver se conservan ejercicio «Todos los ejercicios» y periodo «Todo el periodo».\n\nPress de suelo con mancuernas\nSerie 1\n20 kg por mancuerna\n10 repeticiones\nEsfuerzo: Sin registrar\nPlancha frontal\nPar unilateral · ronda 2\nPlancha frontal · Plancha frontal · antebrazos\n\nCriterio: Resistencia a condiciones iguales. Dos filas ordenadas: izquierdo y derecho.\n\nIzquierdo\nSin carga externa · 35 s · Esfuerzo: Fácil\nCompletado\nVer serie de origen u-duration-left\nDerecho\nSin carga externa · 25 s · Esfuerzo: Sin registrar\nCompletado\nVer serie de origen u-duration-right\n\nCada lado es un registro independiente. Un lado omitido se lee como «sin dato», nunca como cero ni como par comparable.\n\nFuente: state.history y, si hay una sesión en curso, state.session.recorded. El par unilateral procede del caso sintético cargado y no modifica esa serie.\n\nVer en Progreso\nVer registro en Entrenar",
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ],
+            "geometry": {
+              "scrollWidth": 390,
+              "clientWidth": 390,
+              "overflow": 0,
+              "scrollHeight": 1407,
+              "innerHeight": 844,
+              "pair": {
+                "w": 336,
+                "h": 596,
+                "top": 650,
+                "left": 27
+              },
+              "comparison": null,
+              "radar": null
+            }
+          },
+          "progreso": {
+            "caseId": "duration",
+            "result": "observed",
+            "resultText": "Diferencia observada: 10 s bajo las mismas condiciones (izquierdo 35 s · derecho 25 s).",
+            "delta": "10 s",
+            "reason": "",
+            "readings": [
+              {
+                "side": "left",
+                "value": "35 s · resistencia",
+                "text": "Izquierdo\n\n35 s · resistencia\n\nPlancha frontal · Plancha frontal · antebrazos · criterio: Resistencia a condiciones iguales · fecha: 16 nov 2026 · esfuerzo: Fácil · técnica: antebrazos, cadera neutra · equipo: sin material · Casa · esterilla · cadera neutra · origen u-duration-left\n\nAbrir registro izquierdo · u-duration-left"
+              },
+              {
+                "side": "right",
+                "value": "25 s · resistencia",
+                "text": "Derecho\n\n25 s · resistencia\n\nPlancha frontal · Plancha frontal · antebrazos · criterio: Resistencia a condiciones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: antebrazos, cadera neutra · equipo: sin material · Casa · esterilla · cadera neutra · origen u-duration-right\n\nAbrir registro derecho · u-duration-right"
+              }
+            ],
+            "sourceLinks": 2,
+            "radarAxes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "text": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nProgreso\n\nGráfico cartesiano con fecha y métrica elegida, unidades en los ejes, leyenda y tabla equivalente. Cada punto abre la sesión que lo produjo.\n\nEjercicio\nTodos los ejercicios\nPress de suelo con mancuernas\nPlancha frontal\nPeriodo\nTodo el periodo\nÚltima semana\n1–8 nov (sin registros)\nMétrica del gráfico\nCarga + repeticiones (ejes dobles)\nCarga por mancuerna\nRepeticiones\nCaso unilateral\nSin caso unilateral\nCarga · 12 kg × 8 / 10 kg × 8\nResistencia · 35 s / 25 s\nIncompleto · lado derecho omitido\nIncompleto · contexto distinto\nSeguimiento unilateral · una sola ronda\nComparación entre lados\n\nMismo ejercicio, variante, criterio y contexto. Una sola ronda describe una diferencia observada: no evalúa asimetría persistente ni sugiere ajustes.\n\nIzquierdo\n\n35 s · resistencia\n\nPlancha frontal · Plancha frontal · antebrazos · criterio: Resistencia a condiciones iguales · fecha: 16 nov 2026 · esfuerzo: Fácil · técnica: antebrazos, cadera neutra · equipo: sin material · Casa · esterilla · cadera neutra · origen u-duration-left\n\nAbrir registro izquierdo · u-duration-left\n↔\nDerecho\n\n25 s · resistencia\n\nPlancha frontal · Plancha frontal · antebrazos · criterio: Resistencia a condiciones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: antebrazos, cadera neutra · equipo: sin material · Casa · esterilla · cadera neutra · origen u-duration-right\n\nAbrir registro derecho · u-duration-right\n\nDiferencia observada: 10 s bajo las mismas condiciones (izquierdo 35 s · derecho 25 s).\n\n10 s · Resistencia a condiciones iguales\n\nFuente: dos registros independientes de la misma ronda. Este par no se agrega al radar de metas ni al índice global.\n\nPress de suelo con mancuernas: 17,5 kg por mancuerna → 20 kg por mancuerna, 10 → 10 repeticiones. +2,5 kg entre el 09 nov 2026 y el 16 nov 2026.\n\n0\n11,5\n23\n0\n5,75\n11,5\n09 nov\n16 nov\nCarga (kg por mancuerna)\nRepeticiones (rep) · eje derecho\nCarga · kg\nRepeticiones · rep\nPuntos de Press de suelo con mancuernas: cada fila abre la sesión de ese día.\nFecha local\tCarga\tRepeticiones\tSesión\n09 nov 2026\t17,5 kg por mancuerna\t10 rep\tAbrir sesión del 09 nov 2026\n16 nov 2026\t20 kg por mancuerna\t10 rep\tAbrir sesión del 16 nov 2026\n\nCada punto es la última serie registrada de ese día local. La tabla muestra los mismos valores y sirve como equivalente legible con teclado.\n\nMetas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "geometry": {
+              "scrollWidth": 390,
+              "clientWidth": 390,
+              "overflow": 0,
+              "scrollHeight": 2910,
+              "innerHeight": 844,
+              "pair": null,
+              "comparison": {
+                "w": 366,
+                "h": 866,
+                "top": 484,
+                "left": 12
+              },
+              "radar": {
+                "w": 366,
+                "h": 738,
+                "top": 2160,
+                "left": 12
+              }
+            }
+          },
+          "screenshots": [
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-duration-390x844.png",
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-duration-390x844.png"
+          ]
+        },
+        {
+          "case": "missing",
+          "historial": {
+            "round": "2",
+            "sides": [
+              {
+                "side": "left",
+                "source": "u-missing-left",
+                "status": "Completado",
+                "text": "Izquierdo\n12 kg · 8 repeticiones · Esfuerzo: Cerca del fallo\nCompletado\nVer serie de origen u-missing-left"
+              },
+              {
+                "side": "right",
+                "source": "u-missing-right",
+                "status": "Omitido · sin dato (no cero)",
+                "text": "Derecho\nSin registro · Sin registro · Esfuerzo: Sin registrar\nOmitido · sin dato (no cero)\nVer serie de origen u-missing-right"
+              }
+            ],
+            "sourceButtons": 2,
+            "text": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión del 16 nov 2026\n\nDía local: 2026-11-16\n\nAl volver se conservan ejercicio «Todos los ejercicios» y periodo «Todo el periodo».\n\nPress de suelo con mancuernas\nPar unilateral · ronda 2\nPress de suelo con mancuernas · Press de suelo · mancuerna\n\nCriterio: Carga a repeticiones iguales. Dos filas ordenadas: izquierdo y derecho.\n\nIzquierdo\n12 kg · 8 repeticiones · Esfuerzo: Cerca del fallo\nCompletado\nVer serie de origen u-missing-left\nDerecho\nSin registro · Sin registro · Esfuerzo: Sin registrar\nOmitido · sin dato (no cero)\nVer serie de origen u-missing-right\n\nCada lado es un registro independiente. Un lado omitido se lee como «sin dato», nunca como cero ni como par comparable.\n\nSerie 1\n20 kg por mancuerna\n10 repeticiones\nEsfuerzo: Sin registrar\n\nFuente: state.history y, si hay una sesión en curso, state.session.recorded. El par unilateral procede del caso sintético cargado y no modifica esa serie.\n\nVer en Progreso\nVer registro en Entrenar",
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ],
+            "geometry": {
+              "scrollWidth": 390,
+              "clientWidth": 390,
+              "overflow": 0,
+              "scrollHeight": 1361,
+              "innerHeight": 844,
+              "pair": {
+                "w": 336,
+                "h": 621,
+                "top": 529,
+                "left": 27
+              },
+              "comparison": null,
+              "radar": null
+            }
+          },
+          "progreso": {
+            "caseId": "missing",
+            "result": "blocked",
+            "resultText": "No comparable.",
+            "delta": "",
+            "reason": "Lado derecho omitido: se lee como «sin registro», no como cero. Una ronda con un lado ausente no es un par comparable.",
+            "readings": [
+              {
+                "side": "left",
+                "value": "12 kg · 8 rep",
+                "text": "Izquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-missing-left\n\nAbrir registro izquierdo · u-missing-left"
+              },
+              {
+                "side": "right",
+                "value": "Omitido · sin registro",
+                "text": "Derecho\n\nOmitido · sin registro\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-missing-right\n\nAbrir registro derecho · u-missing-right"
+              }
+            ],
+            "sourceLinks": 2,
+            "radarAxes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "text": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nProgreso\n\nGráfico cartesiano con fecha y métrica elegida, unidades en los ejes, leyenda y tabla equivalente. Cada punto abre la sesión que lo produjo.\n\nEjercicio\nTodos los ejercicios\nPress de suelo con mancuernas\nPeriodo\nTodo el periodo\nÚltima semana\n1–8 nov (sin registros)\nMétrica del gráfico\nCarga + repeticiones (ejes dobles)\nCarga por mancuerna\nRepeticiones\nCaso unilateral\nSin caso unilateral\nCarga · 12 kg × 8 / 10 kg × 8\nResistencia · 35 s / 25 s\nIncompleto · lado derecho omitido\nIncompleto · contexto distinto\nSeguimiento unilateral · una sola ronda\nComparación entre lados\n\nMismo ejercicio, variante, criterio y contexto. Una sola ronda describe una diferencia observada: no evalúa asimetría persistente ni sugiere ajustes.\n\nIzquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-missing-left\n\nAbrir registro izquierdo · u-missing-left\n↔\nDerecho\n\nOmitido · sin registro\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-missing-right\n\nAbrir registro derecho · u-missing-right\n\nNo comparable.\n\nMotivo: Lado derecho omitido: se lee como «sin registro», no como cero. Una ronda con un lado ausente no es un par comparable.\n\nFuente: dos registros independientes de la misma ronda. Este par no se agrega al radar de metas ni al índice global.\n\nPress de suelo con mancuernas: 17,5 kg por mancuerna → 20 kg por mancuerna, 10 → 10 repeticiones. +2,5 kg entre el 09 nov 2026 y el 16 nov 2026.\n\n0\n11,5\n23\n0\n5,75\n11,5\n09 nov\n16 nov\nCarga (kg por mancuerna)\nRepeticiones (rep) · eje derecho\nCarga · kg\nRepeticiones · rep\nPuntos de Press de suelo con mancuernas: cada fila abre la sesión de ese día.\nFecha local\tCarga\tRepeticiones\tSesión\n09 nov 2026\t17,5 kg por mancuerna\t10 rep\tAbrir sesión del 09 nov 2026\n16 nov 2026\t20 kg por mancuerna\t10 rep\tAbrir sesión del 16 nov 2026\n\nCada punto es la última serie registrada de ese día local. La tabla muestra los mismos valores y sirve como equivalente legible con teclado.\n\nMetas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "geometry": {
+              "scrollWidth": 390,
+              "clientWidth": 390,
+              "overflow": 0,
+              "scrollHeight": 2932,
+              "innerHeight": 844,
+              "pair": null,
+              "comparison": {
+                "w": 366,
+                "h": 889,
+                "top": 484,
+                "left": 12
+              },
+              "radar": {
+                "w": 366,
+                "h": 738,
+                "top": 2182,
+                "left": 12
+              }
+            }
+          },
+          "screenshots": [
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-missing-390x844.png",
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-missing-390x844.png"
+          ]
+        },
+        {
+          "case": "context",
+          "historial": {
+            "round": "2",
+            "sides": [
+              {
+                "side": "left",
+                "source": "u-context-left",
+                "status": "Completado",
+                "text": "Izquierdo\n12 kg · 8 repeticiones · Esfuerzo: Cerca del fallo\nCompletado\nVer serie de origen u-context-left"
+              },
+              {
+                "side": "right",
+                "source": "u-context-right",
+                "status": "Completado",
+                "text": "Derecho\n10 kg · 8 repeticiones · Esfuerzo: Sin registrar\nCompletado\nVer serie de origen u-context-right"
+              }
+            ],
+            "sourceButtons": 2,
+            "text": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión del 16 nov 2026\n\nDía local: 2026-11-16\n\nAl volver se conservan ejercicio «Todos los ejercicios» y periodo «Todo el periodo».\n\nPress de suelo con mancuernas\nPar unilateral · ronda 2\nPress de suelo con mancuernas · Press de suelo · mancuerna\n\nCriterio: Carga a repeticiones iguales. Dos filas ordenadas: izquierdo y derecho.\n\nIzquierdo\n12 kg · 8 repeticiones · Esfuerzo: Cerca del fallo\nCompletado\nVer serie de origen u-context-left\nDerecho\n10 kg · 8 repeticiones · Esfuerzo: Sin registrar\nCompletado\nVer serie de origen u-context-right\n\nCada lado es un registro independiente. Un lado omitido se lee como «sin dato», nunca como cero ni como par comparable.\n\nSerie 1\n20 kg por mancuerna\n10 repeticiones\nEsfuerzo: Sin registrar\n\nFuente: state.history y, si hay una sesión en curso, state.session.recorded. El par unilateral procede del caso sintético cargado y no modifica esa serie.\n\nVer en Progreso\nVer registro en Entrenar",
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ],
+            "geometry": {
+              "scrollWidth": 390,
+              "clientWidth": 390,
+              "overflow": 0,
+              "scrollHeight": 1360,
+              "innerHeight": 844,
+              "pair": {
+                "w": 336,
+                "h": 620,
+                "top": 529,
+                "left": 27
+              },
+              "comparison": null,
+              "radar": null
+            }
+          },
+          "progreso": {
+            "caseId": "context",
+            "result": "blocked",
+            "resultText": "No comparable.",
+            "delta": "",
+            "reason": "Contexto no comparable: técnica, equipo, condiciones, contexto distinto(s) entre los dos lados.",
+            "readings": [
+              {
+                "side": "left",
+                "value": "12 kg · 8 rep",
+                "text": "Izquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-context-left\n\nAbrir registro izquierdo · u-context-left"
+              },
+              {
+                "side": "right",
+                "value": "10 kg · 8 rep",
+                "text": "Derecho\n\n10 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: neutro, banco inclinado · equipo: mancuernas + banda · Casa · banco inclinado · pausa de 2 s · origen u-context-right\n\nAbrir registro derecho · u-context-right"
+              }
+            ],
+            "sourceLinks": 2,
+            "radarAxes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "text": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nProgreso\n\nGráfico cartesiano con fecha y métrica elegida, unidades en los ejes, leyenda y tabla equivalente. Cada punto abre la sesión que lo produjo.\n\nEjercicio\nTodos los ejercicios\nPress de suelo con mancuernas\nPeriodo\nTodo el periodo\nÚltima semana\n1–8 nov (sin registros)\nMétrica del gráfico\nCarga + repeticiones (ejes dobles)\nCarga por mancuerna\nRepeticiones\nCaso unilateral\nSin caso unilateral\nCarga · 12 kg × 8 / 10 kg × 8\nResistencia · 35 s / 25 s\nIncompleto · lado derecho omitido\nIncompleto · contexto distinto\nSeguimiento unilateral · una sola ronda\nComparación entre lados\n\nMismo ejercicio, variante, criterio y contexto. Una sola ronda describe una diferencia observada: no evalúa asimetría persistente ni sugiere ajustes.\n\nIzquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-context-left\n\nAbrir registro izquierdo · u-context-left\n↔\nDerecho\n\n10 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: neutro, banco inclinado · equipo: mancuernas + banda · Casa · banco inclinado · pausa de 2 s · origen u-context-right\n\nAbrir registro derecho · u-context-right\n\nNo comparable.\n\nMotivo: Contexto no comparable: técnica, equipo, condiciones, contexto distinto(s) entre los dos lados.\n\nFuente: dos registros independientes de la misma ronda. Este par no se agrega al radar de metas ni al índice global.\n\nPress de suelo con mancuernas: 17,5 kg por mancuerna → 20 kg por mancuerna, 10 → 10 repeticiones. +2,5 kg entre el 09 nov 2026 y el 16 nov 2026.\n\n0\n11,5\n23\n0\n5,75\n11,5\n09 nov\n16 nov\nCarga (kg por mancuerna)\nRepeticiones (rep) · eje derecho\nCarga · kg\nRepeticiones · rep\nPuntos de Press de suelo con mancuernas: cada fila abre la sesión de ese día.\nFecha local\tCarga\tRepeticiones\tSesión\n09 nov 2026\t17,5 kg por mancuerna\t10 rep\tAbrir sesión del 09 nov 2026\n16 nov 2026\t20 kg por mancuerna\t10 rep\tAbrir sesión del 16 nov 2026\n\nCada punto es la última serie registrada de ese día local. La tabla muestra los mismos valores y sirve como equivalente legible con teclado.\n\nMetas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "geometry": {
+              "scrollWidth": 390,
+              "clientWidth": 390,
+              "overflow": 0,
+              "scrollHeight": 2952,
+              "innerHeight": 844,
+              "pair": null,
+              "comparison": {
+                "w": 366,
+                "h": 908,
+                "top": 484,
+                "left": 12
+              },
+              "radar": {
+                "w": 366,
+                "h": 738,
+                "top": 2202,
+                "left": 12
+              }
+            }
+          },
+          "screenshots": [
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-context-390x844.png",
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-context-390x844.png"
+          ]
+        }
+      ],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-load-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-load-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-origen-load-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-duration-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-duration-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-missing-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-missing-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-context-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-context-390x844.png"
+      ]
+    },
+    {
+      "viewport": "1280x720",
+      "checks": [
+        {
+          "name": "load historial mantiene una tarjeta por día",
+          "ok": true,
+          "detail": {
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ]
+          }
+        },
+        {
+          "name": "load par de la misma ronda",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "load dos filas ordenadas izquierdo/derecho",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "load carga, cantidad, esfuerzo y estado en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "load acceso a cada serie de origen",
+          "ok": true,
+          "detail": {
+            "buttons": 2,
+            "sides": [
+              "u-load-left",
+              "u-load-right"
+            ]
+          }
+        },
+        {
+          "name": "load sin valores NaN en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "load historial sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 1280,
+            "clientWidth": 1280,
+            "overflow": 0,
+            "scrollHeight": 943,
+            "innerHeight": 720,
+            "pair": {
+              "w": 990,
+              "h": 381,
+              "top": 397,
+              "left": 241
+            },
+            "comparison": null,
+            "radar": null
+          }
+        },
+        {
+          "name": "load caso activo en Progreso",
+          "ok": true,
+          "detail": "load"
+        },
+        {
+          "name": "load dos lecturas ordenadas",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "load unidades, criterio, fecha y origen en las lecturas",
+          "ok": true,
+          "detail": [
+            "Izquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · téc",
+            "Derecho\n\n10 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica"
+          ]
+        },
+        {
+          "name": "load enlace a cada registro de origen",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "load sin valores NaN en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "load texto esperado en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "load diferencia observada con magnitud",
+          "ok": true,
+          "detail": {
+            "result": "observed",
+            "delta": "2 kg",
+            "text": "Diferencia observada: 2 kg a 8 repeticiones (izquierdo 12 kg · derecho 10 kg)."
+          }
+        },
+        {
+          "name": "load sin motivo de no comparación",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "load radar y global index intactos",
+          "ok": true,
+          "detail": {
+            "axes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %"
+          }
+        },
+        {
+          "name": "load progreso sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 1280,
+            "clientWidth": 1280,
+            "overflow": 0,
+            "scrollHeight": 2223,
+            "innerHeight": 720,
+            "pair": null,
+            "comparison": {
+              "w": 1024,
+              "h": 484,
+              "top": 216,
+              "left": 224
+            },
+            "radar": {
+              "w": 1024,
+              "h": 755,
+              "top": 1436,
+              "left": 224
+            }
+          }
+        },
+        {
+          "name": "load enlace de origen abre y enfoca la fila",
+          "ok": true,
+          "detail": {
+            "active": "u-load-left",
+            "detail": "Día local: 2026-11-16",
+            "sides": [
+              "left",
+              "right"
+            ]
+          }
+        },
+        {
+          "name": "duration historial mantiene una tarjeta por día",
+          "ok": true,
+          "detail": {
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ]
+          }
+        },
+        {
+          "name": "duration par de la misma ronda",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "duration dos filas ordenadas izquierdo/derecho",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "duration carga, cantidad, esfuerzo y estado en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "duration acceso a cada serie de origen",
+          "ok": true,
+          "detail": {
+            "buttons": 2,
+            "sides": [
+              "u-duration-left",
+              "u-duration-right"
+            ]
+          }
+        },
+        {
+          "name": "duration sin valores NaN en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "duration historial sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 1280,
+            "clientWidth": 1280,
+            "overflow": 0,
+            "scrollHeight": 1014,
+            "innerHeight": 720,
+            "pair": {
+              "w": 990,
+              "h": 381,
+              "top": 492,
+              "left": 241
+            },
+            "comparison": null,
+            "radar": null
+          }
+        },
+        {
+          "name": "duration caso activo en Progreso",
+          "ok": true,
+          "detail": "duration"
+        },
+        {
+          "name": "duration dos lecturas ordenadas",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "duration unidades, criterio, fecha y origen en las lecturas",
+          "ok": true,
+          "detail": [
+            "Izquierdo\n\n35 s · resistencia\n\nPlancha frontal · Plancha frontal · antebrazos · criterio: Resistencia a condiciones iguales · fecha: 16 nov 2026 · esfuerzo: Fácil · técnica: antebr",
+            "Derecho\n\n25 s · resistencia\n\nPlancha frontal · Plancha frontal · antebrazos · criterio: Resistencia a condiciones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: "
+          ]
+        },
+        {
+          "name": "duration enlace a cada registro de origen",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "duration sin valores NaN en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "duration texto esperado en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "duration diferencia observada con magnitud",
+          "ok": true,
+          "detail": {
+            "result": "observed",
+            "delta": "10 s",
+            "text": "Diferencia observada: 10 s bajo las mismas condiciones (izquierdo 35 s · derecho 25 s)."
+          }
+        },
+        {
+          "name": "duration sin motivo de no comparación",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "duration radar y global index intactos",
+          "ok": true,
+          "detail": {
+            "axes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %"
+          }
+        },
+        {
+          "name": "duration progreso sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 1280,
+            "clientWidth": 1280,
+            "overflow": 0,
+            "scrollHeight": 2223,
+            "innerHeight": 720,
+            "pair": null,
+            "comparison": {
+              "w": 1024,
+              "h": 484,
+              "top": 216,
+              "left": 224
+            },
+            "radar": {
+              "w": 1024,
+              "h": 755,
+              "top": 1436,
+              "left": 224
+            }
+          }
+        },
+        {
+          "name": "missing historial mantiene una tarjeta por día",
+          "ok": true,
+          "detail": {
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ]
+          }
+        },
+        {
+          "name": "missing par de la misma ronda",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "missing dos filas ordenadas izquierdo/derecho",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "missing carga, cantidad, esfuerzo y estado en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "missing acceso a cada serie de origen",
+          "ok": true,
+          "detail": {
+            "buttons": 2,
+            "sides": [
+              "u-missing-left",
+              "u-missing-right"
+            ]
+          }
+        },
+        {
+          "name": "missing sin valores NaN en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "missing lado omitido sin cero",
+          "ok": true,
+          "detail": {
+            "side": "right",
+            "source": "u-missing-right",
+            "status": "Omitido · sin dato (no cero)",
+            "text": "Derecho\nSin registro · Sin registro · Esfuerzo: Sin registrar\nOmitido · sin dato (no cero)\nVer serie de origen u-missing-right"
+          }
+        },
+        {
+          "name": "missing historial sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 1280,
+            "clientWidth": 1280,
+            "overflow": 0,
+            "scrollHeight": 943,
+            "innerHeight": 720,
+            "pair": {
+              "w": 990,
+              "h": 381,
+              "top": 397,
+              "left": 241
+            },
+            "comparison": null,
+            "radar": null
+          }
+        },
+        {
+          "name": "missing caso activo en Progreso",
+          "ok": true,
+          "detail": "missing"
+        },
+        {
+          "name": "missing dos lecturas ordenadas",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "missing unidades, criterio, fecha y origen en las lecturas",
+          "ok": true,
+          "detail": [
+            "Izquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · téc",
+            "Derecho\n\nOmitido · sin registro\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar "
+          ]
+        },
+        {
+          "name": "missing enlace a cada registro de origen",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "missing sin valores NaN en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "missing texto esperado en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "missing no comparable con motivo explícito",
+          "ok": true,
+          "detail": {
+            "result": "blocked",
+            "reason": "Lado derecho omitido: se lee como «sin registro», no como cero. Una ronda con un lado ausente no es un par comparable."
+          }
+        },
+        {
+          "name": "missing sin magnitud de diferencia",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "missing lectura ausente nunca es cero",
+          "ok": true,
+          "detail": [
+            "12 kg · 8 rep",
+            "Omitido · sin registro"
+          ]
+        },
+        {
+          "name": "missing radar y global index intactos",
+          "ok": true,
+          "detail": {
+            "axes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %"
+          }
+        },
+        {
+          "name": "missing progreso sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 1280,
+            "clientWidth": 1280,
+            "overflow": 0,
+            "scrollHeight": 2221,
+            "innerHeight": 720,
+            "pair": null,
+            "comparison": {
+              "w": 1024,
+              "h": 482,
+              "top": 216,
+              "left": 224
+            },
+            "radar": {
+              "w": 1024,
+              "h": 755,
+              "top": 1435,
+              "left": 224
+            }
+          }
+        },
+        {
+          "name": "context historial mantiene una tarjeta por día",
+          "ok": true,
+          "detail": {
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ]
+          }
+        },
+        {
+          "name": "context par de la misma ronda",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "context dos filas ordenadas izquierdo/derecho",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "context carga, cantidad, esfuerzo y estado en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "context acceso a cada serie de origen",
+          "ok": true,
+          "detail": {
+            "buttons": 2,
+            "sides": [
+              "u-context-left",
+              "u-context-right"
+            ]
+          }
+        },
+        {
+          "name": "context sin valores NaN en Historial",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "context historial sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 1280,
+            "clientWidth": 1280,
+            "overflow": 0,
+            "scrollHeight": 943,
+            "innerHeight": 720,
+            "pair": {
+              "w": 990,
+              "h": 381,
+              "top": 397,
+              "left": 241
+            },
+            "comparison": null,
+            "radar": null
+          }
+        },
+        {
+          "name": "context caso activo en Progreso",
+          "ok": true,
+          "detail": "context"
+        },
+        {
+          "name": "context dos lecturas ordenadas",
+          "ok": true,
+          "detail": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "context unidades, criterio, fecha y origen en las lecturas",
+          "ok": true,
+          "detail": [
+            "Izquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · téc",
+            "Derecho\n\n10 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica"
+          ]
+        },
+        {
+          "name": "context enlace a cada registro de origen",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "context sin valores NaN en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "context texto esperado en Progreso",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "context no comparable con motivo explícito",
+          "ok": true,
+          "detail": {
+            "result": "blocked",
+            "reason": "Contexto no comparable: técnica, equipo, condiciones, contexto distinto(s) entre los dos lados."
+          }
+        },
+        {
+          "name": "context sin magnitud de diferencia",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "context lectura ausente nunca es cero",
+          "ok": true,
+          "detail": [
+            "12 kg · 8 rep",
+            "10 kg · 8 rep"
+          ]
+        },
+        {
+          "name": "context radar y global index intactos",
+          "ok": true,
+          "detail": {
+            "axes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %"
+          }
+        },
+        {
+          "name": "context progreso sin desborde horizontal",
+          "ok": true,
+          "detail": {
+            "scrollWidth": 1280,
+            "clientWidth": 1280,
+            "overflow": 0,
+            "scrollHeight": 2221,
+            "innerHeight": 720,
+            "pair": null,
+            "comparison": {
+              "w": 1024,
+              "h": 482,
+              "top": 216,
+              "left": 224
+            },
+            "radar": {
+              "w": 1024,
+              "h": 755,
+              "top": 1435,
+              "left": 224
+            }
+          }
+        }
+      ],
+      "failures": [],
+      "cases": [
+        {
+          "case": "load",
+          "historial": {
+            "round": "2",
+            "sides": [
+              {
+                "side": "left",
+                "source": "u-load-left",
+                "status": "Completado",
+                "text": "Izquierdo\n12 kg · 8 repeticiones · Esfuerzo: Cerca del fallo\nCompletado\nVer serie de origen u-load-left"
+              },
+              {
+                "side": "right",
+                "source": "u-load-right",
+                "status": "Completado",
+                "text": "Derecho\n10 kg · 8 repeticiones · Esfuerzo: Sin registrar\nCompletado\nVer serie de origen u-load-right"
+              }
+            ],
+            "sourceButtons": 2,
+            "text": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión del 16 nov 2026\n\nDía local: 2026-11-16\n\nAl volver se conservan ejercicio «Todos los ejercicios» y periodo «Todo el periodo».\n\nPress de suelo con mancuernas\nPar unilateral · ronda 2\nPress de suelo con mancuernas · Press de suelo · mancuerna\n\nCriterio: Carga a repeticiones iguales. Dos filas ordenadas: izquierdo y derecho.\n\nIzquierdo\n12 kg · 8 repeticiones · Esfuerzo: Cerca del fallo\nCompletado\nVer serie de origen u-load-left\nDerecho\n10 kg · 8 repeticiones · Esfuerzo: Sin registrar\nCompletado\nVer serie de origen u-load-right\n\nCada lado es un registro independiente. Un lado omitido se lee como «sin dato», nunca como cero ni como par comparable.\n\nSerie 1\n20 kg por mancuerna\n10 repeticiones\nEsfuerzo: Sin registrar\n\nFuente: state.history y, si hay una sesión en curso, state.session.recorded. El par unilateral procede del caso sintético cargado y no modifica esa serie.\n\nVer en Progreso\nVer registro en Entrenar",
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ],
+            "geometry": {
+              "scrollWidth": 1280,
+              "clientWidth": 1280,
+              "overflow": 0,
+              "scrollHeight": 943,
+              "innerHeight": 720,
+              "pair": {
+                "w": 990,
+                "h": 381,
+                "top": 397,
+                "left": 241
+              },
+              "comparison": null,
+              "radar": null
+            }
+          },
+          "progreso": {
+            "caseId": "load",
+            "result": "observed",
+            "resultText": "Diferencia observada: 2 kg a 8 repeticiones (izquierdo 12 kg · derecho 10 kg).",
+            "delta": "2 kg",
+            "reason": "",
+            "readings": [
+              {
+                "side": "left",
+                "value": "12 kg · 8 rep",
+                "text": "Izquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-load-left\n\nAbrir registro izquierdo · u-load-left"
+              },
+              {
+                "side": "right",
+                "value": "10 kg · 8 rep",
+                "text": "Derecho\n\n10 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-load-right\n\nAbrir registro derecho · u-load-right"
+              }
+            ],
+            "sourceLinks": 2,
+            "radarAxes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "text": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nProgreso\n\nGráfico cartesiano con fecha y métrica elegida, unidades en los ejes, leyenda y tabla equivalente. Cada punto abre la sesión que lo produjo.\n\nEjercicio\nTodos los ejercicios\nPress de suelo con mancuernas\nPeriodo\nTodo el periodo\nÚltima semana\n1–8 nov (sin registros)\nMétrica del gráfico\nCarga + repeticiones (ejes dobles)\nCarga por mancuerna\nRepeticiones\nCaso unilateral\nSin caso unilateral\nCarga · 12 kg × 8 / 10 kg × 8\nResistencia · 35 s / 25 s\nIncompleto · lado derecho omitido\nIncompleto · contexto distinto\nSeguimiento unilateral · una sola ronda\nComparación entre lados\n\nMismo ejercicio, variante, criterio y contexto. Una sola ronda describe una diferencia observada: no evalúa asimetría persistente ni sugiere ajustes.\n\nIzquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-load-left\n\nAbrir registro izquierdo · u-load-left\n↔\nDerecho\n\n10 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-load-right\n\nAbrir registro derecho · u-load-right\n\nDiferencia observada: 2 kg a 8 repeticiones (izquierdo 12 kg · derecho 10 kg).\n\n2 kg · Carga a repeticiones iguales\n\nFuente: dos registros independientes de la misma ronda. Este par no se agrega al radar de metas ni al índice global.\n\nPress de suelo con mancuernas: 17,5 kg por mancuerna → 20 kg por mancuerna, 10 → 10 repeticiones. +2,5 kg entre el 09 nov 2026 y el 16 nov 2026.\n\n0\n11,5\n23\n0\n5,75\n11,5\n09 nov\n16 nov\nCarga (kg por mancuerna)\nRepeticiones (rep) · eje derecho\nCarga · kg\nRepeticiones · rep\nPuntos de Press de suelo con mancuernas: cada fila abre la sesión de ese día.\nFecha local\tCarga\tRepeticiones\tSesión\n09 nov 2026\t17,5 kg por mancuerna\t10 rep\tAbrir sesión del 09 nov 2026\n16 nov 2026\t20 kg por mancuerna\t10 rep\tAbrir sesión del 16 nov 2026\n\nCada punto es la última serie registrada de ese día local. La tabla muestra los mismos valores y sirve como equivalente legible con teclado.\n\nMetas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "geometry": {
+              "scrollWidth": 1280,
+              "clientWidth": 1280,
+              "overflow": 0,
+              "scrollHeight": 2223,
+              "innerHeight": 720,
+              "pair": null,
+              "comparison": {
+                "w": 1024,
+                "h": 484,
+                "top": 216,
+                "left": 224
+              },
+              "radar": {
+                "w": 1024,
+                "h": 755,
+                "top": 1436,
+                "left": 224
+              }
+            }
+          },
+          "screenshots": [
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-load-1280x720.png",
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-load-1280x720.png",
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-origen-load-1280x720.png"
+          ]
+        },
+        {
+          "case": "duration",
+          "historial": {
+            "round": "2",
+            "sides": [
+              {
+                "side": "left",
+                "source": "u-duration-left",
+                "status": "Completado",
+                "text": "Izquierdo\nSin carga externa · 35 s · Esfuerzo: Fácil\nCompletado\nVer serie de origen u-duration-left"
+              },
+              {
+                "side": "right",
+                "source": "u-duration-right",
+                "status": "Completado",
+                "text": "Derecho\nSin carga externa · 25 s · Esfuerzo: Sin registrar\nCompletado\nVer serie de origen u-duration-right"
+              }
+            ],
+            "sourceButtons": 2,
+            "text": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión del 16 nov 2026\n\nDía local: 2026-11-16\n\nAl volver se conservan ejercicio «Todos los ejercicios» y periodo «Todo el periodo».\n\nPress de suelo con mancuernas\nSerie 1\n20 kg por mancuerna\n10 repeticiones\nEsfuerzo: Sin registrar\nPlancha frontal\nPar unilateral · ronda 2\nPlancha frontal · Plancha frontal · antebrazos\n\nCriterio: Resistencia a condiciones iguales. Dos filas ordenadas: izquierdo y derecho.\n\nIzquierdo\nSin carga externa · 35 s · Esfuerzo: Fácil\nCompletado\nVer serie de origen u-duration-left\nDerecho\nSin carga externa · 25 s · Esfuerzo: Sin registrar\nCompletado\nVer serie de origen u-duration-right\n\nCada lado es un registro independiente. Un lado omitido se lee como «sin dato», nunca como cero ni como par comparable.\n\nFuente: state.history y, si hay una sesión en curso, state.session.recorded. El par unilateral procede del caso sintético cargado y no modifica esa serie.\n\nVer en Progreso\nVer registro en Entrenar",
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ],
+            "geometry": {
+              "scrollWidth": 1280,
+              "clientWidth": 1280,
+              "overflow": 0,
+              "scrollHeight": 1014,
+              "innerHeight": 720,
+              "pair": {
+                "w": 990,
+                "h": 381,
+                "top": 492,
+                "left": 241
+              },
+              "comparison": null,
+              "radar": null
+            }
+          },
+          "progreso": {
+            "caseId": "duration",
+            "result": "observed",
+            "resultText": "Diferencia observada: 10 s bajo las mismas condiciones (izquierdo 35 s · derecho 25 s).",
+            "delta": "10 s",
+            "reason": "",
+            "readings": [
+              {
+                "side": "left",
+                "value": "35 s · resistencia",
+                "text": "Izquierdo\n\n35 s · resistencia\n\nPlancha frontal · Plancha frontal · antebrazos · criterio: Resistencia a condiciones iguales · fecha: 16 nov 2026 · esfuerzo: Fácil · técnica: antebrazos, cadera neutra · equipo: sin material · Casa · esterilla · cadera neutra · origen u-duration-left\n\nAbrir registro izquierdo · u-duration-left"
+              },
+              {
+                "side": "right",
+                "value": "25 s · resistencia",
+                "text": "Derecho\n\n25 s · resistencia\n\nPlancha frontal · Plancha frontal · antebrazos · criterio: Resistencia a condiciones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: antebrazos, cadera neutra · equipo: sin material · Casa · esterilla · cadera neutra · origen u-duration-right\n\nAbrir registro derecho · u-duration-right"
+              }
+            ],
+            "sourceLinks": 2,
+            "radarAxes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "text": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nProgreso\n\nGráfico cartesiano con fecha y métrica elegida, unidades en los ejes, leyenda y tabla equivalente. Cada punto abre la sesión que lo produjo.\n\nEjercicio\nTodos los ejercicios\nPress de suelo con mancuernas\nPlancha frontal\nPeriodo\nTodo el periodo\nÚltima semana\n1–8 nov (sin registros)\nMétrica del gráfico\nCarga + repeticiones (ejes dobles)\nCarga por mancuerna\nRepeticiones\nCaso unilateral\nSin caso unilateral\nCarga · 12 kg × 8 / 10 kg × 8\nResistencia · 35 s / 25 s\nIncompleto · lado derecho omitido\nIncompleto · contexto distinto\nSeguimiento unilateral · una sola ronda\nComparación entre lados\n\nMismo ejercicio, variante, criterio y contexto. Una sola ronda describe una diferencia observada: no evalúa asimetría persistente ni sugiere ajustes.\n\nIzquierdo\n\n35 s · resistencia\n\nPlancha frontal · Plancha frontal · antebrazos · criterio: Resistencia a condiciones iguales · fecha: 16 nov 2026 · esfuerzo: Fácil · técnica: antebrazos, cadera neutra · equipo: sin material · Casa · esterilla · cadera neutra · origen u-duration-left\n\nAbrir registro izquierdo · u-duration-left\n↔\nDerecho\n\n25 s · resistencia\n\nPlancha frontal · Plancha frontal · antebrazos · criterio: Resistencia a condiciones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: antebrazos, cadera neutra · equipo: sin material · Casa · esterilla · cadera neutra · origen u-duration-right\n\nAbrir registro derecho · u-duration-right\n\nDiferencia observada: 10 s bajo las mismas condiciones (izquierdo 35 s · derecho 25 s).\n\n10 s · Resistencia a condiciones iguales\n\nFuente: dos registros independientes de la misma ronda. Este par no se agrega al radar de metas ni al índice global.\n\nPress de suelo con mancuernas: 17,5 kg por mancuerna → 20 kg por mancuerna, 10 → 10 repeticiones. +2,5 kg entre el 09 nov 2026 y el 16 nov 2026.\n\n0\n11,5\n23\n0\n5,75\n11,5\n09 nov\n16 nov\nCarga (kg por mancuerna)\nRepeticiones (rep) · eje derecho\nCarga · kg\nRepeticiones · rep\nPuntos de Press de suelo con mancuernas: cada fila abre la sesión de ese día.\nFecha local\tCarga\tRepeticiones\tSesión\n09 nov 2026\t17,5 kg por mancuerna\t10 rep\tAbrir sesión del 09 nov 2026\n16 nov 2026\t20 kg por mancuerna\t10 rep\tAbrir sesión del 16 nov 2026\n\nCada punto es la última serie registrada de ese día local. La tabla muestra los mismos valores y sirve como equivalente legible con teclado.\n\nMetas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "geometry": {
+              "scrollWidth": 1280,
+              "clientWidth": 1280,
+              "overflow": 0,
+              "scrollHeight": 2223,
+              "innerHeight": 720,
+              "pair": null,
+              "comparison": {
+                "w": 1024,
+                "h": 484,
+                "top": 216,
+                "left": 224
+              },
+              "radar": {
+                "w": 1024,
+                "h": 755,
+                "top": 1436,
+                "left": 224
+              }
+            }
+          },
+          "screenshots": [
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-duration-1280x720.png",
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-duration-1280x720.png"
+          ]
+        },
+        {
+          "case": "missing",
+          "historial": {
+            "round": "2",
+            "sides": [
+              {
+                "side": "left",
+                "source": "u-missing-left",
+                "status": "Completado",
+                "text": "Izquierdo\n12 kg · 8 repeticiones · Esfuerzo: Cerca del fallo\nCompletado\nVer serie de origen u-missing-left"
+              },
+              {
+                "side": "right",
+                "source": "u-missing-right",
+                "status": "Omitido · sin dato (no cero)",
+                "text": "Derecho\nSin registro · Sin registro · Esfuerzo: Sin registrar\nOmitido · sin dato (no cero)\nVer serie de origen u-missing-right"
+              }
+            ],
+            "sourceButtons": 2,
+            "text": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión del 16 nov 2026\n\nDía local: 2026-11-16\n\nAl volver se conservan ejercicio «Todos los ejercicios» y periodo «Todo el periodo».\n\nPress de suelo con mancuernas\nPar unilateral · ronda 2\nPress de suelo con mancuernas · Press de suelo · mancuerna\n\nCriterio: Carga a repeticiones iguales. Dos filas ordenadas: izquierdo y derecho.\n\nIzquierdo\n12 kg · 8 repeticiones · Esfuerzo: Cerca del fallo\nCompletado\nVer serie de origen u-missing-left\nDerecho\nSin registro · Sin registro · Esfuerzo: Sin registrar\nOmitido · sin dato (no cero)\nVer serie de origen u-missing-right\n\nCada lado es un registro independiente. Un lado omitido se lee como «sin dato», nunca como cero ni como par comparable.\n\nSerie 1\n20 kg por mancuerna\n10 repeticiones\nEsfuerzo: Sin registrar\n\nFuente: state.history y, si hay una sesión en curso, state.session.recorded. El par unilateral procede del caso sintético cargado y no modifica esa serie.\n\nVer en Progreso\nVer registro en Entrenar",
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ],
+            "geometry": {
+              "scrollWidth": 1280,
+              "clientWidth": 1280,
+              "overflow": 0,
+              "scrollHeight": 943,
+              "innerHeight": 720,
+              "pair": {
+                "w": 990,
+                "h": 381,
+                "top": 397,
+                "left": 241
+              },
+              "comparison": null,
+              "radar": null
+            }
+          },
+          "progreso": {
+            "caseId": "missing",
+            "result": "blocked",
+            "resultText": "No comparable.",
+            "delta": "",
+            "reason": "Lado derecho omitido: se lee como «sin registro», no como cero. Una ronda con un lado ausente no es un par comparable.",
+            "readings": [
+              {
+                "side": "left",
+                "value": "12 kg · 8 rep",
+                "text": "Izquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-missing-left\n\nAbrir registro izquierdo · u-missing-left"
+              },
+              {
+                "side": "right",
+                "value": "Omitido · sin registro",
+                "text": "Derecho\n\nOmitido · sin registro\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-missing-right\n\nAbrir registro derecho · u-missing-right"
+              }
+            ],
+            "sourceLinks": 2,
+            "radarAxes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "text": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nProgreso\n\nGráfico cartesiano con fecha y métrica elegida, unidades en los ejes, leyenda y tabla equivalente. Cada punto abre la sesión que lo produjo.\n\nEjercicio\nTodos los ejercicios\nPress de suelo con mancuernas\nPeriodo\nTodo el periodo\nÚltima semana\n1–8 nov (sin registros)\nMétrica del gráfico\nCarga + repeticiones (ejes dobles)\nCarga por mancuerna\nRepeticiones\nCaso unilateral\nSin caso unilateral\nCarga · 12 kg × 8 / 10 kg × 8\nResistencia · 35 s / 25 s\nIncompleto · lado derecho omitido\nIncompleto · contexto distinto\nSeguimiento unilateral · una sola ronda\nComparación entre lados\n\nMismo ejercicio, variante, criterio y contexto. Una sola ronda describe una diferencia observada: no evalúa asimetría persistente ni sugiere ajustes.\n\nIzquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-missing-left\n\nAbrir registro izquierdo · u-missing-left\n↔\nDerecho\n\nOmitido · sin registro\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-missing-right\n\nAbrir registro derecho · u-missing-right\n\nNo comparable.\n\nMotivo: Lado derecho omitido: se lee como «sin registro», no como cero. Una ronda con un lado ausente no es un par comparable.\n\nFuente: dos registros independientes de la misma ronda. Este par no se agrega al radar de metas ni al índice global.\n\nPress de suelo con mancuernas: 17,5 kg por mancuerna → 20 kg por mancuerna, 10 → 10 repeticiones. +2,5 kg entre el 09 nov 2026 y el 16 nov 2026.\n\n0\n11,5\n23\n0\n5,75\n11,5\n09 nov\n16 nov\nCarga (kg por mancuerna)\nRepeticiones (rep) · eje derecho\nCarga · kg\nRepeticiones · rep\nPuntos de Press de suelo con mancuernas: cada fila abre la sesión de ese día.\nFecha local\tCarga\tRepeticiones\tSesión\n09 nov 2026\t17,5 kg por mancuerna\t10 rep\tAbrir sesión del 09 nov 2026\n16 nov 2026\t20 kg por mancuerna\t10 rep\tAbrir sesión del 16 nov 2026\n\nCada punto es la última serie registrada de ese día local. La tabla muestra los mismos valores y sirve como equivalente legible con teclado.\n\nMetas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "geometry": {
+              "scrollWidth": 1280,
+              "clientWidth": 1280,
+              "overflow": 0,
+              "scrollHeight": 2221,
+              "innerHeight": 720,
+              "pair": null,
+              "comparison": {
+                "w": 1024,
+                "h": 482,
+                "top": 216,
+                "left": 224
+              },
+              "radar": {
+                "w": 1024,
+                "h": 755,
+                "top": 1435,
+                "left": 224
+              }
+            }
+          },
+          "screenshots": [
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-missing-1280x720.png",
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-missing-1280x720.png"
+          ]
+        },
+        {
+          "case": "context",
+          "historial": {
+            "round": "2",
+            "sides": [
+              {
+                "side": "left",
+                "source": "u-context-left",
+                "status": "Completado",
+                "text": "Izquierdo\n12 kg · 8 repeticiones · Esfuerzo: Cerca del fallo\nCompletado\nVer serie de origen u-context-left"
+              },
+              {
+                "side": "right",
+                "source": "u-context-right",
+                "status": "Completado",
+                "text": "Derecho\n10 kg · 8 repeticiones · Esfuerzo: Sin registrar\nCompletado\nVer serie de origen u-context-right"
+              }
+            ],
+            "sourceButtons": 2,
+            "text": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión del 16 nov 2026\n\nDía local: 2026-11-16\n\nAl volver se conservan ejercicio «Todos los ejercicios» y periodo «Todo el periodo».\n\nPress de suelo con mancuernas\nPar unilateral · ronda 2\nPress de suelo con mancuernas · Press de suelo · mancuerna\n\nCriterio: Carga a repeticiones iguales. Dos filas ordenadas: izquierdo y derecho.\n\nIzquierdo\n12 kg · 8 repeticiones · Esfuerzo: Cerca del fallo\nCompletado\nVer serie de origen u-context-left\nDerecho\n10 kg · 8 repeticiones · Esfuerzo: Sin registrar\nCompletado\nVer serie de origen u-context-right\n\nCada lado es un registro independiente. Un lado omitido se lee como «sin dato», nunca como cero ni como par comparable.\n\nSerie 1\n20 kg por mancuerna\n10 repeticiones\nEsfuerzo: Sin registrar\n\nFuente: state.history y, si hay una sesión en curso, state.session.recorded. El par unilateral procede del caso sintético cargado y no modifica esa serie.\n\nVer en Progreso\nVer registro en Entrenar",
+            "cards": 2,
+            "days": [
+              "2026-11-16",
+              "2026-11-09"
+            ],
+            "geometry": {
+              "scrollWidth": 1280,
+              "clientWidth": 1280,
+              "overflow": 0,
+              "scrollHeight": 943,
+              "innerHeight": 720,
+              "pair": {
+                "w": 990,
+                "h": 381,
+                "top": 397,
+                "left": 241
+              },
+              "comparison": null,
+              "radar": null
+            }
+          },
+          "progreso": {
+            "caseId": "context",
+            "result": "blocked",
+            "resultText": "No comparable.",
+            "delta": "",
+            "reason": "Contexto no comparable: técnica, equipo, condiciones, contexto distinto(s) entre los dos lados.",
+            "readings": [
+              {
+                "side": "left",
+                "value": "12 kg · 8 rep",
+                "text": "Izquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-context-left\n\nAbrir registro izquierdo · u-context-left"
+              },
+              {
+                "side": "right",
+                "value": "10 kg · 8 rep",
+                "text": "Derecho\n\n10 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: neutro, banco inclinado · equipo: mancuernas + banda · Casa · banco inclinado · pausa de 2 s · origen u-context-right\n\nAbrir registro derecho · u-context-right"
+              }
+            ],
+            "sourceLinks": 2,
+            "radarAxes": 3,
+            "radarText": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "text": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nProgreso\n\nGráfico cartesiano con fecha y métrica elegida, unidades en los ejes, leyenda y tabla equivalente. Cada punto abre la sesión que lo produjo.\n\nEjercicio\nTodos los ejercicios\nPress de suelo con mancuernas\nPeriodo\nTodo el periodo\nÚltima semana\n1–8 nov (sin registros)\nMétrica del gráfico\nCarga + repeticiones (ejes dobles)\nCarga por mancuerna\nRepeticiones\nCaso unilateral\nSin caso unilateral\nCarga · 12 kg × 8 / 10 kg × 8\nResistencia · 35 s / 25 s\nIncompleto · lado derecho omitido\nIncompleto · contexto distinto\nSeguimiento unilateral · una sola ronda\nComparación entre lados\n\nMismo ejercicio, variante, criterio y contexto. Una sola ronda describe una diferencia observada: no evalúa asimetría persistente ni sugiere ajustes.\n\nIzquierdo\n\n12 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Cerca del fallo · técnica: prono, banco plano · equipo: mancuernas · Casa · banco plano · tempo 2-1-1 · origen u-context-left\n\nAbrir registro izquierdo · u-context-left\n↔\nDerecho\n\n10 kg · 8 rep\n\nPress de suelo con mancuernas · Press de suelo · mancuerna · criterio: Carga a repeticiones iguales · fecha: 16 nov 2026 · esfuerzo: Sin registrar · técnica: neutro, banco inclinado · equipo: mancuernas + banda · Casa · banco inclinado · pausa de 2 s · origen u-context-right\n\nAbrir registro derecho · u-context-right\n\nNo comparable.\n\nMotivo: Contexto no comparable: técnica, equipo, condiciones, contexto distinto(s) entre los dos lados.\n\nFuente: dos registros independientes de la misma ronda. Este par no se agrega al radar de metas ni al índice global.\n\nPress de suelo con mancuernas: 17,5 kg por mancuerna → 20 kg por mancuerna, 10 → 10 repeticiones. +2,5 kg entre el 09 nov 2026 y el 16 nov 2026.\n\n0\n11,5\n23\n0\n5,75\n11,5\n09 nov\n16 nov\nCarga (kg por mancuerna)\nRepeticiones (rep) · eje derecho\nCarga · kg\nRepeticiones · rep\nPuntos de Press de suelo con mancuernas: cada fila abre la sesión de ese día.\nFecha local\tCarga\tRepeticiones\tSesión\n09 nov 2026\t17,5 kg por mancuerna\t10 rep\tAbrir sesión del 09 nov 2026\n16 nov 2026\t20 kg por mancuerna\t10 rep\tAbrir sesión del 16 nov 2026\n\nCada punto es la última serie registrada de ese día local. La tabla muestra los mismos valores y sirve como equivalente legible con teclado.\n\nMetas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas",
+            "geometry": {
+              "scrollWidth": 1280,
+              "clientWidth": 1280,
+              "overflow": 0,
+              "scrollHeight": 2221,
+              "innerHeight": 720,
+              "pair": null,
+              "comparison": {
+                "w": 1024,
+                "h": 482,
+                "top": 216,
+                "left": 224
+              },
+              "radar": {
+                "w": 1024,
+                "h": 755,
+                "top": 1435,
+                "left": 224
+              }
+            }
+          },
+          "screenshots": [
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-context-1280x720.png",
+            "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-context-1280x720.png"
+          ]
+        }
+      ],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-load-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-load-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-origen-load-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-duration-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-duration-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-missing-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-missing-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-historial-context-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-seguimiento\\Training 2.0\\qa\\u-progreso-context-1280x720.png"
+      ]
+    }
+  ],
+  "consoleErrors": [],
+  "consoleErrorsOk": true
+}

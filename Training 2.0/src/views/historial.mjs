@@ -10,6 +10,89 @@ const periods = [
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const pairIds = ["r2-demo-pullups-18nov", "r2-demo-pushups-18nov"];
 
+// Unilateral fixtures live in the shared UI state only: they never enter state.history,
+// so the R2 chart, goal radar and global index keep their previous inputs.
+export const unilateralCases = [
+  { id: "off", label: "Sin caso unilateral" },
+  { id: "load", label: "Carga · 12 kg × 8 / 10 kg × 8" },
+  { id: "duration", label: "Resistencia · 35 s / 25 s" },
+  { id: "missing", label: "Incompleto · lado derecho omitido" },
+  { id: "context", label: "Incompleto · contexto distinto" },
+];
+
+const extraExerciseLabels = { plank: "Plancha frontal" };
+
+const unilateralFixtures = {
+  load: [
+    {
+      id: "u-load-left", day: "2026-11-16", exerciseId: "dumbbell-floor-press",
+      variant: "Press de suelo · mancuerna", round: 2, side: "left", criterion: "load",
+      criterionLabel: "Carga a repeticiones iguales", weightKg: 12, amount: 8, amountUnit: "rep",
+      effort: "near_failure", status: "complete", technique: "prono, banco plano",
+      equipment: "mancuernas", conditions: "mismo tempo y rango", context: "Casa · banco plano · tempo 2-1-1",
+    },
+    {
+      id: "u-load-right", day: "2026-11-16", exerciseId: "dumbbell-floor-press",
+      variant: "Press de suelo · mancuerna", round: 2, side: "right", criterion: "load",
+      criterionLabel: "Carga a repeticiones iguales", weightKg: 10, amount: 8, amountUnit: "rep",
+      effort: null, status: "complete", technique: "prono, banco plano",
+      equipment: "mancuernas", conditions: "mismo tempo y rango", context: "Casa · banco plano · tempo 2-1-1",
+    },
+  ],
+  duration: [
+    {
+      id: "u-duration-left", day: "2026-11-16", exerciseId: "plank",
+      variant: "Plancha frontal · antebrazos", round: 2, side: "left", criterion: "endurance",
+      criterionLabel: "Resistencia a condiciones iguales", weightKg: null, amount: 35, amountUnit: "s",
+      effort: "easy", status: "complete", technique: "antebrazos, cadera neutra",
+      equipment: "sin material", conditions: "misma esterilla y postura", context: "Casa · esterilla · cadera neutra",
+    },
+    {
+      id: "u-duration-right", day: "2026-11-16", exerciseId: "plank",
+      variant: "Plancha frontal · antebrazos", round: 2, side: "right", criterion: "endurance",
+      criterionLabel: "Resistencia a condiciones iguales", weightKg: null, amount: 25, amountUnit: "s",
+      effort: null, status: "complete", technique: "antebrazos, cadera neutra",
+      equipment: "sin material", conditions: "misma esterilla y postura", context: "Casa · esterilla · cadera neutra",
+    },
+  ],
+  missing: [
+    {
+      id: "u-missing-left", day: "2026-11-16", exerciseId: "dumbbell-floor-press",
+      variant: "Press de suelo · mancuerna", round: 2, side: "left", criterion: "load",
+      criterionLabel: "Carga a repeticiones iguales", weightKg: 12, amount: 8, amountUnit: "rep",
+      effort: "near_failure", status: "complete", technique: "prono, banco plano",
+      equipment: "mancuernas", conditions: "mismo tempo y rango", context: "Casa · banco plano · tempo 2-1-1",
+    },
+    {
+      id: "u-missing-right", day: "2026-11-16", exerciseId: "dumbbell-floor-press",
+      variant: "Press de suelo · mancuerna", round: 2, side: "right", criterion: "load",
+      criterionLabel: "Carga a repeticiones iguales", weightKg: null, amount: null, amountUnit: "rep",
+      effort: null, status: "omitted", technique: "prono, banco plano",
+      equipment: "mancuernas", conditions: "mismo tempo y rango", context: "Casa · banco plano · tempo 2-1-1",
+      omissionReason: "Lado omitido en la ronda 2",
+    },
+  ],
+  context: [
+    {
+      id: "u-context-left", day: "2026-11-16", exerciseId: "dumbbell-floor-press",
+      variant: "Press de suelo · mancuerna", round: 2, side: "left", criterion: "load",
+      criterionLabel: "Carga a repeticiones iguales", weightKg: 12, amount: 8, amountUnit: "rep",
+      effort: "near_failure", status: "complete", technique: "prono, banco plano",
+      equipment: "mancuernas", conditions: "tempo 2-1-1", context: "Casa · banco plano · tempo 2-1-1",
+    },
+    {
+      id: "u-context-right", day: "2026-11-16", exerciseId: "dumbbell-floor-press",
+      variant: "Press de suelo · mancuerna", round: 2, side: "right", criterion: "load",
+      criterionLabel: "Carga a repeticiones iguales", weightKg: 10, amount: 8, amountUnit: "rep",
+      effort: null, status: "complete", technique: "neutro, banco inclinado",
+      equipment: "mancuernas + banda", conditions: "pausa de 2 s", context: "Casa · banco inclinado · pausa de 2 s",
+    },
+  ],
+};
+
+const sideRank = (row) => (row.side === "left" ? 0 : row.side === "right" ? 1 : 2);
+const sideLabel = (side) => (side === "left" ? "Izquierdo" : side === "right" ? "Derecho" : side ?? "Lado");
+
 export function trackingUI(state) {
   if (!state[UI_KEY]) {
     state[UI_KEY] = {
@@ -19,7 +102,9 @@ export function trackingUI(state) {
         selectedDay: null,
         returnFocusDay: null,
         demoPair: false,
+        unilateralFocusId: null,
       },
+      unilateral: { caseId: "off" },
       progress: { exercise: "all", period: "all", metric: "both", demoGoals: false },
       measures: { tab: "perimeters", openId: "waist", sex: "male", message: "", drafts: {}, revealGuide: false },
       units: "metric",
@@ -27,12 +112,29 @@ export function trackingUI(state) {
     };
   }
   const ui = state[UI_KEY];
-  if (!ui.history) ui.history = { exercise: "all", period: "all", selectedDay: null };
+  if (!ui.history) {
+    ui.history = {
+      exercise: "all", period: "all", selectedDay: null,
+      returnFocusDay: null, demoPair: false, unilateralFocusId: null,
+    };
+  }
+  if (ui.history.unilateralFocusId === undefined) ui.history.unilateralFocusId = null;
   if (!ui.progress) ui.progress = { exercise: "all", period: "all", metric: "both" };
   if (!ui.measures) ui.measures = { tab: "perimeters", openId: "waist", drafts: {}, revealGuide: false };
   if (!ui.measures.drafts) ui.measures.drafts = {};
   if (ui.measures.revealGuide === undefined) ui.measures.revealGuide = false;
+  if (!ui.unilateral) ui.unilateral = { caseId: "off" };
+  if (typeof ui.unilateral.caseId !== "string") ui.unilateral.caseId = "off";
   return ui;
+}
+
+/** Synthetic pairs are exposed to tracking views without touching the shared log. */
+export function unilateralRows(state) {
+  const caseId = trackingUI(state).unilateral?.caseId ?? "off";
+  const rows = unilateralFixtures[caseId] ?? [];
+  return rows
+    .map((row) => ({ ...row, source: "trackingUI.unilateral.fixture" }))
+    .sort((a, b) => sideRank(a) - sideRank(b));
 }
 
 export function el(tag, className, ...children) {
@@ -128,7 +230,7 @@ export function periodMatches(state, iso, period) {
 }
 
 export function exerciseLabel(state, id) {
-  return state.exercises?.[id]?.name ?? id;
+  return state.exercises?.[id]?.name ?? extraExerciseLabels[id] ?? id;
 }
 
 const effortLabels = {
@@ -165,10 +267,13 @@ export function sharedRows(state) {
 
 export function rowsFor(state, kind) {
   const filter = trackingUI(state)[kind];
-  return sharedRows(state).filter(
-    (row) =>
-      (filter.exercise === "all" || row.exerciseId === filter.exercise) &&
-      periodMatches(state, row.day, filter.period),
+  const matches = (row) =>
+    (filter.exercise === "all" || row.exerciseId === filter.exercise) &&
+    periodMatches(state, row.day, filter.period);
+  const base = sharedRows(state).filter(matches);
+  if (kind !== "history") return base;
+  return [...base, ...unilateralRows(state).filter(matches)].sort(
+    (a, b) => localDay(a.day).localeCompare(localDay(b.day)) || String(a.id).localeCompare(String(b.id)),
   );
 }
 
@@ -204,7 +309,9 @@ function selectControl(options, value, onChange, label) {
 
 export function filterBar(state, ctx, kind) {
   const filter = trackingUI(state)[kind];
-  const exerciseIds = [...new Set(sharedRows(state).map((row) => row.exerciseId))];
+  const exerciseIds = [
+    ...new Set([...sharedRows(state), ...unilateralRows(state)].map((row) => row.exerciseId)),
+  ];
   const exerciseOptions = [
     { id: "all", label: "Todos los ejercicios" },
     ...exerciseIds.map((id) => ({ id, label: exerciseLabel(state, id) })),
@@ -227,6 +334,29 @@ export function filterBar(state, ctx, kind) {
     select("Ejercicio", exerciseOptions, "exercise"),
     select("Periodo", periods, "period"),
   );
+}
+
+/** Shared case selector: the same ronda is used by Historial and Progreso. */
+export function unilateralCaseControl(state, ctx) {
+  const wrap = el("label", "st-field u-case-field");
+  wrap.append(el("span", "st-label", "Caso unilateral"));
+  const select = el("select", "st-select");
+  for (const option of unilateralCases) {
+    const node = el("option", null, option.label);
+    node.value = option.id;
+    if (option.id === trackingUI(state).unilateral?.caseId) node.selected = true;
+    select.append(node);
+  }
+  select.dataset.unilateralCase = "true";
+  select.addEventListener("change", () =>
+    ctx.update((draft) => {
+      const ui = trackingUI(draft);
+      ui.unilateral.caseId = select.value;
+      ui.history.unilateralFocusId = null;
+    }),
+  );
+  wrap.append(select);
+  return wrap;
 }
 
 export function emptyCard(title, detail, ctx, reset) {
@@ -297,12 +427,19 @@ function sessionCard(state, ctx, group) {
     item.dataset.setRow = "summary";
     const label = el("strong", null, exerciseLabel(state, id));
     label.dataset.exerciseName = id;
+    const summaries = sets.map((row) => {
+      if (row.source === "trackingUI.unilateral.fixture" || row.side) {
+        const status = row.status === "omitted" ? " · omitido" : "";
+        return `${sideLabel(row.side)}: ${unilateralLoadText(row)} · ${unilateralAmountText(row)}${status}`;
+      }
+      return `${loadText(state, row.weightKg)} · ${fmt(row.reps)} repeticiones`;
+    });
     item.append(
       label,
       el(
         "span",
         "st-note",
-        `${sets.length} ${sets.length === 1 ? "serie" : "series"} · ${sets.map((row) => `${loadText(state, row.weightKg)} · ${fmt(row.reps)} repeticiones`).join(", ")}`,
+        `${sets.length} ${sets.length === 1 ? "serie" : "series"} · ${summaries.join(", ")}`,
       ),
     );
     list.append(item);
@@ -311,9 +448,80 @@ function sessionCard(state, ctx, group) {
   return card;
 }
 
+function unilateralLoadText(row) {
+  if (row.status === "omitted" || !row) return "Sin registro";
+  if (row.weightKg === null || row.weightKg === undefined) return "Sin carga externa";
+  return `${fmt(row.weightKg)} kg`;
+}
+
+function unilateralAmountText(row) {
+  if (row.status === "omitted" || row.amount === null || row.amount === undefined) return "Sin registro";
+  return row.amountUnit === "s" ? `${fmt(row.amount)} s` : `${fmt(row.amount)} repeticiones`;
+}
+
+function unilateralStatusText(row) {
+  if (row.status === "omitted") return "Omitido · sin dato (no cero)";
+  if (row.status === "corrected") return "Corregido";
+  return "Completado";
+}
+
+function unilateralPairBlock(state, rows) {
+  const ordered = [...rows].sort((a, b) => sideRank(a) - sideRank(b));
+  const block = el("section", "st-card u-pair-card");
+  block.dataset.unilateralPair = String(ordered[0]?.round ?? "");
+  block.append(
+    el("span", "st-pill st-pill-source", `Par unilateral · ronda ${ordered[0]?.round ?? "—"}`),
+    el("h3", "u-pair-title", `${exerciseLabel(state, ordered[0]?.exerciseId)} · ${ordered[0]?.variant ?? ""}`),
+    el("p", "st-note", `Criterio: ${ordered[0]?.criterionLabel ?? "—"}. Dos filas ordenadas: izquierdo y derecho.`),
+  );
+  const list = el("ol", "u-pair-rows");
+  for (const row of ordered) {
+    const item = el("li", "u-side-row");
+    item.dataset.unilateralSide = row.side;
+    item.dataset.unilateralSource = row.id;
+    item.tabIndex = 0;
+    const label = el("span", "u-side-label", sideLabel(row.side));
+    label.dataset.sideLabel = row.side;
+    const values = el(
+      "span",
+      "u-side-values",
+      `${unilateralLoadText(row)} · ${unilateralAmountText(row)} · Esfuerzo: ${row.status === "omitted" ? "Sin registrar" : effortText(row)}`,
+    );
+    const status = el(
+      "span",
+      `u-side-status ${row.status === "omitted" ? "u-status-omitted" : "u-status-complete"}`,
+      unilateralStatusText(row),
+    );
+    status.dataset.unilateralStatus = row.status;
+    const source = button(
+      `Ver serie de origen ${row.id}`,
+      () => {
+        item.scrollIntoView({ block: "center" });
+        item.focus();
+      },
+      "st-btn st-btn-small u-source-btn",
+    );
+    source.dataset.unilateralSourceButton = row.id;
+    source.setAttribute("aria-label", `Ver serie de origen ${sideLabel(row.side)} ${row.id}`);
+    item.append(label, values, status, source);
+    list.append(item);
+  }
+  block.append(list);
+  block.append(
+    el(
+      "p",
+      "u-note",
+      "Cada lado es un registro independiente. Un lado omitido se lee como «sin dato», nunca como cero ni como par comparable.",
+    ),
+  );
+  return block;
+}
+
 function renderDetail(root, ctx, group) {
   const state = ctx.state;
   const filter = trackingUI(state).history;
+  const focusId = filter.unilateralFocusId;
+  filter.unilateralFocusId = null;
   const back = button("← Volver al historial", () =>
     ctx.update((draft) => {
       const ui = trackingUI(draft);
@@ -339,10 +547,15 @@ function renderDetail(root, ctx, group) {
     const name = el("h3", null, exerciseLabel(state, id));
     name.dataset.exerciseName = id;
     block.append(name);
-    const sets = el("ol", "st-set-list");
-    group.rows
-      .filter((row) => row.exerciseId === id)
-      .forEach((row, index) => {
+    const exerciseRows = group.rows.filter((row) => row.exerciseId === id);
+    const pairRows = exerciseRows.filter(
+      (row) => row.source === "trackingUI.unilateral.fixture" || Boolean(row.side),
+    );
+    const regularRows = exerciseRows.filter((row) => !pairRows.includes(row));
+    if (pairRows.length) block.append(unilateralPairBlock(state, pairRows));
+    if (regularRows.length) {
+      const sets = el("ol", "st-set-list");
+      regularRows.forEach((row, index) => {
         const item = el("li", "st-set-row");
         item.dataset.setRow = row.id;
         item.append(
@@ -353,11 +566,16 @@ function renderDetail(root, ctx, group) {
         );
         sets.append(item);
       });
-    block.append(sets);
+      block.append(sets);
+    }
     card.append(block);
   }
   card.append(
-    el("p", "st-note", "Fuente: state.history y, si hay una sesión en curso, state.session.recorded."),
+    el(
+      "p",
+      "st-note",
+      "Fuente: state.history y, si hay una sesión en curso, state.session.recorded. El par unilateral procede del caso sintético cargado y no modifica esa serie.",
+    ),
   );
   root.append(card);
   root.append(
@@ -374,7 +592,15 @@ function renderDetail(root, ctx, group) {
       button("Ver registro en Entrenar", () => ctx.navigate("entrenar")),
     ),
   );
-  setTimeout(() => document.querySelector("[data-back-history]")?.focus(), 0);
+  if (focusId) {
+    setTimeout(() => {
+      const target = document.querySelector(`[data-unilateral-source="${focusId}"]`);
+      target?.scrollIntoView({ block: "center" });
+      target?.focus();
+    }, 0);
+  } else {
+    setTimeout(() => document.querySelector("[data-back-history]")?.focus(), 0);
+  }
 }
 
 export function render(root, ctx) {
@@ -398,7 +624,9 @@ export function render(root, ctx) {
   }
   if (ui.history.selectedDay) ui.history.selectedDay = null;
 
-  root.append(filterBar(state, ctx, "history"));
+  const controls = filterBar(state, ctx, "history");
+  controls.append(unilateralCaseControl(state, ctx));
+  root.append(controls);
   root.append(
     el(
       "p",

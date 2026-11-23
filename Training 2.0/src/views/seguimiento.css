@@ -102,6 +102,32 @@
 .st-goal-list dt { color: var(--copper); font-weight: 650; overflow-wrap: anywhere; }
 .st-goal-list dd { margin: 0 0 .5rem; color: var(--muted); font-size: .8125rem; overflow-wrap: anywhere; }
 
+/* Unilateral · seguimiento: dos lecturas ordenadas, comparación acotada a una ronda. */
+.u-case-field { flex: 1 1 15rem; }
+.u-pair-card, .u-compare-card { display: grid; gap: .5rem; min-width: 0; }
+.u-pair-title { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.u-pair-rows { display: grid; gap: .5rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+.u-side-row { display: grid; grid-template-columns: minmax(5rem, auto) minmax(0, 1fr) auto; gap: .375rem .75rem; align-items: center; min-width: 0; padding: .625rem; background: var(--canvas); border: 1px solid var(--edge); border-radius: .5rem; }
+.u-side-label { color: var(--copper); font-weight: 700; }
+.u-side-values { min-width: 0; overflow-wrap: anywhere; }
+.u-side-status { justify-self: end; color: var(--muted); font-size: .8125rem; text-align: right; overflow-wrap: anywhere; }
+.u-status-omitted { color: var(--copper); border-bottom: 1px dashed var(--copper); }
+.u-source-btn { grid-column: 1 / -1; justify-self: start; }
+.u-note { margin: .375rem 0 0; color: var(--muted); font-size: .8125rem; overflow-wrap: anywhere; }
+.u-compare-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .625rem; align-items: stretch; min-width: 0; margin-top: .5rem; }
+.u-reading { display: grid; gap: .25rem; align-content: start; min-width: 0; padding: .75rem; background: var(--canvas); border: 1px solid var(--edge); border-radius: .5rem; }
+.u-reading[data-unilateral-reading="left"] { border-top: 3px solid var(--copper); }
+.u-reading[data-unilateral-reading="right"] { border-top: 3px solid var(--comparison); }
+.u-reading-title { margin: 0; font-size: .875rem; color: var(--muted); }
+.u-reading-value { margin: 0; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; }
+.u-source-link { justify-self: start; }
+.u-compare-arrow { align-self: center; color: var(--copper); font-size: 1.25rem; }
+.u-result { margin: .625rem 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.u-result-observed { color: var(--positive); }
+.u-result-blocked { color: var(--copper); }
+.u-delta { margin: .25rem 0 0; font-size: 1.0625rem; font-weight: 700; color: var(--copper); overflow-wrap: anywhere; }
+.u-reason { margin: .25rem 0 0; padding-left: .625rem; border-left: 3px solid var(--copper); overflow-wrap: anywhere; }
+
 /* R2 · Antropometría: ilustraciones propias revisadas junto al registro. */
 .r2-measure-open { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .r2-guide-figure { position: relative; max-width: 500px; min-width: 0; margin-top: .75rem; overflow: hidden; border: 1px solid var(--edge); border-radius: .5rem; background: #202124; }
@@ -124,4 +150,8 @@
   .st-panel { min-width: 0; }
   .r2-form-grid { grid-template-columns: minmax(0, 1fr); }
   .st-set-row { gap: .125rem .625rem; }
+  .u-side-row { grid-template-columns: minmax(0, 1fr); }
+  .u-side-status { justify-self: start; text-align: left; }
+  .u-compare-grid { grid-template-columns: minmax(0, 1fr); }
+  .u-compare-arrow { justify-self: start; transform: rotate(90deg); }
 }
