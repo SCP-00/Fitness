@@ -9,12 +9,18 @@ import {
   buildRestPanel,
   buildRow,
   buildTechnique,
+  buildUnilateralPanel,
   ensureSession,
   finalizeRender,
   nextPendingNumber,
+  recomputeSideSuggestion,
   recomputeSuggestion,
   recordedThrough,
   effortLabel,
+  recordingInfo,
+  unilateralRound,
+  activeSideForRound,
+  SIDE_LABELS,
 } from "./entrenar.mjs";
 
 function element(tag, className, text) {
@@ -26,38 +32,53 @@ function element(tag, className, text) {
 
 export function render(root, context) {
   context.root = root;
-  ensureSession(context.state.session);
+  ensureSession(context.state.session, context.state);
   const session = context.state.session;
   if (!session.suggestionMeta) recomputeSuggestion(context.state);
+  const info = recordingInfo(context.state, session.exerciseId);
+  const unilateral = info.mode === "unilateral";
+  if (unilateral) {
+    const number = nextPendingNumber(session, context.state) ?? 1;
+    for (const side of ["left", "right"]) recomputeSideSuggestion(context.state, number, side);
+  }
 
   const shell = element("div", "training-shell zen-shell");
   shell.dataset.testid = "zen-shell";
+  shell.dataset.mode = info.mode;
   shell.append(buildHeader(context, { zen: true }));
 
   const stage = element("section", "zen-stage");
   stage.dataset.testid = "zen-stage";
   stage.append(element("p", "zen-eyebrow", "Modo concentrado · una fila a la vez"));
 
-  const exercise = context.state?.exercises?.[session.exerciseId]?.name ?? session.exerciseId ?? "Ejercicio";
+  const exercise = info.name;
   stage.append(element("h2", "zen-exercise", exercise));
 
-  const activeNumber = nextPendingNumber(session) ?? Math.max(1, recordedThrough(session));
+  const activeNumber = nextPendingNumber(session, context.state) ?? Math.max(1, recordedThrough(session));
   const entry = session.recorded.find((item) => item.set === activeNumber);
+  const round = unilateral ? unilateralRound(context.state, activeNumber) : null;
+  const activeSide = round ? activeSideForRound(context.state, round) : null;
   stage.append(
     element(
       "p",
       "zen-set-counter",
-      `Serie ${activeNumber} de ${session.plannedSets} · ${
-        entry ? `registrada · ${effortLabel(entry.effort)}` : "pendiente"
-      }`,
+      unilateral
+        ? `Ronda ${activeNumber} de ${session.plannedSets} · lado activo: ${SIDE_LABELS[activeSide]}`
+        : `Serie ${activeNumber} de ${session.plannedSets} · ${
+            entry ? `registrada · ${effortLabel(entry.effort)}` : "pendiente"
+          }`,
     ),
   );
 
   const sequence = element("div", "zen-sequence");
   sequence.dataset.testid = "zen-sequence";
   for (let number = 1; number <= Math.max(session.plannedSets, recordedThrough(session)); number += 1) {
-    const recorded = session.recorded.some((item) => item.set === number);
-    const skipped = session.skipped.includes(number);
+    const recorded = unilateral
+      ? ["left", "right"].every((side) => unilateralRound(context.state, number).sides[side]?.status === "recorded")
+      : session.recorded.some((item) => item.set === number);
+    const skipped = unilateral
+      ? ["left", "right"].some((side) => unilateralRound(context.state, number).sides[side]?.status === "skipped")
+      : session.skipped.includes(number);
     const chip = element("span", "zen-sequence-chip", String(number));
     chip.dataset.set = String(number);
     chip.dataset.state = skipped ? "skipped" : recorded ? "recorded" : number === activeNumber ? "active" : "pending";
@@ -69,6 +90,9 @@ export function render(root, context) {
     sequence.append(chip);
   }
   stage.append(sequence);
+
+  const panel = buildUnilateralPanel(context);
+  if (panel) stage.append(panel);
 
   const active = element("div", "zen-active-row");
   active.dataset.testid = "zen-active";

@@ -174,3 +174,44 @@
 }
 
 .zen-row .zen-field-caption { display: block; color: var(--muted); font-size: .8125rem; font-weight: 650; }
+
+/* ZEN unilateral: the active side is the hero; the other side is only a status. */
+
+.zen-shell[data-mode="unilateral"] .zen-active-row .unilateral-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.unilateral-round-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .7rem;
+  align-items: baseline;
+}
+
+.unilateral-round-status {
+  color: var(--muted);
+  font-size: .8125rem;
+}
+
+.zen-other-side {
+  margin: 0;
+  color: var(--muted);
+  font-size: .75rem;
+  text-align: center;
+}
+
+.zen-shell[data-mode="unilateral"] .side-panel {
+  padding: clamp(.75rem, 2.5vw, 1.2rem);
+}
+
+.zen-shell[data-mode="unilateral"] .side-last {
+  font-size: .875rem;
+}
+
+.zen-shell[data-mode="unilateral"] .side-field-caption {
+  font-size: .75rem;
+}
+
+.zen-shell[data-mode="unilateral"] .side-actions .action {
+  min-height: 3rem;
+}

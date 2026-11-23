@@ -1,0 +1,2480 @@
+{
+  "base": "http://127.0.0.1:5291/#entrenar",
+  "generatedAt": "2026-11-23T19:13:16.887Z",
+  "browser": "Playwright chromium (headless)",
+  "viewports": {
+    "390x844": {
+      "viewport": "390x844",
+      "shots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-390x844-01-inicial.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-390x844-02-izquierdo.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-390x844-03-pausa.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-390x844-04-derecho.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-390x844-05-descanso.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-390x844-06-zen.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-390x844-07-bilateral.png"
+      ],
+      "stages": {
+        "inicial": {
+          "hash": "#entrenar",
+          "scrollY": 0,
+          "mode": "unilateral",
+          "view": "tabla",
+          "exercise": "Plancha isométrica por lado",
+          "context": "Plancha isométrica por lado · modo unilateral (catálogo) · variante demo-side-plank · cantidad en segundos",
+          "progress": "0 de 3 rondas terminadas · 0 pares comparables · 0 registros de lado",
+          "activeSideText": "Lado activo: Izquierdo · ronda 1",
+          "announcement": "Ejercicio de demostración: Plancha isométrica por lado. Registro por lado declarado en el catálogo.",
+          "panels": [
+            {
+              "set": "1",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 26.6,
+                "y": 1056,
+                "w": 336.8,
+                "h": 378.4
+              }
+            },
+            {
+              "set": "1",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 26.6,
+                "y": 1442.4,
+                "w": 336.8,
+                "h": 362
+              }
+            },
+            {
+              "set": "2",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 26.6,
+                "y": 1989.1,
+                "w": 336.8,
+                "h": 378.4
+              }
+            },
+            {
+              "set": "2",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 26.6,
+                "y": 2375.5,
+                "w": 336.8,
+                "h": 362
+              }
+            },
+            {
+              "set": "3",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 26.6,
+                "y": 2922.3,
+                "w": 336.8,
+                "h": 378.4
+              }
+            },
+            {
+              "set": "3",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 26.6,
+                "y": 3308.7,
+                "w": 336.8,
+                "h": 362
+              }
+            }
+          ],
+          "clocks": [
+            {
+              "channel": "session",
+              "label": "Sesión",
+              "value": "0:01",
+              "rect": {
+                "x": 38,
+                "y": 3844.9,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "work",
+              "label": "Trabajo",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 211.2,
+                "y": 3844.9,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "side",
+              "label": "Pausa entre lados",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 38,
+                "y": 3928.4,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "round",
+              "label": "Descanso entre rondas",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 211.2,
+                "y": 3946.4,
+                "w": 140.8,
+                "h": 25.9
+              }
+            }
+          ],
+          "row": {
+            "testid": "set-row-1",
+            "dataset": {
+              "recorded": "false",
+              "skipped": "false",
+              "set": "1",
+              "next": "true",
+              "testid": "set-row-1",
+              "mode": "unilateral",
+              "comparable": "false",
+              "recordCount": "0",
+              "activeSide": "left"
+            },
+            "rect": {
+              "x": 26.6,
+              "y": 937.4,
+              "w": 336.8,
+              "h": 933.1
+            }
+          },
+          "pairBadge": "Par incompleto",
+          "otherSide": null,
+          "focus": {
+            "tag": "INPUT",
+            "focusKey": "weight-1:left",
+            "testid": null,
+            "value": "0"
+          },
+          "overflow": {
+            "bodyScrollWidth": 390,
+            "bodyClientWidth": 390,
+            "docScrollWidth": 390,
+            "docClientWidth": 390
+          }
+        },
+        "izquierdo": {
+          "hash": "#entrenar",
+          "scrollY": 1048,
+          "mode": "unilateral",
+          "view": "tabla",
+          "exercise": "Plancha isométrica por lado",
+          "context": "Plancha isométrica por lado · modo unilateral (catálogo) · variante demo-side-plank · cantidad en segundos",
+          "progress": "0 de 3 rondas terminadas · 0 pares comparables · 1 registros de lado",
+          "activeSideText": "Lado activo: Derecho · ronda 1",
+          "announcement": "Lado Izquierdo de la ronda 1 guardado: Peso corporal × 35 s. Sin duplicados. Lado Derecho activo: pausa entre lados de 10 s iniciada.",
+          "panels": [
+            {
+              "set": "1",
+              "side": "left",
+              "status": "recorded",
+              "active": "false",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 26.6,
+                "y": 29,
+                "w": 336.8,
+                "h": 377.6
+              }
+            },
+            {
+              "set": "1",
+              "side": "right",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 26.6,
+                "y": 414.6,
+                "w": 336.8,
+                "h": 362.8
+              }
+            },
+            {
+              "set": "2",
+              "side": "left",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 26.6,
+                "y": 962.1,
+                "w": 336.8,
+                "h": 340.5
+              }
+            },
+            {
+              "set": "2",
+              "side": "right",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 26.6,
+                "y": 1310.6,
+                "w": 336.8,
+                "h": 362.8
+              }
+            },
+            {
+              "set": "3",
+              "side": "left",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 26.6,
+                "y": 1858.1,
+                "w": 336.8,
+                "h": 340.5
+              }
+            },
+            {
+              "set": "3",
+              "side": "right",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 26.6,
+                "y": 2206.5,
+                "w": 336.8,
+                "h": 362.8
+              }
+            }
+          ],
+          "clocks": [
+            {
+              "channel": "session",
+              "label": "Sesión",
+              "value": "0:01",
+              "rect": {
+                "x": 38,
+                "y": 2743.5,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "work",
+              "label": "Trabajo",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 211.2,
+                "y": 2743.5,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "side",
+              "label": "Pausa entre lados",
+              "value": "0:10",
+              "running": "true",
+              "rect": {
+                "x": 38,
+                "y": 2827,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "round",
+              "label": "Descanso entre rondas",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 211.2,
+                "y": 2845,
+                "w": 140.8,
+                "h": 25.9
+              }
+            }
+          ],
+          "row": {
+            "testid": "set-row-1",
+            "dataset": {
+              "recorded": "false",
+              "skipped": "false",
+              "set": "1",
+              "next": "true",
+              "testid": "set-row-1",
+              "mode": "unilateral",
+              "comparable": "false",
+              "recordCount": "1",
+              "activeSide": "right"
+            },
+            "rect": {
+              "x": 26.6,
+              "y": -89.6,
+              "w": 336.8,
+              "h": 933.1
+            }
+          },
+          "pairBadge": "Par incompleto",
+          "otherSide": null,
+          "focus": {
+            "tag": "INPUT",
+            "focusKey": "weight-1:right",
+            "testid": null,
+            "value": "0"
+          },
+          "overflow": {
+            "bodyScrollWidth": 390,
+            "bodyClientWidth": 390,
+            "docScrollWidth": 390,
+            "docClientWidth": 390
+          }
+        },
+        "pausa": {
+          "hash": "#entrenar",
+          "scrollY": 3816,
+          "mode": "unilateral",
+          "view": "tabla",
+          "exercise": "Plancha isométrica por lado",
+          "context": "Plancha isométrica por lado · modo unilateral (catálogo) · variante demo-side-plank · cantidad en segundos",
+          "progress": "0 de 3 rondas terminadas · 0 pares comparables · 1 registros de lado",
+          "activeSideText": "Lado activo: Derecho · ronda 1",
+          "announcement": "Lado Izquierdo de la ronda 1 guardado: Peso corporal × 35 s. Sin duplicados. Lado Derecho activo: pausa entre lados de 10 s iniciada.",
+          "panels": [
+            {
+              "set": "1",
+              "side": "left",
+              "status": "recorded",
+              "active": "false",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 26.6,
+                "y": -2739,
+                "w": 336.8,
+                "h": 377.6
+              }
+            },
+            {
+              "set": "1",
+              "side": "right",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 26.6,
+                "y": -2353.4,
+                "w": 336.8,
+                "h": 362.8
+              }
+            },
+            {
+              "set": "2",
+              "side": "left",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 26.6,
+                "y": -1805.9,
+                "w": 336.8,
+                "h": 340.5
+              }
+            },
+            {
+              "set": "2",
+              "side": "right",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 26.6,
+                "y": -1457.4,
+                "w": 336.8,
+                "h": 362.8
+              }
+            },
+            {
+              "set": "3",
+              "side": "left",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 26.6,
+                "y": -909.9,
+                "w": 336.8,
+                "h": 340.5
+              }
+            },
+            {
+              "set": "3",
+              "side": "right",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 26.6,
+                "y": -561.5,
+                "w": 336.8,
+                "h": 362.8
+              }
+            }
+          ],
+          "clocks": [
+            {
+              "channel": "session",
+              "label": "Sesión",
+              "value": "0:02",
+              "rect": {
+                "x": 38,
+                "y": -24.5,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "work",
+              "label": "Trabajo",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 211.2,
+                "y": -24.5,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "side",
+              "label": "Pausa entre lados",
+              "value": "0:09",
+              "running": "true",
+              "rect": {
+                "x": 38,
+                "y": 59,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "round",
+              "label": "Descanso entre rondas",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 211.2,
+                "y": 77,
+                "w": 140.8,
+                "h": 25.9
+              }
+            }
+          ],
+          "row": {
+            "testid": "set-row-1",
+            "dataset": {
+              "recorded": "false",
+              "skipped": "false",
+              "set": "1",
+              "next": "true",
+              "testid": "set-row-1",
+              "mode": "unilateral",
+              "comparable": "false",
+              "recordCount": "1",
+              "activeSide": "right"
+            },
+            "rect": {
+              "x": 26.6,
+              "y": -2857.6,
+              "w": 336.8,
+              "h": 933.1
+            }
+          },
+          "pairBadge": "Par incompleto",
+          "otherSide": null,
+          "focus": {
+            "tag": "INPUT",
+            "focusKey": "weight-1:right",
+            "testid": null,
+            "value": "0"
+          },
+          "overflow": {
+            "bodyScrollWidth": 390,
+            "bodyClientWidth": 390,
+            "docScrollWidth": 390,
+            "docClientWidth": 390
+          }
+        },
+        "derecho": {
+          "hash": "#entrenar",
+          "scrollY": 1048,
+          "mode": "unilateral",
+          "view": "tabla",
+          "exercise": "Plancha isométrica por lado",
+          "context": "Plancha isométrica por lado · modo unilateral (catálogo) · variante demo-side-plank · cantidad en segundos",
+          "progress": "1 de 3 rondas terminadas · 1 pares comparables · 2 registros de lado",
+          "activeSideText": "Lado activo: Izquierdo · ronda 2",
+          "announcement": "Lado Derecho de la ronda 1 guardado: Peso corporal × 25 s. Sin duplicados. Par completo: descanso entre rondas de 60 s iniciado.",
+          "panels": [
+            {
+              "set": "1",
+              "side": "left",
+              "status": "recorded",
+              "active": "true",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 26.6,
+                "y": 29,
+                "w": 336.8,
+                "h": 378.4
+              }
+            },
+            {
+              "set": "1",
+              "side": "right",
+              "status": "recorded",
+              "active": "false",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 26.6,
+                "y": 415.4,
+                "w": 336.8,
+                "h": 362
+              }
+            },
+            {
+              "set": "2",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 26.6,
+                "y": 962.1,
+                "w": 336.8,
+                "h": 341.2
+              }
+            },
+            {
+              "set": "2",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "25",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 25 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 26.6,
+                "y": 1311.4,
+                "w": 336.8,
+                "h": 340.5
+              }
+            },
+            {
+              "set": "3",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 26.6,
+                "y": 1836.5,
+                "w": 336.8,
+                "h": 341.2
+              }
+            },
+            {
+              "set": "3",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "25",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 25 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 26.6,
+                "y": 2185.7,
+                "w": 336.8,
+                "h": 340.5
+              }
+            }
+          ],
+          "clocks": [
+            {
+              "channel": "session",
+              "label": "Sesión",
+              "value": "0:02",
+              "rect": {
+                "x": 38,
+                "y": 2700.3,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "work",
+              "label": "Trabajo",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 211.2,
+                "y": 2700.3,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "side",
+              "label": "Pausa entre lados",
+              "value": "0:09",
+              "running": "false",
+              "rect": {
+                "x": 38,
+                "y": 2783.8,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "round",
+              "label": "Descanso entre rondas",
+              "value": "1:00",
+              "running": "true",
+              "rect": {
+                "x": 211.2,
+                "y": 2801.8,
+                "w": 140.8,
+                "h": 25.9
+              }
+            }
+          ],
+          "row": {
+            "testid": "set-row-1",
+            "dataset": {
+              "recorded": "true",
+              "skipped": "false",
+              "set": "1",
+              "next": "false",
+              "testid": "set-row-1",
+              "mode": "unilateral",
+              "comparable": "true",
+              "recordCount": "2",
+              "activeSide": "left"
+            },
+            "rect": {
+              "x": 26.6,
+              "y": -89.6,
+              "w": 336.8,
+              "h": 933.1
+            }
+          },
+          "pairBadge": "Par comparable",
+          "otherSide": null,
+          "focus": {
+            "tag": "INPUT",
+            "focusKey": "weight-2:left",
+            "testid": null,
+            "value": "0"
+          },
+          "overflow": {
+            "bodyScrollWidth": 390,
+            "bodyClientWidth": 390,
+            "docScrollWidth": 390,
+            "docClientWidth": 390
+          }
+        },
+        "descanso": {
+          "hash": "#entrenar",
+          "scrollY": 3773,
+          "mode": "unilateral",
+          "view": "tabla",
+          "exercise": "Plancha isométrica por lado",
+          "context": "Plancha isométrica por lado · modo unilateral (catálogo) · variante demo-side-plank · cantidad en segundos",
+          "progress": "1 de 3 rondas terminadas · 1 pares comparables · 2 registros de lado",
+          "activeSideText": "Lado activo: Izquierdo · ronda 2",
+          "announcement": "Lado Derecho de la ronda 1 guardado: Peso corporal × 25 s. Sin duplicados. Par completo: descanso entre rondas de 60 s iniciado.",
+          "panels": [
+            {
+              "set": "1",
+              "side": "left",
+              "status": "recorded",
+              "active": "true",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 26.6,
+                "y": -2696,
+                "w": 336.8,
+                "h": 378.4
+              }
+            },
+            {
+              "set": "1",
+              "side": "right",
+              "status": "recorded",
+              "active": "false",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 26.6,
+                "y": -2309.6,
+                "w": 336.8,
+                "h": 362
+              }
+            },
+            {
+              "set": "2",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 26.6,
+                "y": -1762.9,
+                "w": 336.8,
+                "h": 341.2
+              }
+            },
+            {
+              "set": "2",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "25",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 25 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 26.6,
+                "y": -1413.6,
+                "w": 336.8,
+                "h": 340.5
+              }
+            },
+            {
+              "set": "3",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 26.6,
+                "y": -888.5,
+                "w": 336.8,
+                "h": 341.2
+              }
+            },
+            {
+              "set": "3",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "25",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 25 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 26.6,
+                "y": -539.3,
+                "w": 336.8,
+                "h": 340.5
+              }
+            }
+          ],
+          "clocks": [
+            {
+              "channel": "session",
+              "label": "Sesión",
+              "value": "0:04",
+              "rect": {
+                "x": 38,
+                "y": -24.7,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "work",
+              "label": "Trabajo",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 211.2,
+                "y": -24.7,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "side",
+              "label": "Pausa entre lados",
+              "value": "0:09",
+              "running": "false",
+              "rect": {
+                "x": 38,
+                "y": 58.8,
+                "w": 140.8,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "round",
+              "label": "Descanso entre rondas",
+              "value": "0:59",
+              "running": "true",
+              "rect": {
+                "x": 211.2,
+                "y": 76.8,
+                "w": 140.8,
+                "h": 25.9
+              }
+            }
+          ],
+          "row": {
+            "testid": "set-row-1",
+            "dataset": {
+              "recorded": "true",
+              "skipped": "false",
+              "set": "1",
+              "next": "false",
+              "testid": "set-row-1",
+              "mode": "unilateral",
+              "comparable": "true",
+              "recordCount": "2",
+              "activeSide": "left"
+            },
+            "rect": {
+              "x": 26.6,
+              "y": -2814.6,
+              "w": 336.8,
+              "h": 933.1
+            }
+          },
+          "pairBadge": "Par comparable",
+          "otherSide": null,
+          "focus": {
+            "tag": "INPUT",
+            "focusKey": "weight-2:left",
+            "testid": null,
+            "value": "0"
+          },
+          "overflow": {
+            "bodyScrollWidth": 390,
+            "bodyClientWidth": 390,
+            "docScrollWidth": 390,
+            "docClientWidth": 390
+          }
+        },
+        "zen": {
+          "hash": "#zen",
+          "scrollY": 1439,
+          "mode": "unilateral",
+          "view": "zen",
+          "exercise": "Plancha isométrica por lado",
+          "context": "Plancha isométrica por lado · modo unilateral (catálogo) · variante demo-side-plank · cantidad en segundos",
+          "progress": "1 de 3 rondas terminadas · 1 pares comparables · 2 registros de lado",
+          "activeSideText": "Lado activo: Izquierdo · ronda 2",
+          "announcement": "Lado Derecho de la ronda 1 guardado: Peso corporal × 25 s. Sin duplicados. Par completo: descanso entre rondas de 60 s iniciado.",
+          "panels": [
+            {
+              "set": "2",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 40.4,
+                "y": -401,
+                "w": 309.2,
+                "h": 353.5
+              }
+            }
+          ],
+          "clocks": [
+            {
+              "channel": "session",
+              "label": "Sesión",
+              "value": "0:04",
+              "rect": {
+                "x": 53.4,
+                "y": 77,
+                "w": 125.4,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "work",
+              "label": "Trabajo",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 211.2,
+                "y": 77,
+                "w": 125.4,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "side",
+              "label": "Pausa entre lados",
+              "value": "0:09",
+              "running": "false",
+              "rect": {
+                "x": 53.4,
+                "y": 160.5,
+                "w": 125.4,
+                "h": 25.9
+              }
+            },
+            {
+              "channel": "round",
+              "label": "Descanso entre rondas",
+              "value": "0:59",
+              "running": "true",
+              "rect": {
+                "x": 211.2,
+                "y": 178.5,
+                "w": 125.4,
+                "h": 25.9
+              }
+            }
+          ],
+          "row": {
+            "testid": "set-row-2",
+            "dataset": {
+              "recorded": "false",
+              "skipped": "false",
+              "set": "2",
+              "next": "true",
+              "testid": "set-row-2",
+              "mode": "unilateral",
+              "comparable": "false",
+              "recordCount": "0",
+              "activeSide": "left"
+            },
+            "rect": {
+              "x": 40.4,
+              "y": -425,
+              "w": 309.2,
+              "h": 395.5
+            }
+          },
+          "pairBadge": null,
+          "otherSide": "Otro lado: Derecho · Pendiente · Sin registrar",
+          "focus": {
+            "tag": "INPUT",
+            "focusKey": "weight-2:left",
+            "testid": null,
+            "value": "0"
+          },
+          "overflow": {
+            "bodyScrollWidth": 390,
+            "bodyClientWidth": 390,
+            "docScrollWidth": 390,
+            "docClientWidth": 390
+          }
+        }
+      },
+      "checks": {
+        "zenClock": {
+          "round": "true",
+          "side": "false",
+          "work": "false",
+          "panels": 1,
+          "activeSide": "left"
+        },
+        "returnedFocus": {
+          "focusKey": "weight-2:left",
+          "value": "0",
+          "side": "left"
+        },
+        "correction": {
+          "announcement": "Lado Izquierdo de la ronda 2 corregido: Peso corporal × 34 s. Sin duplicados. Lado Derecho activo: pausa entre lados de 10 s iniciada.",
+          "count": "1 registro del par",
+          "leftAmount": "35",
+          "rightStatus": "pending",
+          "rightAmount": "25"
+        },
+        "skipped": {
+          "leftStatus": "recorded",
+          "rightStatus": "skipped",
+          "pair": "Lado omitido · no comparable",
+          "announcement": "Lado Derecho omitido. No se escribió en el otro lado; el par no es comparable."
+        },
+        "recovered": {
+          "leftStatus": "recorded",
+          "rightStatus": "pending"
+        },
+        "noRedraw": {
+          "sameBefore": true,
+          "sameNode": true,
+          "note": "Aplicado: 12 s · próximo uso",
+          "announcement": "Pausa entre lados (s): 12 s. Corrección manual conservada, sin redibujar la vista."
+        },
+        "bilateral": {
+          "mode": "single",
+          "sidePanels": 0,
+          "rows": 3,
+          "clocks": [
+            "session",
+            "round"
+          ],
+          "headers": [
+            "#",
+            "Anterior / estado",
+            "Carga",
+            "Reps",
+            "Descanso",
+            "Esfuerzo",
+            "Acciones"
+          ],
+          "context": "Press de suelo con mancuernas · Anterior 20 kg × 10 rep · 75 s"
+        },
+        "consoleErrors": []
+      }
+    },
+    "1280x720": {
+      "viewport": "1280x720",
+      "shots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-1280x720-01-inicial.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-1280x720-02-izquierdo.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-1280x720-03-pausa.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-1280x720-04-derecho.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-1280x720-05-descanso.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-1280x720-06-zen.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-unilateral-ui\\Training 2.0\\qa\\u-shots\\u-1280x720-07-bilateral.png"
+      ],
+      "stages": {
+        "inicial": {
+          "hash": "#entrenar",
+          "scrollY": 0,
+          "mode": "unilateral",
+          "view": "tabla",
+          "exercise": "Plancha isométrica por lado",
+          "context": "Plancha isométrica por lado · modo unilateral (catálogo) · variante demo-side-plank · cantidad en segundos",
+          "progress": "0 de 3 rondas terminadas · 0 pares comparables · 0 registros de lado",
+          "activeSideText": "Lado activo: Izquierdo · ronda 1",
+          "announcement": "Ejercicio de demostración: Plancha isométrica por lado. Registro por lado declarado en el catálogo.",
+          "panels": [
+            {
+              "set": "1",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 390.6,
+                "y": 683.2,
+                "w": 171.8,
+                "h": 479.4
+              }
+            },
+            {
+              "set": "1",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 573.6,
+                "y": 683.2,
+                "w": 171.8,
+                "h": 460.6
+              }
+            },
+            {
+              "set": "2",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 390.6,
+                "y": 1181.2,
+                "w": 171.8,
+                "h": 479.4
+              }
+            },
+            {
+              "set": "2",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 573.6,
+                "y": 1181.2,
+                "w": 171.8,
+                "h": 460.6
+              }
+            },
+            {
+              "set": "3",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 390.6,
+                "y": 1679.2,
+                "w": 171.8,
+                "h": 479.4
+              }
+            },
+            {
+              "set": "3",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 573.6,
+                "y": 1679.2,
+                "w": 171.8,
+                "h": 460.6
+              }
+            }
+          ],
+          "clocks": [
+            {
+              "channel": "session",
+              "label": "Sesión",
+              "value": "0:01",
+              "rect": {
+                "x": 252.4,
+                "y": 2281.3,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "work",
+              "label": "Trabajo",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 576.2,
+                "y": 2281.3,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "side",
+              "label": "Pausa entre lados",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 252.4,
+                "y": 2369.6,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "round",
+              "label": "Descanso entre rondas",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 576.2,
+                "y": 2369.6,
+                "w": 291.4,
+                "h": 30.7
+              }
+            }
+          ],
+          "row": {
+            "testid": "set-row-1",
+            "dataset": {
+              "recorded": "false",
+              "skipped": "false",
+              "set": "1",
+              "next": "true",
+              "testid": "set-row-1",
+              "mode": "unilateral",
+              "comparable": "false",
+              "recordCount": "0",
+              "activeSide": "left"
+            },
+            "rect": {
+              "x": 241,
+              "y": 673.9,
+              "w": 638,
+              "h": 498
+            }
+          },
+          "pairBadge": "Par incompleto",
+          "otherSide": null,
+          "focus": {
+            "tag": "INPUT",
+            "focusKey": "weight-1:left",
+            "testid": null,
+            "value": "0"
+          },
+          "overflow": {
+            "bodyScrollWidth": 1280,
+            "bodyClientWidth": 1280,
+            "docScrollWidth": 1280,
+            "docClientWidth": 1280
+          }
+        },
+        "izquierdo": {
+          "hash": "#entrenar",
+          "scrollY": 474,
+          "mode": "unilateral",
+          "view": "tabla",
+          "exercise": "Plancha isométrica por lado",
+          "context": "Plancha isométrica por lado · modo unilateral (catálogo) · variante demo-side-plank · cantidad en segundos",
+          "progress": "0 de 3 rondas terminadas · 0 pares comparables · 1 registros de lado",
+          "activeSideText": "Lado activo: Derecho · ronda 1",
+          "announcement": "Lado Izquierdo de la ronda 1 guardado: Peso corporal × 35 s. Sin duplicados. Lado Derecho activo: pausa entre lados de 10 s iniciada.",
+          "panels": [
+            {
+              "set": "1",
+              "side": "left",
+              "status": "recorded",
+              "active": "false",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 390.6,
+                "y": 209.2,
+                "w": 171.8,
+                "h": 460.6
+              }
+            },
+            {
+              "set": "1",
+              "side": "right",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 573.6,
+                "y": 209.2,
+                "w": 171.8,
+                "h": 479.4
+              }
+            },
+            {
+              "set": "2",
+              "side": "left",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 390.6,
+                "y": 707.2,
+                "w": 171.8,
+                "h": 423.5
+              }
+            },
+            {
+              "set": "2",
+              "side": "right",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 573.6,
+                "y": 707.2,
+                "w": 171.8,
+                "h": 479.4
+              }
+            },
+            {
+              "set": "3",
+              "side": "left",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 390.6,
+                "y": 1205.2,
+                "w": 171.8,
+                "h": 423.5
+              }
+            },
+            {
+              "set": "3",
+              "side": "right",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 573.6,
+                "y": 1205.2,
+                "w": 171.8,
+                "h": 479.4
+              }
+            }
+          ],
+          "clocks": [
+            {
+              "channel": "session",
+              "label": "Sesión",
+              "value": "0:01",
+              "rect": {
+                "x": 252.4,
+                "y": 1807.3,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "work",
+              "label": "Trabajo",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 576.2,
+                "y": 1807.3,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "side",
+              "label": "Pausa entre lados",
+              "value": "0:10",
+              "running": "true",
+              "rect": {
+                "x": 252.4,
+                "y": 1895.6,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "round",
+              "label": "Descanso entre rondas",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 576.2,
+                "y": 1895.6,
+                "w": 291.4,
+                "h": 30.7
+              }
+            }
+          ],
+          "row": {
+            "testid": "set-row-1",
+            "dataset": {
+              "recorded": "false",
+              "skipped": "false",
+              "set": "1",
+              "next": "true",
+              "testid": "set-row-1",
+              "mode": "unilateral",
+              "comparable": "false",
+              "recordCount": "1",
+              "activeSide": "right"
+            },
+            "rect": {
+              "x": 241,
+              "y": 199.9,
+              "w": 638,
+              "h": 498
+            }
+          },
+          "pairBadge": "Par incompleto",
+          "otherSide": null,
+          "focus": {
+            "tag": "INPUT",
+            "focusKey": "weight-1:right",
+            "testid": null,
+            "value": "0"
+          },
+          "overflow": {
+            "bodyScrollWidth": 1280,
+            "bodyClientWidth": 1280,
+            "docScrollWidth": 1280,
+            "docClientWidth": 1280
+          }
+        },
+        "pausa": {
+          "hash": "#entrenar",
+          "scrollY": 2244,
+          "mode": "unilateral",
+          "view": "tabla",
+          "exercise": "Plancha isométrica por lado",
+          "context": "Plancha isométrica por lado · modo unilateral (catálogo) · variante demo-side-plank · cantidad en segundos",
+          "progress": "0 de 3 rondas terminadas · 0 pares comparables · 1 registros de lado",
+          "activeSideText": "Lado activo: Derecho · ronda 1",
+          "announcement": "Lado Izquierdo de la ronda 1 guardado: Peso corporal × 35 s. Sin duplicados. Lado Derecho activo: pausa entre lados de 10 s iniciada.",
+          "panels": [
+            {
+              "set": "1",
+              "side": "left",
+              "status": "recorded",
+              "active": "false",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 390.6,
+                "y": -1560.8,
+                "w": 171.8,
+                "h": 460.6
+              }
+            },
+            {
+              "set": "1",
+              "side": "right",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 573.6,
+                "y": -1560.8,
+                "w": 171.8,
+                "h": 479.4
+              }
+            },
+            {
+              "set": "2",
+              "side": "left",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 390.6,
+                "y": -1062.8,
+                "w": 171.8,
+                "h": 423.5
+              }
+            },
+            {
+              "set": "2",
+              "side": "right",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 573.6,
+                "y": -1062.8,
+                "w": 171.8,
+                "h": 479.4
+              }
+            },
+            {
+              "set": "3",
+              "side": "left",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 390.6,
+                "y": -564.8,
+                "w": 171.8,
+                "h": 423.5
+              }
+            },
+            {
+              "set": "3",
+              "side": "right",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 573.6,
+                "y": -564.8,
+                "w": 171.8,
+                "h": 479.4
+              }
+            }
+          ],
+          "clocks": [
+            {
+              "channel": "session",
+              "label": "Sesión",
+              "value": "0:02",
+              "rect": {
+                "x": 252.4,
+                "y": 37.3,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "work",
+              "label": "Trabajo",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 576.2,
+                "y": 37.3,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "side",
+              "label": "Pausa entre lados",
+              "value": "0:09",
+              "running": "true",
+              "rect": {
+                "x": 252.4,
+                "y": 125.6,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "round",
+              "label": "Descanso entre rondas",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 576.2,
+                "y": 125.6,
+                "w": 291.4,
+                "h": 30.7
+              }
+            }
+          ],
+          "row": {
+            "testid": "set-row-1",
+            "dataset": {
+              "recorded": "false",
+              "skipped": "false",
+              "set": "1",
+              "next": "true",
+              "testid": "set-row-1",
+              "mode": "unilateral",
+              "comparable": "false",
+              "recordCount": "1",
+              "activeSide": "right"
+            },
+            "rect": {
+              "x": 241,
+              "y": -1570.1,
+              "w": 638,
+              "h": 498
+            }
+          },
+          "pairBadge": "Par incompleto",
+          "otherSide": null,
+          "focus": {
+            "tag": "INPUT",
+            "focusKey": "weight-1:right",
+            "testid": null,
+            "value": "0"
+          },
+          "overflow": {
+            "bodyScrollWidth": 1280,
+            "bodyClientWidth": 1280,
+            "docScrollWidth": 1280,
+            "docClientWidth": 1280
+          }
+        },
+        "derecho": {
+          "hash": "#entrenar",
+          "scrollY": 674,
+          "mode": "unilateral",
+          "view": "tabla",
+          "exercise": "Plancha isométrica por lado",
+          "context": "Plancha isométrica por lado · modo unilateral (catálogo) · variante demo-side-plank · cantidad en segundos",
+          "progress": "1 de 3 rondas terminadas · 1 pares comparables · 2 registros de lado",
+          "activeSideText": "Lado activo: Izquierdo · ronda 2",
+          "announcement": "Lado Derecho de la ronda 1 guardado: Peso corporal × 25 s. Sin duplicados. Par completo: descanso entre rondas de 60 s iniciado.",
+          "panels": [
+            {
+              "set": "1",
+              "side": "left",
+              "status": "recorded",
+              "active": "true",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 390.6,
+                "y": 9.2,
+                "w": 171.8,
+                "h": 461.4
+              }
+            },
+            {
+              "set": "1",
+              "side": "right",
+              "status": "recorded",
+              "active": "false",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 573.6,
+                "y": 9.2,
+                "w": 171.8,
+                "h": 460.6
+              }
+            },
+            {
+              "set": "2",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 390.6,
+                "y": 489.2,
+                "w": 171.8,
+                "h": 442.2
+              }
+            },
+            {
+              "set": "2",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "25",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 25 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 573.6,
+                "y": 489.2,
+                "w": 171.8,
+                "h": 423.5
+              }
+            },
+            {
+              "set": "3",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 390.6,
+                "y": 950,
+                "w": 171.8,
+                "h": 442.2
+              }
+            },
+            {
+              "set": "3",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "25",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 25 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 573.6,
+                "y": 950,
+                "w": 171.8,
+                "h": 423.5
+              }
+            }
+          ],
+          "clocks": [
+            {
+              "channel": "session",
+              "label": "Sesión",
+              "value": "0:02",
+              "rect": {
+                "x": 252.4,
+                "y": 1515,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "work",
+              "label": "Trabajo",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 576.2,
+                "y": 1515,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "side",
+              "label": "Pausa entre lados",
+              "value": "0:09",
+              "running": "false",
+              "rect": {
+                "x": 252.4,
+                "y": 1603.2,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "round",
+              "label": "Descanso entre rondas",
+              "value": "1:00",
+              "running": "true",
+              "rect": {
+                "x": 576.2,
+                "y": 1603.2,
+                "w": 291.4,
+                "h": 30.7
+              }
+            }
+          ],
+          "row": {
+            "testid": "set-row-1",
+            "dataset": {
+              "recorded": "true",
+              "skipped": "false",
+              "set": "1",
+              "next": "false",
+              "testid": "set-row-1",
+              "mode": "unilateral",
+              "comparable": "true",
+              "recordCount": "2",
+              "activeSide": "left"
+            },
+            "rect": {
+              "x": 241,
+              "y": -0.1,
+              "w": 638,
+              "h": 480
+            }
+          },
+          "pairBadge": "Par comparable",
+          "otherSide": null,
+          "focus": {
+            "tag": "INPUT",
+            "focusKey": "weight-2:left",
+            "testid": null,
+            "value": "0"
+          },
+          "overflow": {
+            "bodyScrollWidth": 1280,
+            "bodyClientWidth": 1280,
+            "docScrollWidth": 1280,
+            "docClientWidth": 1280
+          }
+        },
+        "descanso": {
+          "hash": "#entrenar",
+          "scrollY": 2152,
+          "mode": "unilateral",
+          "view": "tabla",
+          "exercise": "Plancha isométrica por lado",
+          "context": "Plancha isométrica por lado · modo unilateral (catálogo) · variante demo-side-plank · cantidad en segundos",
+          "progress": "1 de 3 rondas terminadas · 1 pares comparables · 2 registros de lado",
+          "activeSideText": "Lado activo: Izquierdo · ronda 2",
+          "announcement": "Lado Derecho de la ronda 1 guardado: Peso corporal × 25 s. Sin duplicados. Par completo: descanso entre rondas de 60 s iniciado.",
+          "panels": [
+            {
+              "set": "1",
+              "side": "left",
+              "status": "recorded",
+              "active": "true",
+              "lastAmount": "30",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 30 s · 60 s · Cerca del fallo",
+              "rect": {
+                "x": 390.6,
+                "y": -1468.8,
+                "w": 171.8,
+                "h": 461.4
+              }
+            },
+            {
+              "set": "1",
+              "side": "right",
+              "status": "recorded",
+              "active": "false",
+              "lastAmount": "20",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 20 s · 60 s · Fácil",
+              "rect": {
+                "x": 573.6,
+                "y": -1468.8,
+                "w": 171.8,
+                "h": 460.6
+              }
+            },
+            {
+              "set": "2",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 390.6,
+                "y": -988.8,
+                "w": 171.8,
+                "h": 442.2
+              }
+            },
+            {
+              "set": "2",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "25",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 25 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 573.6,
+                "y": -988.8,
+                "w": 171.8,
+                "h": 423.5
+              }
+            },
+            {
+              "set": "3",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 390.6,
+                "y": -528,
+                "w": 171.8,
+                "h": 442.2
+              }
+            },
+            {
+              "set": "3",
+              "side": "right",
+              "status": "pending",
+              "active": "false",
+              "lastAmount": "25",
+              "weight": "0",
+              "amount": "25",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Derecho",
+              "lastText": "Último Derecho (demo): Peso corporal × 25 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 573.6,
+                "y": -528,
+                "w": 171.8,
+                "h": 423.5
+              }
+            }
+          ],
+          "clocks": [
+            {
+              "channel": "session",
+              "label": "Sesión",
+              "value": "0:04",
+              "rect": {
+                "x": 252.4,
+                "y": 37,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "work",
+              "label": "Trabajo",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 576.2,
+                "y": 37,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "side",
+              "label": "Pausa entre lados",
+              "value": "0:09",
+              "running": "false",
+              "rect": {
+                "x": 252.4,
+                "y": 125.2,
+                "w": 291.4,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "round",
+              "label": "Descanso entre rondas",
+              "value": "0:59",
+              "running": "true",
+              "rect": {
+                "x": 576.2,
+                "y": 125.2,
+                "w": 291.4,
+                "h": 30.7
+              }
+            }
+          ],
+          "row": {
+            "testid": "set-row-1",
+            "dataset": {
+              "recorded": "true",
+              "skipped": "false",
+              "set": "1",
+              "next": "false",
+              "testid": "set-row-1",
+              "mode": "unilateral",
+              "comparable": "true",
+              "recordCount": "2",
+              "activeSide": "left"
+            },
+            "rect": {
+              "x": 241,
+              "y": -1478.1,
+              "w": 638,
+              "h": 480
+            }
+          },
+          "pairBadge": "Par comparable",
+          "otherSide": null,
+          "focus": {
+            "tag": "INPUT",
+            "focusKey": "weight-2:left",
+            "testid": null,
+            "value": "0"
+          },
+          "overflow": {
+            "bodyScrollWidth": 1280,
+            "bodyClientWidth": 1280,
+            "docScrollWidth": 1280,
+            "docClientWidth": 1280
+          }
+        },
+        "zen": {
+          "hash": "#zen",
+          "scrollY": 1267,
+          "mode": "unilateral",
+          "view": "zen",
+          "exercise": "Plancha isométrica por lado",
+          "context": "Plancha isométrica por lado · modo unilateral (catálogo) · variante demo-side-plank · cantidad en segundos",
+          "progress": "1 de 3 rondas terminadas · 1 pares comparables · 2 registros de lado",
+          "activeSideText": "Lado activo: Izquierdo · ronda 2",
+          "announcement": "Lado Derecho de la ronda 1 guardado: Peso corporal × 25 s. Sin duplicados. Par completo: descanso entre rondas de 60 s iniciado.",
+          "panels": [
+            {
+              "set": "2",
+              "side": "left",
+              "status": "pending",
+              "active": "true",
+              "lastAmount": "35",
+              "weight": "0",
+              "amount": "35",
+              "amountKind": "seconds",
+              "effort": "",
+              "label": "Izquierdo",
+              "lastText": "Último Izquierdo (demo): Peso corporal × 35 s · 60 s · Sin registrar",
+              "rect": {
+                "x": 422.8,
+                "y": -403.7,
+                "w": 626.4,
+                "h": 349.7
+              }
+            }
+          ],
+          "clocks": [
+            {
+              "channel": "session",
+              "label": "Sesión",
+              "value": "0:04",
+              "rect": {
+                "x": 431,
+                "y": 80.1,
+                "w": 288.8,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "work",
+              "label": "Trabajo",
+              "value": "0:00",
+              "running": "false",
+              "rect": {
+                "x": 752.2,
+                "y": 80.1,
+                "w": 288.8,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "side",
+              "label": "Pausa entre lados",
+              "value": "0:09",
+              "running": "false",
+              "rect": {
+                "x": 431,
+                "y": 168.4,
+                "w": 288.8,
+                "h": 30.7
+              }
+            },
+            {
+              "channel": "round",
+              "label": "Descanso entre rondas",
+              "value": "0:59",
+              "running": "true",
+              "rect": {
+                "x": 752.2,
+                "y": 168.4,
+                "w": 288.8,
+                "h": 30.7
+              }
+            }
+          ],
+          "row": {
+            "testid": "set-row-2",
+            "dataset": {
+              "recorded": "false",
+              "skipped": "false",
+              "set": "2",
+              "next": "true",
+              "testid": "set-row-2",
+              "mode": "unilateral",
+              "comparable": "false",
+              "recordCount": "0",
+              "activeSide": "left"
+            },
+            "rect": {
+              "x": 422.8,
+              "y": -427.7,
+              "w": 626.4,
+              "h": 391.7
+            }
+          },
+          "pairBadge": null,
+          "otherSide": "Otro lado: Derecho · Pendiente · Sin registrar",
+          "focus": {
+            "tag": "INPUT",
+            "focusKey": "weight-2:left",
+            "testid": null,
+            "value": "0"
+          },
+          "overflow": {
+            "bodyScrollWidth": 1280,
+            "bodyClientWidth": 1280,
+            "docScrollWidth": 1280,
+            "docClientWidth": 1280
+          }
+        }
+      },
+      "checks": {
+        "zenClock": {
+          "round": "true",
+          "side": "false",
+          "work": "false",
+          "panels": 1,
+          "activeSide": "left"
+        },
+        "returnedFocus": {
+          "focusKey": "weight-2:left",
+          "value": "0",
+          "side": "left"
+        },
+        "correction": {
+          "announcement": "Lado Izquierdo de la ronda 2 corregido: Peso corporal × 34 s. Sin duplicados. Lado Derecho activo: pausa entre lados de 10 s iniciada.",
+          "count": "1 registro del par",
+          "leftAmount": "35",
+          "rightStatus": "pending",
+          "rightAmount": "25"
+        },
+        "skipped": {
+          "leftStatus": "recorded",
+          "rightStatus": "skipped",
+          "pair": "Lado omitido · no comparable",
+          "announcement": "Lado Derecho omitido. No se escribió en el otro lado; el par no es comparable."
+        },
+        "recovered": {
+          "leftStatus": "recorded",
+          "rightStatus": "pending"
+        },
+        "noRedraw": {
+          "sameBefore": true,
+          "sameNode": true,
+          "note": "Aplicado: 12 s · próximo uso",
+          "announcement": "Pausa entre lados (s): 12 s. Corrección manual conservada, sin redibujar la vista."
+        },
+        "bilateral": {
+          "mode": "single",
+          "sidePanels": 0,
+          "rows": 3,
+          "clocks": [
+            "session",
+            "round"
+          ],
+          "headers": [
+            "#",
+            "Anterior / estado",
+            "Carga",
+            "Reps",
+            "Descanso",
+            "Esfuerzo",
+            "Acciones"
+          ],
+          "context": "Press de suelo con mancuernas · Anterior 20 kg × 10 rep · 75 s"
+        },
+        "consoleErrors": []
+      }
+    }
+  },
+  "checks": {}
+}

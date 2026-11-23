@@ -27,6 +27,252 @@ export const GEAR_LIMITS = Object.freeze({
   "jump-rope": Object.freeze({ stepKg: 0, capKg: 0, loadKind: "bodyweight" }),
 });
 
+/**
+ * Unilateral vocabulary. The recording mode is an explicit catalog field;
+ * nothing below infers it from the exercise name.
+ */
+export const SIDES = Object.freeze([
+  Object.freeze({ id: "left", label: "Izquierdo", short: "Izq." }),
+  Object.freeze({ id: "right", label: "Derecho", short: "Der." }),
+]);
+export const SIDE_LABELS = Object.freeze({ left: "Izquierdo", right: "Derecho" });
+export const SIDE_IDS = Object.freeze(["left", "right"]);
+
+/**
+ * Synthetic catalog declarations used until Codebuff's domain adapter lands.
+ * Keyed by exercise id, never by name: `recordingMode`, `amountKind` and
+ * `variant` are data, and an existing catalog value always wins.
+ */
+const UNILATERAL_DEMO_CATALOG = Object.freeze({
+  "dumbbell-floor-press": Object.freeze({ recordingMode: "single", amountKind: "reps", variant: "base" }),
+  "pull-ups": Object.freeze({ recordingMode: "single", amountKind: "reps", variant: "base" }),
+  dips: Object.freeze({ recordingMode: "single", amountKind: "reps", variant: "base" }),
+  "dumbbell-split-squat": Object.freeze({ recordingMode: "single", amountKind: "reps", variant: "base" }),
+  "glute-bridge": Object.freeze({ recordingMode: "single", amountKind: "reps", variant: "base" }),
+  "push-ups": Object.freeze({ recordingMode: "single", amountKind: "reps", variant: "base" }),
+  "reverse-lunge": Object.freeze({ recordingMode: "single", amountKind: "reps", variant: "base" }),
+  "isometric-side-plank": Object.freeze({
+    name: "Plancha isométrica por lado",
+    gear: [],
+    recordingMode: "unilateral",
+    amountKind: "seconds",
+    variant: "demo-side-plank",
+    demoUnilateral: Object.freeze({ left: 35, right: 25, loadKg: 0 }),
+    lastBySide: Object.freeze({
+      left: Object.freeze({ amount: 30, weightKg: 0, effort: "near", restSec: 60, day: "2026-11-16" }),
+      right: Object.freeze({ amount: 20, weightKg: 0, effort: "easy", restSec: 60, day: "2026-11-16" }),
+    }),
+  }),
+  "single-arm-dumbbell-row": Object.freeze({
+    name: "Remo con mancuerna por lado",
+    gear: ["dumbbells"],
+    recordingMode: "unilateral",
+    amountKind: "reps",
+    variant: "demo-single-arm-row",
+    demoUnilateral: Object.freeze({ left: 12, right: 10, loadKg: 12.5 }),
+    lastBySide: Object.freeze({
+      left: Object.freeze({ amount: 10, weightKg: 12.5, effort: "near", restSec: 75, day: "2026-11-16" }),
+      right: Object.freeze({ amount: 8, weightKg: 12.5, effort: "easy", restSec: 75, day: "2026-11-16" }),
+    }),
+  }),
+});
+
+/** Defensive demo catalog: real catalog fields win; the fallback is single-row. */
+export function ensureCatalogFixtures(state) {
+  if (!state || typeof state !== "object") return;
+  if (!state.exercises || typeof state.exercises !== "object") state.exercises = {};
+  for (const [id, fields] of Object.entries(UNILATERAL_DEMO_CATALOG)) {
+    const current = state.exercises[id] ?? {};
+    if (!current.name && fields.name) current.name = fields.name;
+    if (!Array.isArray(current.gear) && fields.gear) current.gear = [...fields.gear];
+    if (current.recordingMode === undefined) current.recordingMode = fields.recordingMode;
+    if (current.amountKind === undefined) current.amountKind = fields.amountKind;
+    if (current.variant === undefined) current.variant = fields.variant;
+    if (fields.demoUnilateral && current.demoUnilateral === undefined) {
+      current.demoUnilateral = { ...fields.demoUnilateral };
+    }
+    state.exercises[id] = current;
+  }
+}
+
+export function recordingInfo(state, exerciseId) {
+  const catalog = state?.exercises?.[exerciseId] ?? {};
+  const declaredMode = catalog.recordingMode === "unilateral" ? "unilateral" : "single";
+  return {
+    exerciseId,
+    mode: declaredMode,
+    modeSource: catalog.recordingMode ? "catalog" : "default-single",
+    amountKind: catalog.amountKind === "seconds" ? "seconds" : "reps",
+    variant: catalog.variant ?? "base",
+    name: catalog.name ?? exerciseId ?? "Ejercicio",
+  };
+}
+
+function roundKey(exerciseId, variant, number) {
+  return `${exerciseId}|${variant}|${number}`;
+}
+
+function sideRecordKey(round, side) {
+  return `${round.exerciseId}|${round.variant}|${round.round}|${side}`;
+}
+
+function focusKey(number, side) {
+  return `${number}:${side}`;
+}
+
+function sideDraftKey(state, number, side) {
+  const info = recordingInfo(state, state?.session?.exerciseId);
+  return `${info.exerciseId}|${info.variant}|${number}|${side}`;
+}
+
+function otherSide(side) {
+  return side === "left" ? "right" : "left";
+}
+
+function loadText(value) {
+  return value === 0 || value === "0" ? "Peso corporal" : weightLabel(value);
+}
+
+/** Defensive shared state. Sol owns the app, so no field is assumed to pre-exist. */
+export function ensureUnilateralState(state) {
+  if (!state?.session) return null;
+  const session = state.session;
+  const u = (session.unilateral ??= {});
+  u.activeSide = SIDE_IDS.includes(u.activeSide) ? u.activeSide : "left";
+  u.order = Array.isArray(u.order) && u.order.length === 2 ? [...u.order] : [...SIDE_IDS];
+  u.rounds ??= {};
+  u.records ??= [];
+  u.suggestions ??= {};
+  u.timings ??= {};
+  u.timings.sidePauseSec = u.timings.sidePauseSec ?? 10;
+  u.timings.roundRestSec = u.timings.roundRestSec ?? 60;
+  u.timings.workSec ??= { left: 35, right: 25 };
+  for (const side of SIDE_IDS) {
+    u.timings.workSec[side] = u.timings.workSec[side] ?? (side === "left" ? 35 : 25);
+  }
+  if (u.timings.autoSidePause === undefined) u.timings.autoSidePause = true;
+
+  for (const [exerciseId, fields] of Object.entries(UNILATERAL_DEMO_CATALOG)) {
+    if (!fields.lastBySide) continue;
+    for (const side of SIDE_IDS) {
+      const last = fields.lastBySide[side];
+      const key = `${exerciseId}|${fields.variant}|0|${side}`;
+      if (u.records.some((record) => record.key === key)) continue;
+      u.records.push({
+        key,
+        exerciseId,
+        variant: fields.variant,
+        round: 0,
+        side,
+        status: "recorded",
+        amount: last.amount,
+        amountKind: fields.amountKind,
+        weightKg: last.weightKg,
+        restSec: last.restSec,
+        effort: normalizeEffort(last.effort),
+        history: true,
+        source: "demo-history",
+        day: last.day,
+      });
+    }
+  }
+  return u;
+}
+
+export function unilateralRound(state, number) {
+  ensureCatalogFixtures(state);
+  const u = ensureUnilateralState(state);
+  const info = recordingInfo(state, state.session.exerciseId);
+  if (info.mode !== "unilateral") return null;
+  const key = roundKey(info.exerciseId, info.variant, number);
+  let round = u.rounds[key];
+  if (!round) {
+    round = {
+      key,
+      exerciseId: info.exerciseId,
+      variant: info.variant,
+      round: number,
+      order: [...u.order],
+      sides: {},
+      startedAt: new Date().toISOString(),
+    };
+    u.rounds[key] = round;
+  }
+  round.sides ??= {};
+  for (const side of SIDE_IDS) round.sides[side] ??= { status: "pending" };
+  return round;
+}
+
+function sideRecordFor(state, round, side) {
+  const u = ensureUnilateralState(state);
+  const key = sideRecordKey(round, side);
+  return u.records.find((record) => record.key === key) ?? null;
+}
+
+function lastSideRecord(state, round, side) {
+  const u = ensureUnilateralState(state);
+  const currentKey = sideRecordKey(round, side);
+  return u.records
+    .filter(
+      (record) =>
+        record.status === "recorded" &&
+        record.exerciseId === round.exerciseId &&
+        record.variant === round.variant &&
+        record.side === side &&
+        record.key !== currentKey,
+    )
+    .sort((a, b) => (b.round ?? 0) - (a.round ?? 0) || String(b.day ?? b.recordedAt ?? "").localeCompare(String(a.day ?? a.recordedAt ?? "")))[0] ?? null;
+}
+
+function sideTerminal(round, side) {
+  return ["recorded", "skipped"].includes(round.sides[side]?.status);
+}
+
+function roundTerminal(round) {
+  return SIDE_IDS.every((side) => sideTerminal(round, side));
+}
+
+function roundComparable(round) {
+  return SIDE_IDS.every((side) => round.sides[side]?.status === "recorded");
+}
+
+export function activeSideForRound(state, round) {
+  const pending = SIDE_IDS.filter((side) => round.sides[side]?.status === "pending");
+  if (pending.length === 1) return pending[0];
+  return state.session.unilateral.activeSide;
+}
+
+function nextUnilateralRound(state) {
+  const session = state.session;
+  const info = recordingInfo(state, session.exerciseId);
+  const own = Object.values(session.unilateral.rounds).filter(
+    (round) => round.exerciseId === info.exerciseId && round.variant === info.variant,
+  );
+  const highest = Math.max(session.plannedSets, ...own.map((round) => round.round), 1);
+  for (let number = 1; number <= highest; number += 1) {
+    if (!roundTerminal(unilateralRound(state, number))) return number;
+  }
+  return null;
+}
+
+function ensureSideDraft(state, number, side, base = {}) {
+  const key = sideDraftKey(state, number, side);
+  let draft = drafts.get(key);
+  if (!draft) {
+    draft = {
+      weightKg: base.weightKg,
+      amount: base.amount,
+      effort: base.effort ?? null,
+      manual: {},
+      recalculated: false,
+      lastSuggestionKey: "",
+    };
+    drafts.set(key, draft);
+  }
+  draft.manual ??= {};
+  return draft;
+}
+
 const DEMO_REST = Object.freeze({
   restAfterNearFailureSec: 105,
   restAfterFailureSec: 120,
@@ -152,14 +398,22 @@ export function effortLabel(effort) {
   return item?.label ?? "Sin registrar";
 }
 
-export function ensureSession(session) {
+export function ensureSession(session, state = null) {
   if (!session) return;
   if (!session.previous) session.previous = { weightKg: 20, reps: 10, restSec: 75 };
   if (!session.preview) session.preview = { ...session.previous };
   if (!Array.isArray(session.recorded)) session.recorded = [];
   if (!Array.isArray(session.skipped)) session.skipped = [];
   if (!session.status) session.status = "planned";
+  if (state) {
+    ensureCatalogFixtures(state);
+    ensureUnilateralState(state);
+  }
   ensureTimer(session);
+}
+
+function freshClockChannel() {
+  return { endsAt: null, remainingMs: 0, totalMs: 0, running: false };
 }
 
 function ensureTimer(session) {
@@ -167,6 +421,13 @@ function ensureTimer(session) {
   if (!timer) {
     timer = {
       sessionStart: Date.now(),
+      channels: {
+        work: freshClockChannel(),
+        side: freshClockChannel(),
+        round: freshClockChannel(),
+      },
+      activeChannel: null,
+      // Legacy mirrors for the single-row flow; `round` is the source of truth.
       restEndsAt: null,
       restRemainingMs: 0,
       restTotalMs: 0,
@@ -175,38 +436,86 @@ function ensureTimer(session) {
     timers.set(session, timer);
     session.timer = timer;
   }
+  if (!timer.channels) {
+    timer.channels = {
+      work: freshClockChannel(),
+      side: freshClockChannel(),
+      round: freshClockChannel(),
+    };
+  }
+  timer.activeChannel ??= null;
   return timer;
+}
+
+function syncLegacyRest(timer) {
+  const round = timer.channels.round;
+  timer.restEndsAt = round.endsAt;
+  timer.restRemainingMs = round.remainingMs;
+  timer.restTotalMs = round.totalMs;
+  timer.restRunning = round.running;
+}
+
+function channelLabel(channel) {
+  return { work: "Trabajo", side: "Pausa entre lados", round: "Descanso entre rondas" }[channel] ?? channel;
+}
+
+function pauseChannel(timer, channel) {
+  const clock = timer.channels[channel];
+  if (clock.running && clock.endsAt !== null) {
+    clock.remainingMs = Math.max(0, clock.endsAt - Date.now());
+    clock.endsAt = null;
+    clock.running = false;
+  }
+  syncLegacyRest(timer);
+}
+
+function pauseAllChannels(timer, except = null) {
+  for (const channel of ["work", "side", "round"]) {
+    if (channel !== except) pauseChannel(timer, channel);
+  }
+  if (except && !timer.channels[except].running) timer.activeChannel = null;
+  syncLegacyRest(timer);
 }
 
 function ensureTicker() {
   if (ticker !== null || typeof window === "undefined") return;
   ticker = window.setInterval(() => {
     for (const [session, timer] of timers) {
-      if (timer.restRunning && timer.restEndsAt !== null) {
-        timer.restRemainingMs = Math.max(0, timer.restEndsAt - Date.now());
-        if (timer.restRemainingMs === 0) {
-          timer.restRunning = false;
-          timer.restEndsAt = null;
+      for (const channel of ["work", "side", "round"]) {
+        const clock = timer.channels[channel];
+        if (clock.running && clock.endsAt !== null) {
+          clock.remainingMs = Math.max(0, clock.endsAt - Date.now());
+          if (clock.remainingMs === 0) {
+            clock.running = false;
+            clock.endsAt = null;
+            if (timer.activeChannel === channel) timer.activeChannel = null;
+          }
         }
       }
+      syncLegacyRest(timer);
       session.timer = timer;
     }
+    const session = sessionContext?.state?.session;
+    if (!session) return;
+    const timer = ensureTimer(session);
     for (const clock of document.querySelectorAll('[data-timer="session"]')) {
-      const session = sessionContext?.state?.session;
-      if (session) clock.textContent = formatClock(Date.now() - ensureTimer(session).sessionStart);
+      clock.textContent = formatClock(Date.now() - timer.sessionStart);
     }
-    for (const clock of document.querySelectorAll('[data-timer="rest"]')) {
-      const session = sessionContext?.state?.session;
-      if (!session) continue;
-      const timer = ensureTimer(session);
-      clock.textContent = formatClock(timer.restRemainingMs);
-      clock.dataset.running = String(timer.restRunning);
+    for (const channel of ["work", "side", "round"]) {
+      const channelClock = timer.channels[channel];
+      for (const clock of document.querySelectorAll(`[data-timer="${channel}"]`)) {
+        clock.textContent = formatClock(channelClock.remainingMs);
+        clock.dataset.running = String(channelClock.running);
+      }
+      for (const bar of document.querySelectorAll(`[data-progress-channel="${channel}"]`)) {
+        const ratio = channelClock.totalMs > 0 ? channelClock.remainingMs / channelClock.totalMs : 0;
+        bar.style.width = `${Math.min(100, Math.max(0, ratio * 100))}%`;
+      }
     }
     for (const bar of document.querySelectorAll('[data-role="rest-progress"]')) {
-      const session = sessionContext?.state?.session;
-      if (!session) continue;
-      const timer = ensureTimer(session);
-      const ratio = timer.restTotalMs > 0 ? timer.restRemainingMs / timer.restTotalMs : 0;
+      const ratio = timer.channels.round.totalMs > 0
+        ? timer.channels.round.remainingMs / timer.channels.round.totalMs
+        : 0;
       bar.style.width = `${Math.min(100, Math.max(0, ratio * 100))}%`;
     }
   }, 250);
@@ -214,56 +523,114 @@ function ensureTicker() {
 
 export function timerSnapshot(session) {
   const timer = ensureTimer(session);
+  const channels = {};
+  for (const name of ["work", "side", "round"]) {
+    const clock = timer.channels[name];
+    channels[name] = {
+      remainingMs: clock.running && clock.endsAt !== null ? Math.max(0, clock.endsAt - Date.now()) : clock.remainingMs,
+      totalMs: clock.totalMs,
+      running: clock.running,
+    };
+  }
+  syncLegacyRest(timer);
   return {
     sessionMs: Date.now() - timer.sessionStart,
-    restRemainingMs: timer.restRunning && timer.restEndsAt !== null
-      ? Math.max(0, timer.restEndsAt - Date.now())
-      : timer.restRemainingMs,
-    restTotalMs: timer.restTotalMs,
-    restRunning: timer.restRunning,
+    restRemainingMs: channels.round.remainingMs,
+    restTotalMs: channels.round.totalMs,
+    restRunning: channels.round.running,
+    activeChannel: timer.activeChannel,
+    channels,
   };
 }
 
-export function startRest(seconds, context) {
+/** One timer manager per session; starting a channel pauses the other two. */
+export function startClock(channel, seconds, context, { message } = {}) {
   const timer = ensureTimer(context.state.session);
   const total = Math.max(0, Number(seconds) || 0) * 1000;
-  timer.restTotalMs = total;
-  timer.restRemainingMs = total;
-  timer.restEndsAt = total > 0 ? Date.now() + total : null;
-  timer.restRunning = total > 0;
+  pauseAllChannels(timer, channel);
+  const clock = timer.channels[channel];
+  clock.totalMs = total;
+  clock.remainingMs = total;
+  clock.endsAt = total > 0 ? Date.now() + total : null;
+  clock.running = total > 0;
+  timer.activeChannel = clock.running ? channel : null;
+  syncLegacyRest(timer);
   ensureTicker();
-  ui.announce = total > 0 ? `Descanso de ${restLabel(seconds)} iniciado.` : "Descanso sin tiempo.";
+  ui.announce = message ?? (total > 0
+    ? `${channelLabel(channel)} de ${restLabel(seconds)} iniciado.`
+    : `${channelLabel(channel)} sin tiempo.`);
   setAnnouncement(context.root, ui.announce);
-  for (const clock of document.querySelectorAll('[data-timer="rest"]')) {
-    clock.textContent = formatClock(timer.restRemainingMs);
-    clock.dataset.running = String(timer.restRunning);
+  for (const node of document.querySelectorAll(`[data-timer="${channel}"]`)) {
+    node.textContent = formatClock(clock.remainingMs);
+    node.dataset.running = String(clock.running);
   }
+  for (const node of document.querySelectorAll('[data-timer="rest"]')) {
+    node.textContent = formatClock(timer.channels.round.remainingMs);
+    node.dataset.running = String(timer.channels.round.running);
+  }
+  return timerSnapshot(context.state.session);
+}
+
+export function toggleChannel(channel, context) {
+  const timer = ensureTimer(context.state.session);
+  const clock = timer.channels[channel];
+  if (clock.running) {
+    clock.remainingMs = Math.max(0, clock.endsAt - Date.now());
+    clock.endsAt = null;
+    clock.running = false;
+    timer.activeChannel = null;
+    ui.announce = `${channelLabel(channel)} pausado.`;
+  } else {
+    if (clock.remainingMs <= 0) {
+      ui.announce = `${channelLabel(channel)} terminado; reinícialo para volver a contar.`;
+    } else {
+      pauseAllChannels(timer, channel);
+      clock.endsAt = Date.now() + clock.remainingMs;
+      clock.running = true;
+      timer.activeChannel = channel;
+      ui.announce = `${channelLabel(channel)} reanudado.`;
+    }
+  }
+  syncLegacyRest(timer);
+  ensureTicker();
+  setAnnouncement(context.root, ui.announce);
+  return timerSnapshot(context.state.session);
+}
+
+export function resetChannel(channel, context) {
+  const timer = ensureTimer(context.state.session);
+  timer.channels[channel] = freshClockChannel();
+  if (timer.activeChannel === channel) timer.activeChannel = null;
+  syncLegacyRest(timer);
+  ui.announce = `${channelLabel(channel)} reiniciado.`;
+  setAnnouncement(context.root, ui.announce);
+  return timerSnapshot(context.state.session);
+}
+
+export function startRest(seconds, context) {
+  return startClock("round", seconds, context, {
+    message: Number(seconds) > 0 ? `Descanso de ${restLabel(seconds)} iniciado.` : "Descanso sin tiempo.",
+  });
+}
+
+export function startSidePause(seconds, context, message) {
+  return startClock("side", seconds, context, { message });
+}
+
+export function startWorkClock(seconds, context, message) {
+  return startClock("work", seconds, context, { message });
+}
+
+export function startRoundRest(seconds, context, message) {
+  return startClock("round", seconds, context, { message });
 }
 
 export function toggleRest(context) {
-  const timer = ensureTimer(context.state.session);
-  if (timer.restRunning) {
-    timer.restRemainingMs = Math.max(0, timer.restEndsAt - Date.now());
-    timer.restEndsAt = null;
-    timer.restRunning = false;
-    ui.announce = "Descanso pausado.";
-  } else {
-    timer.restEndsAt = Date.now() + timer.restRemainingMs;
-    timer.restRunning = timer.restRemainingMs > 0;
-    ui.announce = timer.restRunning ? "Descanso reanudado." : "Descanso terminado; reinícialo para volver a contar.";
-  }
-  ensureTicker();
-  setAnnouncement(context.root, ui.announce);
+  return toggleChannel("round", context);
 }
 
 export function resetRest(context) {
-  const timer = ensureTimer(context.state.session);
-  timer.restEndsAt = null;
-  timer.restRemainingMs = 0;
-  timer.restTotalMs = 0;
-  timer.restRunning = false;
-  ui.announce = "Descanso reiniciado.";
-  setAnnouncement(context.root, ui.announce);
+  return resetChannel("round", context);
 }
 
 /** Gear limits are an explicit demo input; the engine still owns the number. */
@@ -347,7 +714,106 @@ export function proposalFor(session, state) {
   };
 }
 
-export function nextPendingNumber(session) {
+/** The next suggestion is read from the history of the side about to train. */
+export function proposalForSide(state, number, side) {
+  const info = recordingInfo(state, state.session.exerciseId);
+  const round = unilateralRound(state, number);
+  const last = lastSideRecord(state, round, side);
+  const catalog = state.exercises?.[info.exerciseId] ?? {};
+  const demo = catalog.demoUnilateral ?? {};
+  const amountDefault = demo[side] ?? (info.amountKind === "seconds" ? 30 : 8);
+  const restSec = state.session.unilateral.timings.roundRestSec ?? state.session.previous.restSec;
+  let editable;
+  let rule;
+
+  if (last && info.amountKind === "reps") {
+    const gear = gearContext(state, info.exerciseId);
+    const proposal = previewNextSet({
+      previous: {
+        weightKg: last.weightKg,
+        reps: last.amount,
+        restSec: last.restSec ?? restSec,
+        intensity: effortMarker(last.effort),
+        exerciseId: last.exerciseId ?? info.exerciseId,
+      },
+      targetReps: gear.targetReps,
+      stepKg: gear.stepKg,
+      capKg: gear.capKg,
+      suggestionKg: last.weightKg,
+      loadKind: gear.loadKind,
+      exerciseId: info.exerciseId,
+    });
+    editable = {
+      weightKg: proposal.editable.weightKg,
+      amount: proposal.editable.reps,
+      restSec: proposal.editable.restSec ?? restSec,
+    };
+    rule = proposal.evidence.rule;
+  } else if (last) {
+    editable = { weightKg: last.weightKg, amount: amountDefault, restSec };
+    rule = "demo-side-seconds";
+  } else {
+    editable = {
+      weightKg: demo.loadKg ?? (info.amountKind === "seconds" ? 0 : state.session.previous.weightKg),
+      amount: amountDefault,
+      restSec,
+    };
+    rule = "demo-side-values";
+  }
+
+  const unit = info.amountKind === "seconds" ? "s" : "rep";
+  return {
+    editable,
+    last,
+    side,
+    amountKind: info.amountKind,
+    demo: true,
+    evidence: { rule, scope: `historial del ${SIDE_LABELS[side]}`, side },
+    reason: last
+      ? `Último ${SIDE_LABELS[side]} (${loadText(last.weightKg)} × ${last.amount} ${unit}) · sugerencia de demostración para este mismo lado.`
+      : `Sin historial del ${SIDE_LABELS[side]}: se muestran valores de demostración, no una prescripción.`,
+    suggestionKey: JSON.stringify([info.exerciseId, info.variant, side, editable, rule]),
+  };
+}
+
+export function recomputeSideSuggestion(state, number, side) {
+  const proposal = proposalForSide(state, number, side);
+  const u = ensureUnilateralState(state);
+  u.suggestions[`${proposal.suggestionKey}`] = {
+    side,
+    amountKind: proposal.amountKind,
+    source: proposal.evidence.rule,
+    scope: proposal.evidence.scope,
+    reason: proposal.reason,
+  };
+  const key = sideDraftKey(state, number, side);
+  const existing = drafts.get(key);
+  if (hasManualValue(existing)) {
+    existing.recalculated = existing.lastSuggestionKey !== proposal.suggestionKey;
+    existing.lastSuggestionKey = proposal.suggestionKey;
+  } else {
+    drafts.set(key, {
+      weightKg: proposal.editable.weightKg,
+      amount: proposal.editable.amount,
+      effort: existing?.effort ?? null,
+      manual: {},
+      recalculated: false,
+      lastSuggestionKey: proposal.suggestionKey,
+    });
+  }
+  return proposal;
+}
+
+function sideLastText(last, amountKind, side) {
+  if (!last) return `Sin historial de ${SIDE_LABELS[side]}: valores de demostración.`;
+  const unit = amountKind === "seconds" ? "s" : "rep";
+  return `Último ${SIDE_LABELS[side]} (demo): ${loadText(last.weightKg)} × ${last.amount} ${unit} · ${restLabel(last.restSec)} · ${effortLabel(last.effort)}`;
+}
+
+export function nextPendingNumber(session, state = null) {
+  if (state && recordingInfo(state, session.exerciseId).mode === "unilateral") {
+    return nextUnilateralRound(state);
+  }
   const highest = Math.max(session.plannedSets, recordedThrough(session), 1);
   for (let number = 1; number <= highest; number += 1) {
     const recorded = session.recorded.some((entry) => entry.set === number);
@@ -687,6 +1153,9 @@ function inputWithSuggestion(number, field, values, context, config) {
 export function buildRow(context, number, { zen = false } = {}) {
   const { state } = context;
   const session = state.session;
+  if (recordingInfo(state, session.exerciseId).mode === "unilateral") {
+    return buildUnilateralRow(context, number, { zen });
+  }
   const entry = session.recorded.find((item) => item.set === number) ?? null;
   const skipped = session.skipped.includes(number);
   const draft = drafts.get(number);
@@ -837,23 +1306,549 @@ function currentEffort(number, root) {
   return selector?.querySelector('[role="radio"][aria-checked="true"]')?.dataset.effortValue || null;
 }
 
+function currentSideEffort(context, round, side) {
+  const selector = context.root.querySelector(
+    `[data-role="effort"][data-set="${round.round}"][data-side="${side}"]`,
+  );
+  return selector?.querySelector('[role="radio"][aria-checked="true"]')?.dataset.effortValue || null;
+}
+
+function syncSideEffortSelector(group, value) {
+  for (const option of group.querySelectorAll('[role="radio"]')) {
+    const selected = option.dataset.effortValue === (value ?? "");
+    option.setAttribute("aria-checked", String(selected));
+    option.tabIndex = selected ? 0 : -1;
+    option.classList.toggle("is-selected", selected);
+  }
+}
+
+function sideStatusText(status, effort, active) {
+  if (status === "skipped") return "Omitida · no comparable";
+  if (status === "recorded") return `Registrada · ${effortLabel(effort)}`;
+  return `Pendiente · ${effortLabel(effort)}${active ? " · lado activo" : ""}`;
+}
+
+export function setSideEffort(context, number, side, effort, round = null) {
+  const state = context.state;
+  const target = round ?? unilateralRound(state, number);
+  const draft = ensureSideDraft(state, number, side, { effort });
+  context.update(() => {
+    draft.effort = normalizeEffort(effort);
+  }, { redraw: false });
+  for (const group of context.root.querySelectorAll(
+    `[data-role="effort"][data-set="${number}"][data-side="${side}"]`,
+  )) {
+    syncSideEffortSelector(group, draft.effort);
+  }
+  for (const status of context.root.querySelectorAll(
+    `[data-role="side-status"][data-set="${number}"][data-side="${side}"]`,
+  )) {
+    status.textContent = sideStatusText(target.sides[side]?.status, draft.effort, activeSideForRound(state, target) === side);
+  }
+  setAnnouncement(context.root, `Lado ${SIDE_LABELS[side]}: esfuerzo ${effortLabel(draft.effort).toLowerCase()}. Corrección manual conservada.`);
+}
+
+function buildSideEffortSelector(round, side, effort, context) {
+  const group = element("div", "effort-selector");
+  group.dataset.role = "effort";
+  group.dataset.set = String(round.round);
+  group.dataset.side = side;
+  group.setAttribute("role", "radiogroup");
+  group.setAttribute("aria-label", `Esfuerzo del lado ${SIDE_LABELS[side]}, ronda ${round.round}`);
+  for (const option of EFFORTS) {
+    const control = button(option.label, "effort-option");
+    control.dataset.effortValue = option.id ?? "";
+    control.setAttribute("role", "radio");
+    control.setAttribute("aria-checked", String(normalizeEffort(effort) === option.id));
+    control.tabIndex = normalizeEffort(effort) === option.id ? 0 : -1;
+    if (normalizeEffort(effort) === option.id) control.classList.add("is-selected");
+    control.addEventListener("click", () => setSideEffort(context, round.round, side, option.id, round));
+    group.append(control);
+  }
+  return group;
+}
+
+function sideInput(context, round, side, draft, config) {
+  const { role, caption, value, unit, field, note } = config;
+  const cell = element("label", "side-field");
+  cell.dataset.manual = String(Boolean(draft.manual?.[field]));
+  cell.append(element("span", "side-field-caption", caption));
+  const input = element("input", "numeric-input");
+  input.type = "number";
+  input.inputMode = field === "weightKg" ? "decimal" : "numeric";
+  input.min = field === "weightKg" ? "0" : "1";
+  input.step = field === "weightKg" ? "0.5" : "1";
+  input.value = value === null || value === undefined ? "" : String(value);
+  input.dataset.role = role;
+  input.dataset.set = String(round.round);
+  input.dataset.side = side;
+  input.dataset.focus = `${role}-${focusKey(round.round, side)}`;
+  input.setAttribute("aria-label", `${caption} del lado ${SIDE_LABELS[side]}, ronda ${round.round}`);
+  const footnote = element("span", "field-note", note ?? "");
+  footnote.dataset.role = `${role}-note`;
+  cell.append(input, footnote);
+
+  input.addEventListener("input", () => {
+    const current = ensureSideDraft(context.state, round.round, side, draft);
+    const parsed = readNumber(input, {
+      allowNull: field === "weightKg",
+      integer: field !== "weightKg",
+    });
+    current[field] = parsed;
+    current.manual[field] = true;
+    current.recalculated = false;
+    cell.dataset.manual = "true";
+    if (field === "weightKg") footnote.textContent = parsed === null ? "Peso corporal" : "";
+    setAnnouncement(context.root, `${caption} · ${SIDE_LABELS[side]}: ${parsed === null ? "sin valor" : String(parsed)} ${unit}. Corrección manual conservada.`);
+  });
+  return { cell, input };
+}
+
+function readSideValues(context, round, side) {
+  const state = context.state;
+  const info = recordingInfo(state, state.session.exerciseId);
+  const proposal = proposalForSide(state, round.round, side);
+  const record = sideRecordFor(state, round, side);
+  const base = record
+    ? { weightKg: record.weightKg, amount: record.amount, effort: record.effort }
+    : proposal.editable;
+  const draft = ensureSideDraft(state, round.round, side, base);
+  const panel = context.root.querySelector(
+    `[data-role="side-panel"][data-set="${round.round}"][data-side="${side}"]`,
+  );
+  const weightInput = panel?.querySelector('[data-role="weight"]');
+  const amountInput = panel?.querySelector('[data-role="amount"]');
+  return {
+    weightKg: draft.weightKg ?? (weightInput ? readNumber(weightInput, { allowNull: true }) : base.weightKg),
+    amount: draft.amount ?? (amountInput ? readNumber(amountInput, { integer: true }) : base.amount) ?? proposal.editable.amount,
+    effort: draft.effort ?? currentSideEffort(context, round, side),
+    amountKind: info.amountKind,
+  };
+}
+
+export function saveSide(context, round, side, values, { correction = false } = {}) {
+  const state = context.state;
+  const u = ensureUnilateralState(state);
+  const info = recordingInfo(state, state.session.exerciseId);
+  const key = sideRecordKey(round, side);
+  const other = otherSide(side);
+  const otherStatus = round.sides[other]?.status ?? "pending";
+  const willTerminal = ["recorded", "skipped"].includes(otherStatus);
+  const willBothRecorded = otherStatus === "recorded";
+  const record = {
+    key,
+    exerciseId: round.exerciseId,
+    variant: round.variant,
+    round: round.round,
+    side,
+    status: "recorded",
+    amount: values.amount,
+    amountKind: info.amountKind,
+    weightKg: values.weightKg,
+    effort: normalizeEffort(values.effort),
+    restSec: u.timings.roundRestSec,
+    corrected: correction,
+    source: "manual",
+    recordedAt: new Date().toISOString(),
+  };
+  context.update((draftState) => {
+    const du = ensureUnilateralState(draftState);
+    const target = unilateralRound(draftState, round.round);
+    const list = du.records;
+    const index = list.findIndex((item) => item.key === key);
+    if (index === -1) list.push(record);
+    else list[index] = { ...list[index], ...record };
+    target.sides[side] = { status: "recorded", recordKey: key };
+    drafts.delete(sideDraftKey(draftState, round.round, side));
+    recomputeSideSuggestion(draftState, round.round, side);
+    recomputeSideSuggestion(draftState, round.round, other);
+    du.activeSide = willTerminal ? du.order[0] : other;
+    if (roundTerminal(target)) {
+      target.completedAt = new Date().toISOString();
+      target.comparable = roundComparable(target);
+    }
+    const next = nextUnilateralRound(draftState);
+    if (!willTerminal) ui.returnFocus = `weight-${focusKey(round.round, other)}`;
+    else if (next !== null) ui.returnFocus = `weight-${focusKey(next, du.activeSide)}`;
+    else ui.returnFocus = `complete-side-${round.round}-${side}`;
+    ui.focusAfterRender = ui.returnFocus;
+    ui.announce = `Lado ${SIDE_LABELS[side]} de la ronda ${round.round} ${correction ? "corregido" : "guardado"}: ${loadText(values.weightKg)} × ${values.amount} ${info.amountKind === "seconds" ? "s" : "rep"}. Sin duplicados.`;
+  });
+
+  const saveMessage = ui.announce;
+  const pause = u.timings.sidePauseSec;
+  const rest = u.timings.roundRestSec;
+  let clockStarted = false;
+  if (willBothRecorded) {
+    startRoundRest(rest, context, `Par completo: descanso entre rondas de ${restLabel(rest)} iniciado.`);
+    clockStarted = true;
+  } else if (!willTerminal && u.timings.autoSidePause) {
+    startSidePause(pause, context, `Lado ${SIDE_LABELS[other]} activo: pausa entre lados de ${restLabel(pause)} iniciada.`);
+    clockStarted = true;
+  }
+  if (clockStarted) ui.announce = `${saveMessage} ${ui.announce}`;
+  setAnnouncement(context.root, ui.announce);
+}
+
+export function skipSide(context, round, side) {
+  const state = context.state;
+  const u = ensureUnilateralState(state);
+  if (round.sides[side]?.status === "recorded") return;
+  if (round.sides[side]?.status === "skipped") {
+    recoverSide(context, round, side);
+    return;
+  }
+  const other = otherSide(side);
+  const otherStatus = round.sides[other]?.status ?? "pending";
+  const willTerminal = ["recorded", "skipped"].includes(otherStatus);
+  context.update((draftState) => {
+    const du = ensureUnilateralState(draftState);
+    const target = unilateralRound(draftState, round.round);
+    target.sides[side] = { status: "skipped" };
+    drafts.delete(sideDraftKey(draftState, round.round, side));
+    recomputeSideSuggestion(draftState, round.round, side);
+    recomputeSideSuggestion(draftState, round.round, other);
+    du.activeSide = willTerminal ? du.order[0] : other;
+    if (roundTerminal(target)) {
+      target.completedAt = new Date().toISOString();
+      target.comparable = false;
+    }
+    ui.returnFocus = willTerminal
+      ? `weight-${focusKey(round.round, side)}`
+      : `weight-${focusKey(round.round, other)}`;
+    ui.announce = `Lado ${SIDE_LABELS[side]} omitido. No se escribió en el otro lado; el par no es comparable.`;
+  });
+  const skipMessage = ui.announce;
+  if (!willTerminal && u.timings.autoSidePause) {
+    startSidePause(u.timings.sidePauseSec, context, `Lado ${SIDE_LABELS[other]} activo: pausa entre lados iniciada.`);
+    ui.announce = `${skipMessage} ${ui.announce}`;
+  }
+  setAnnouncement(context.root, ui.announce);
+}
+
+export function recoverSide(context, round, side) {
+  context.update((draftState) => {
+    const du = ensureUnilateralState(draftState);
+    const target = unilateralRound(draftState, round.round);
+    target.sides[side] = { status: "pending" };
+    du.activeSide = side;
+    drafts.delete(sideDraftKey(draftState, round.round, side));
+    ui.returnFocus = `weight-${focusKey(round.round, side)}`;
+    ui.announce = `Lado ${SIDE_LABELS[side]} recuperado. Sigue pendiente; el otro lado no se ha tocado.`;
+  });
+  setAnnouncement(context.root, ui.announce);
+}
+
+export function undoSide(context, round, side) {
+  context.update((draftState) => {
+    const du = ensureUnilateralState(draftState);
+    const target = unilateralRound(draftState, round.round);
+    const key = sideRecordKey(target, side);
+    du.records = du.records.filter((record) => record.key !== key);
+    target.sides[side] = { status: "pending" };
+    target.comparable = false;
+    du.activeSide = side;
+    drafts.delete(sideDraftKey(draftState, round.round, side));
+    recomputeSideSuggestion(draftState, round.round, side);
+    ui.returnFocus = `weight-${focusKey(round.round, side)}`;
+    ui.announce = `Registro del lado ${SIDE_LABELS[side]} deshecho. El otro lado sigue intacto.`;
+  });
+  setAnnouncement(context.root, ui.announce);
+}
+
+export function applySideSuggestion(context, round, side) {
+  const state = context.state;
+  const proposal = proposalForSide(state, round.round, side);
+  const draft = ensureSideDraft(state, round.round, side, proposal.editable);
+  context.update(() => {
+    draft.weightKg = proposal.editable.weightKg;
+    draft.amount = proposal.editable.amount;
+    draft.manual = {};
+    draft.recalculated = false;
+    draft.lastSuggestionKey = proposal.suggestionKey;
+  }, { redraw: false });
+  const panel = context.root.querySelector(
+    `[data-role="side-panel"][data-set="${round.round}"][data-side="${side}"]`,
+  );
+  if (panel) {
+    const weight = panel.querySelector('[data-role="weight"]');
+    const amount = panel.querySelector('[data-role="amount"]');
+    if (weight) weight.value = proposal.editable.weightKg === null ? "" : String(proposal.editable.weightKg);
+    if (amount) amount.value = String(proposal.editable.amount);
+    for (const cell of panel.querySelectorAll(".side-field")) cell.dataset.manual = "false";
+    for (const badge of panel.querySelectorAll(".recalc-badge")) badge.remove();
+  }
+  setAnnouncement(context.root, `Sugerencia del lado ${SIDE_LABELS[side]} reaplicada en esta ronda.`);
+}
+
+export function switchSide(context) {
+  const state = context.state;
+  const u = ensureUnilateralState(state);
+  const number = nextUnilateralRound(state) ?? 1;
+  const round = unilateralRound(state, number);
+  const current = activeSideForRound(state, round);
+  const next = otherSide(current);
+  const pause = u.timings.sidePauseSec;
+  const message = u.timings.autoSidePause
+    ? `Cambio a ${SIDE_LABELS[next]}: pausa entre lados de ${restLabel(pause)} iniciada.`
+    : `Cambio a ${SIDE_LABELS[next]} sin pausa automática.`;
+  if (u.timings.autoSidePause) startSidePause(pause, context, message);
+  context.update((draftState) => {
+    const du = ensureUnilateralState(draftState);
+    du.activeSide = next;
+    ui.returnFocus = `weight-${focusKey(number, next)}`;
+    ui.announce = message;
+  });
+  if (!u.timings.autoSidePause) setAnnouncement(context.root, message);
+}
+
+function buildSidePanel(context, round, side) {
+  const state = context.state;
+  const info = recordingInfo(state, state.session.exerciseId);
+  const proposal = proposalForSide(state, round.round, side);
+  const record = sideRecordFor(state, round, side);
+  const status = round.sides[side]?.status ?? "pending";
+  const active = activeSideForRound(state, round) === side;
+  const base = record
+    ? { weightKg: record.weightKg, amount: record.amount, effort: record.effort }
+    : proposal.editable;
+  const draft = ensureSideDraft(state, round.round, side, base);
+
+  const panel = element("div", "side-panel");
+  panel.dataset.role = "side-panel";
+  panel.dataset.set = String(round.round);
+  panel.dataset.side = side;
+  panel.dataset.status = status;
+  panel.dataset.active = String(active);
+  panel.dataset.lastAmount = String(proposal.last?.amount ?? "");
+  panel.dataset.lastWeight = String(proposal.last?.weightKg ?? "");
+  panel.dataset.testid = `side-panel-${round.round}-${side}`;
+
+  const head = element("div", "side-head");
+  head.append(element("strong", "side-label", SIDE_LABELS[side]));
+  if (active) head.append(element("span", "side-active-chip", "Lado activo"));
+  panel.append(head);
+
+  const last = element("p", "side-last", sideLastText(proposal.last, info.amountKind, side));
+  last.dataset.role = "side-last";
+  panel.append(last);
+
+  if (proposal.last && proposal.editable.amount !== proposal.last.amount) {
+    const unit = info.amountKind === "seconds" ? "s" : "rep";
+    const chip = element("span", "suggestion-chip");
+    chip.dataset.testid = `suggestion-${info.amountKind}-${round.round}-${side}`;
+    chip.append(element("span", "suggestion-arrow", "↳"));
+    chip.append(element("span", "suggestion-text", `${proposal.last.amount} → ${proposal.editable.amount} ${unit} · demo`));
+    panel.append(chip);
+  }
+  if (draft.recalculated && hasManualValue(draft)) {
+    const badge = element("span", "recalc-badge", "Recalculada · tu corrección sigue intacta");
+    badge.dataset.testid = `recalc-${info.amountKind}-${round.round}-${side}`;
+    panel.append(badge);
+  }
+
+  const fields = element("div", "side-fields");
+  const weight = sideInput(context, round, side, draft, {
+    role: "weight",
+    caption: "Carga externa (kg)",
+    value: draft.weightKg,
+    unit: "kg",
+    field: "weightKg",
+    note: draft.weightKg === null ? "Peso corporal" : "",
+  });
+  const amount = sideInput(context, round, side, draft, {
+    role: "amount",
+    caption: info.amountKind === "seconds" ? "Segundos" : "Repeticiones",
+    value: draft.amount,
+    unit: info.amountKind === "seconds" ? "s" : "rep",
+    field: "amount",
+  });
+  amount.input.dataset.amountKind = info.amountKind;
+  fields.append(weight.cell, amount.cell);
+  panel.append(fields);
+
+  panel.append(buildSideEffortSelector(round, side, draft.effort, context));
+
+  const statusNode = element("span", "row-status side-status", sideStatusText(status, draft.effort, active));
+  if (status === "skipped") statusNode.classList.add("is-skipped");
+  statusNode.dataset.role = "side-status";
+  statusNode.dataset.set = String(round.round);
+  statusNode.dataset.side = side;
+  panel.append(statusNode);
+
+  const actions = element("div", "set-actions side-actions");
+  const complete = button(status === "recorded" ? "Guardar corrección" : "✓ Completar", "action action-primary complete-button");
+  complete.dataset.testid = `complete-side-${round.round}-${side}`;
+  complete.dataset.focus = `complete-side-${round.round}-${side}`;
+  complete.addEventListener("click", () => {
+    saveSide(context, round, side, readSideValues(context, round, side), { correction: status === "recorded" });
+  });
+  actions.append(complete);
+
+  if (status === "recorded") {
+    const undo = button("Deshacer", "action action-quiet row-action");
+    undo.dataset.testid = `undo-side-${round.round}-${side}`;
+    undo.addEventListener("click", () => undoSide(context, round, side));
+    actions.append(undo);
+  } else if (status === "skipped") {
+    const recover = button("Recuperar", "action action-quiet row-action");
+    recover.dataset.testid = `recover-side-${round.round}-${side}`;
+    recover.addEventListener("click", () => recoverSide(context, round, side));
+    actions.append(recover);
+  } else {
+    const skip = button("Omitir", "action action-quiet row-action");
+    skip.dataset.testid = `skip-side-${round.round}-${side}`;
+    skip.addEventListener("click", () => skipSide(context, round, side));
+    actions.append(skip);
+  }
+
+  if (draft.recalculated && hasManualValue(draft)) {
+    const reapply = button("Reaplicar sugerencia", "action action-quiet row-action");
+    reapply.dataset.testid = `reapply-side-${round.round}-${side}`;
+    reapply.addEventListener("click", () => applySideSuggestion(context, round, side));
+    actions.append(reapply);
+  }
+  panel.append(actions);
+  return panel;
+}
+
+export function buildUnilateralRow(context, number, { zen = false } = {}) {
+  const state = context.state;
+  const info = recordingInfo(state, state.session.exerciseId);
+  const round = unilateralRound(state, number);
+  const u = state.session.unilateral;
+  const active = activeSideForRound(state, round);
+  const recordCount = u.records.filter(
+    (record) => record.round === number && record.exerciseId === info.exerciseId && record.variant === info.variant,
+  ).length;
+  const comparable = roundComparable(round);
+  const terminal = roundTerminal(round);
+
+  const row = element(zen ? "div" : "tr", zen ? "session-row zen-row unilateral-row" : "session-row unilateral-row");
+  row.dataset.recorded = String(comparable);
+  row.dataset.skipped = String(SIDE_IDS.some((side) => round.sides[side]?.status === "skipped"));
+  row.dataset.set = String(number);
+  row.dataset.next = String(!terminal);
+  row.dataset.testid = `set-row-${number}`;
+  row.dataset.mode = "unilateral";
+  row.dataset.comparable = String(comparable);
+  row.dataset.recordCount = String(recordCount);
+  row.dataset.activeSide = active;
+
+  if (zen) {
+    const head = element("div", "unilateral-round-head");
+    head.append(element("strong", null, `Ronda ${number}`));
+    head.append(element("span", "unilateral-round-status", terminal
+      ? comparable ? "Par comparable · completo" : "Par incompleto · no comparable"
+      : `Pendiente · lado activo ${SIDE_LABELS[active]}`));
+    row.append(head, buildSidePanel(context, round, active));
+    const other = otherSide(active);
+    const otherChip = element("p", "zen-other-side", `Otro lado: ${SIDE_LABELS[other]} · ${sideStatusText(round.sides[other]?.status, null, false)}`);
+    otherChip.dataset.role = "zen-other-side";
+    row.append(otherChip);
+    return row;
+  }
+
+  const index = element("th", "set-index", String(number));
+  index.scope = "row";
+  index.dataset.col = "index";
+  const roundCell = element("td", "unilateral-round-cell");
+  roundCell.dataset.col = "round";
+  roundCell.append(element("strong", null, `Ronda ${number}`));
+  roundCell.append(element("span", "unilateral-round-status", terminal
+    ? comparable ? "Par comparable" : "Par incompleto · no comparable"
+    : "Par pendiente"));
+  roundCell.append(element("span", "unilateral-count", `${recordCount} registro${recordCount === 1 ? "" : "s"} del par`));
+
+  const leftCell = element("td", "unilateral-side-cell");
+  leftCell.dataset.col = "left";
+  leftCell.append(buildSidePanel(context, round, "left"));
+  const rightCell = element("td", "unilateral-side-cell");
+  rightCell.dataset.col = "right";
+  rightCell.append(buildSidePanel(context, round, "right"));
+
+  const pairCell = element("td", "unilateral-pair-cell");
+  pairCell.dataset.col = "pair";
+  const pairBadge = element("span", `pair-badge${comparable ? " is-complete" : ""}`, comparable
+    ? "Par comparable"
+    : terminal ? "Lado omitido · no comparable" : "Par incompleto");
+  pairBadge.dataset.role = "round-comparable";
+  pairCell.append(pairBadge);
+  pairCell.append(element("span", "unilateral-count", `Lado activo: ${SIDE_LABELS[active]}`));
+  row.append(index, roundCell, leftCell, rightCell, pairCell);
+  return row;
+}
+
+export function buildUnilateralPanel(context) {
+  const state = context.state;
+  const info = recordingInfo(state, state.session.exerciseId);
+  if (info.mode !== "unilateral") return null;
+  const u = ensureUnilateralState(state);
+  const number = nextUnilateralRound(state) ?? 1;
+  const round = unilateralRound(state, number);
+  const active = activeSideForRound(state, round);
+  const section = element("section", "card unilateral-card");
+  section.dataset.testid = "unilateral-panel";
+  section.append(element("h2", null, "Registro por lado"));
+  const mode = element("p", "unilateral-mode");
+  mode.dataset.testid = "unilateral-mode";
+  mode.textContent = `Modo: ${info.mode} · origen: ${info.modeSource === "catalog" ? "catálogo" : "valor seguro por defecto"} · variante: ${info.variant} · cantidad: ${info.amountKind === "seconds" ? "segundos" : "repeticiones"}.`;
+  section.append(mode);
+
+  const unit = info.amountKind === "seconds" ? "s" : "rep";
+  const demo = state.exercises?.[info.exerciseId]?.demoUnilateral ?? {};
+  section.append(element(
+    "p",
+    "unilateral-demo",
+    `Valores de demostración, no una prescripción: izquierda ${demo.left ?? 35} ${unit} → pausa entre lados ${restLabel(u.timings.sidePauseSec)} → derecha ${demo.right ?? 25} ${unit} → descanso entre rondas ${restLabel(u.timings.roundRestSec)}.`,
+  ));
+  const activeLine = element("p", "unilateral-active");
+  activeLine.dataset.role = "active-side";
+  activeLine.textContent = `Lado activo: ${SIDE_LABELS[active]} · ronda ${number}`;
+  section.append(activeLine);
+
+  const controls = element("div", "unilateral-controls");
+  controls.append(element("span", "control-label", "Control de lado · distinto de los descansos"));
+  const switchButton = button("Cambiar de lado", "action action-primary");
+  switchButton.dataset.testid = "unilateral-switch-side";
+  switchButton.dataset.focus = "switch-side";
+  switchButton.addEventListener("click", () => switchSide(context));
+  controls.append(switchButton);
+  section.append(controls);
+  return section;
+}
+
 export function buildTable(context) {
   const section = element("section", "card table-card");
   section.dataset.testid = "session-table";
+  const info = recordingInfo(context.state, context.state.session.exerciseId);
+  const unilateral = info.mode === "unilateral";
   const table = element("table", "sets-table");
   table.dataset.testid = "sets-table";
-  table.append(element("caption", null, "Serie · Anterior · Carga · Reps · Descanso · Esfuerzo · Acciones"));
+  table.dataset.mode = info.mode;
+  const columns = unilateral
+    ? [
+        ["#", "index"],
+        ["Ronda", "round"],
+        ["Izquierdo", "left"],
+        ["Derecho", "right"],
+        ["Par", "pair"],
+      ]
+    : [
+        ["#", "index"],
+        ["Anterior / estado", "previous"],
+        ["Carga", "weight"],
+        ["Reps", "reps"],
+        ["Descanso", "rest"],
+        ["Esfuerzo", "effort"],
+        ["Acciones", "complete"],
+      ];
+  table.append(element("caption", null, unilateral
+    ? "Ronda · Izquierdo · Derecho · estado del par: dos registros independientes"
+    : "Serie · Anterior · Carga · Reps · Descanso · Esfuerzo · Acciones"));
   const head = element("thead");
   const headRow = element("tr");
-  for (const [label, column] of [
-    ["#", "index"],
-    ["Anterior / estado", "previous"],
-    ["Carga", "weight"],
-    ["Reps", "reps"],
-    ["Descanso", "rest"],
-    ["Esfuerzo", "effort"],
-    ["Acciones", "complete"],
-  ]) {
+  for (const [label, column] of columns) {
     const cell = element("th", null, label);
     cell.dataset.col = column;
     cell.scope = "col";
@@ -870,52 +1865,161 @@ export function buildTable(context) {
 }
 
 export function buildRestPanel(context) {
+  const { state } = context;
+  const info = recordingInfo(state, state.session.exerciseId);
+  const unilateral = info.mode === "unilateral";
+  const u = state.session.unilateral;
+  const timed = unilateral && info.amountKind === "seconds";
   const section = element("section", "card rest-card");
   section.dataset.testid = "rest-panel";
+  section.dataset.mode = info.mode;
   section.append(element("h2", null, "Temporizador y descanso"));
+
   const clocks = element("div", "clock-grid");
   const sessionClock = element("div", "clock");
   sessionClock.append(element("span", "clock-label", "Sesión"));
   const sessionValue = element("strong", "clock-value", "0:00");
   sessionValue.dataset.timer = "session";
   sessionClock.append(sessionValue);
-  const restClock = element("div", "clock");
-  restClock.append(element("span", "clock-label", "Descanso"));
-  const restValue = element("strong", "clock-value", "0:00");
-  restValue.dataset.timer = "rest";
-  restValue.dataset.running = "false";
-  restClock.append(restValue);
-  const progress = element("div", "rest-progress");
-  const bar = element("span", "rest-progress-bar");
-  bar.dataset.role = "rest-progress";
-  progress.append(bar);
-  restClock.append(progress);
-  clocks.append(sessionClock, restClock);
+  clocks.append(sessionClock);
+
+  function addClock(label, channel) {
+    const clock = element("div", "clock");
+    clock.append(element("span", "clock-label", label));
+    const value = element("strong", "clock-value", "0:00");
+    value.dataset.timer = channel;
+    value.dataset.running = "false";
+    clock.append(value);
+    const progress = element("div", "rest-progress");
+    const bar = element("span", "rest-progress-bar");
+    bar.dataset.progressChannel = channel;
+    if (channel === "round") bar.dataset.role = "rest-progress";
+    progress.append(bar);
+    clock.append(progress);
+    clocks.append(clock);
+  }
+  if (timed) addClock("Trabajo", "work");
+  if (unilateral) addClock("Pausa entre lados", "side");
+  addClock(unilateral ? "Descanso entre rondas" : "Descanso", "round");
   section.append(clocks);
 
-  const controls = element("div", "rest-controls");
-  const start = button("Iniciar descanso", "action action-primary");
-  start.dataset.testid = "rest-start";
-  start.addEventListener("click", () => {
-    const number = nextPendingNumber(context.state.session) ?? 1;
-    const value = drafts.get(number)?.restSec ?? context.state.session.preview.restSec ?? context.state.session.previous.restSec;
-    startRest(value, context);
+  const timingInput = (testid, label, value, field, side = null) => {
+    const wrapper = element("label", "timing-field");
+    wrapper.append(element("span", "side-field-caption", label));
+    const input = element("input", "numeric-input");
+    input.type = "number";
+    input.inputMode = "numeric";
+    input.min = "1";
+    input.step = "1";
+    input.value = String(value);
+    input.dataset.testid = testid;
+    input.setAttribute("aria-label", label);
+    const note = element("span", "field-note", "Se aplica al próximo uso");
+    note.dataset.role = `${testid}-note`;
+    input.addEventListener("input", () => {
+      const parsed = readNumber(input, { integer: true }) ?? value;
+      context.update((draftState) => {
+        const timing = ensureUnilateralState(draftState).timings;
+        if (side) timing[field][side] = parsed;
+        else timing[field] = parsed;
+      }, { redraw: false });
+      note.textContent = `Aplicado: ${restLabel(parsed)} · próximo uso`;
+      setAnnouncement(context.root, `${label}: ${restLabel(parsed)}. Corrección manual conservada, sin redibujar la vista.`);
+    });
+    wrapper.append(input, note);
+    return wrapper;
+  };
+
+  if (!unilateral) {
+    const controls = element("div", "rest-controls");
+    const start = button("Iniciar descanso", "action action-primary");
+    start.dataset.testid = "rest-start";
+    start.addEventListener("click", () => {
+      const number = nextPendingNumber(state.session) ?? 1;
+      const value = drafts.get(number)?.restSec ?? state.session.preview.restSec ?? state.session.previous.restSec;
+      startRest(value, context);
+    });
+    const pause = button("Pausar / reanudar", "action");
+    pause.dataset.testid = "rest-toggle";
+    pause.addEventListener("click", () => toggleRest(context));
+    const reset = button("Reiniciar", "action");
+    reset.dataset.testid = "rest-reset";
+    reset.addEventListener("click", () => resetRest(context));
+    controls.append(start, pause, reset);
+    section.append(controls);
+    section.append(element("p", "rest-note", "El mismo temporizador sigue activo al entrar y salir de ZEN. El descanso propuesto se edita en la fila."));
+    return section;
+  }
+
+  const controls = element("div", "unilateral-clock-controls");
+  if (timed) {
+    const workGroup = element("div", "clock-control-group");
+    workGroup.append(element("span", "control-label", "Reloj de trabajo · ejercicio cronometrado"));
+    workGroup.append(
+      timingInput("unilateral-work-left-input", "Trabajo izquierdo (s)", u.timings.workSec.left, "workSec", "left"),
+      timingInput("unilateral-work-right-input", "Trabajo derecho (s)", u.timings.workSec.right, "workSec", "right"),
+    );
+    const workStart = button("Iniciar reloj de trabajo", "action action-primary");
+    workStart.dataset.testid = "unilateral-work-start";
+    workStart.addEventListener("click", () => {
+      const number = nextUnilateralRound(state) ?? 1;
+      const round = unilateralRound(state, number);
+      const side = activeSideForRound(state, round);
+      const seconds = u.timings.workSec[side];
+      startWorkClock(seconds, context, `Trabajo de ${SIDE_LABELS[side]}: ${restLabel(seconds)} iniciado.`);
+    });
+    const workToggle = button("Pausar trabajo", "action");
+    workToggle.dataset.testid = "unilateral-work-toggle";
+    workToggle.addEventListener("click", () => toggleChannel("work", context));
+    workGroup.append(workStart, workToggle);
+    controls.append(workGroup);
+  }
+
+  const sideGroup = element("div", "clock-control-group");
+  sideGroup.append(element("span", "control-label", "Pausa entre lados · distinta del descanso"));
+  sideGroup.append(timingInput("unilateral-side-pause-input", "Pausa entre lados (s)", u.timings.sidePauseSec, "sidePauseSec"));
+  const sideStart = button("Iniciar pausa entre lados", "action");
+  sideStart.dataset.testid = "unilateral-side-pause-start";
+  sideStart.addEventListener("click", () => startSidePause(u.timings.sidePauseSec, context));
+  const auto = element("label", "timing-checkbox");
+  const autoInput = element("input");
+  autoInput.type = "checkbox";
+  autoInput.checked = u.timings.autoSidePause !== false;
+  autoInput.dataset.testid = "unilateral-auto-pause";
+  autoInput.addEventListener("change", () => {
+    context.update((draftState) => {
+      ensureUnilateralState(draftState).timings.autoSidePause = autoInput.checked;
+    }, { redraw: false });
+    setAnnouncement(context.root, autoInput.checked
+      ? "Cambiar de lado iniciará la pausa corta elegida."
+      : "Cambiar de lado no iniciará pausa automática.");
   });
-  const pause = button("Pausar / reanudar", "action");
-  pause.dataset.testid = "rest-toggle";
-  pause.addEventListener("click", () => toggleRest(context));
-  const reset = button("Reiniciar", "action");
-  reset.dataset.testid = "rest-reset";
-  reset.addEventListener("click", () => resetRest(context));
-  controls.append(start, pause, reset);
+  auto.append(autoInput, document.createTextNode(" Iniciar pausa al cambiar de lado"));
+  sideGroup.append(sideStart, auto);
+  controls.append(sideGroup);
+
+  const restGroup = element("div", "clock-control-group");
+  restGroup.append(element("span", "control-label", "Descanso entre rondas · al terminar el par"));
+  restGroup.append(timingInput("unilateral-round-rest-input", "Descanso entre rondas (s)", u.timings.roundRestSec, "roundRestSec"));
+  const roundStart = button("Iniciar descanso entre rondas", "action action-primary");
+  roundStart.dataset.testid = "unilateral-round-rest-start";
+  roundStart.dataset.legacyTestid = "rest-start";
+  roundStart.addEventListener("click", () => startRoundRest(u.timings.roundRestSec, context));
+  const roundToggle = button("Pausar / reanudar descanso", "action");
+  roundToggle.dataset.testid = "rest-toggle";
+  roundToggle.addEventListener("click", () => toggleChannel("round", context));
+  const roundReset = button("Reiniciar descanso", "action");
+  roundReset.dataset.testid = "rest-reset";
+  roundReset.addEventListener("click", () => resetChannel("round", context));
+  restGroup.append(roundStart, roundToggle, roundReset);
+  controls.append(restGroup);
+
   section.append(controls);
-  section.append(
-    element(
-      "p",
-      "rest-note",
-      "El mismo temporizador sigue activo al entrar y salir de ZEN. El descanso propuesto se edita en la fila.",
-    ),
-  );
+  section.append(element(
+    "p",
+    "rest-note",
+    "Un solo reloj compartido por tabla y ZEN: iniciar uno de estos controles pausa los demás. Duraciones introducidas como valores de demostración, no prescripción.",
+  ));
   return section;
 }
 
@@ -1293,24 +2397,77 @@ export function buildEquipmentNotice(context) {
 export function buildHeader(context, { zen = false } = {}) {
   const { state, navigate } = context;
   const session = state.session;
+  const info = recordingInfo(state, session.exerciseId);
+  const unilateral = info.mode === "unilateral";
   const header = element("header", zen ? "zen-header" : "training-header");
+  header.dataset.mode = info.mode;
   header.append(element("h1", null, zen ? "ZEN · Entrenar" : "Entrenar"));
-  const exercise = state?.exercises?.[session.exerciseId]?.name ?? session.exerciseId ?? "Ejercicio";
-  header.append(
-    element(
-      "p",
-      "session-context",
-      `${exercise} · Anterior ${weightLabel(session.previous.weightKg)} × ${session.previous.reps} rep · ${restLabel(session.previous.restSec)}`,
-    ),
-  );
+
+  const exercise = info.name;
+  const contextText = unilateral
+    ? `${exercise} · modo ${info.mode} (${info.modeSource === "catalog" ? "catálogo" : "por defecto"}) · variante ${info.variant} · cantidad en ${info.amountKind === "seconds" ? "segundos" : "repeticiones"}`
+    : `${exercise} · Anterior ${weightLabel(session.previous.weightKg)} × ${session.previous.reps} rep · ${restLabel(session.previous.restSec)}`;
+  header.append(element("p", "session-context", contextText));
+
+  const selector = element("select", "exercise-select");
+  selector.dataset.testid = "exercise-select";
+  selector.setAttribute("aria-label", "Ejercicio de demostración");
+  for (const [id, item] of Object.entries(state.exercises ?? {})) {
+    const option = element("option", null, item.name ?? id);
+    option.value = id;
+    selector.append(option);
+  }
+  selector.value = session.exerciseId;
+  selector.addEventListener("change", () => {
+    const chosen = selector.value;
+    context.update((draftState) => {
+      draftState.session.exerciseId = chosen;
+      const chosenInfo = recordingInfo(draftState, chosen);
+      const u = ensureUnilateralState(draftState);
+      u.activeSide = "left";
+      ui.returnFocus = chosenInfo.mode === "unilateral"
+        ? `weight-${focusKey(1, "left")}`
+        : "weight-1";
+      ui.announce = chosenInfo.mode === "unilateral"
+        ? `Ejercicio de demostración: ${chosenInfo.name}. Registro por lado declarado en el catálogo.`
+        : `Ejercicio de demostración: ${chosenInfo.name}. Una sola fila, sin registro por lado.`;
+    });
+  });
+  header.append(selector);
+
   const progress = element("p", "progress-summary");
   progress.dataset.testid = "progress-summary";
   progress.setAttribute("aria-live", "polite");
-  progress.textContent = `${session.recorded.length} de ${session.plannedSets} registradas${
-    session.skipped.length ? ` · ${session.skipped.length} omitidas` : ""
-  }`;
+  if (unilateral) {
+    const u = session.unilateral;
+    const complete = Object.values(u.rounds).filter(
+      (round) => round.exerciseId === info.exerciseId && round.variant === info.variant && roundTerminal(round),
+    ).length;
+    const comparable = Object.values(u.rounds).filter(
+      (round) => round.exerciseId === info.exerciseId && round.variant === info.variant && roundComparable(round),
+    ).length;
+    progress.textContent = `${complete} de ${session.plannedSets} rondas terminadas · ${comparable} pares comparables · ${u.records.filter((record) => !record.history && record.exerciseId === info.exerciseId).length} registros de lado`;
+  } else {
+    progress.textContent = `${session.recorded.length} de ${session.plannedSets} registradas${
+      session.skipped.length ? ` · ${session.skipped.length} omitidas` : ""
+    }`;
+  }
   header.append(progress);
-  const statusLine = element("p", "session-status-line", `Estado: ${session.status} · alcance del esfuerzo: mismo ejercicio · temporizador compartido`);
+
+  let activeFocus = "weight-1";
+  if (unilateral) {
+    const number = nextUnilateralRound(state) ?? 1;
+    const round = unilateralRound(state, number);
+    const active = activeSideForRound(state, round);
+    activeFocus = `weight-${focusKey(number, active)}`;
+  }
+  const statusLine = element(
+    "p",
+    "session-status-line",
+    unilateral
+      ? `Estado: ${session.status} · lado activo: ${SIDE_LABELS[activeSideForRound(state, unilateralRound(state, nextUnilateralRound(state) ?? 1))]} · temporizador compartido`
+      : `Estado: ${session.status} · alcance del esfuerzo: mismo ejercicio · temporizador compartido`,
+  );
   statusLine.dataset.testid = "session-status";
   header.append(statusLine);
 
@@ -1319,12 +2476,8 @@ export function buildHeader(context, { zen = false } = {}) {
   switchButton.dataset.testid = zen ? "zen-exit" : "zen-open";
   switchButton.dataset.focus = zen ? "zen-exit" : "zen-open";
   switchButton.addEventListener("click", () => {
-    if (zen) {
-      ui.returnFocus = `weight-${nextPendingNumber(session) ?? Math.max(1, recordedThrough(session))}`;
-    } else {
-      ui.enteringZen = true;
-      ui.returnFocus = `weight-${nextPendingNumber(session) ?? 1}`;
-    }
+    ui.enteringZen = !zen;
+    ui.returnFocus = activeFocus;
     navigate(zen ? "entrenar" : "zen");
   });
   actions.append(switchButton);
@@ -1349,9 +2502,11 @@ export function finalizeRender(shell, context, { zen = false } = {}) {
   for (const clock of shell.querySelectorAll('[data-timer="session"]')) {
     clock.textContent = formatClock(snapshot.sessionMs);
   }
-  for (const clock of shell.querySelectorAll('[data-timer="rest"]')) {
-    clock.textContent = formatClock(snapshot.restRemainingMs);
-    clock.dataset.running = String(snapshot.restRunning);
+  for (const channel of ["work", "side", "round"]) {
+    for (const clock of shell.querySelectorAll(`[data-timer="${channel}"]`)) {
+      clock.textContent = formatClock(snapshot.channels[channel].remainingMs);
+      clock.dataset.running = String(snapshot.channels[channel].running);
+    }
   }
   setAnnouncement(shell, ui.announce);
   if (ui.returnFocus) {
@@ -1376,15 +2531,23 @@ export function finalizeRender(shell, context, { zen = false } = {}) {
 
 export function render(root, context) {
   context.root = root;
-  ensureSession(context.state.session);
+  ensureSession(context.state.session, context.state);
   const session = context.state.session;
+  const info = recordingInfo(context.state, session.exerciseId);
   if (!session.suggestionMeta) recomputeSuggestion(context.state);
+  if (info.mode === "unilateral") {
+    const number = nextUnilateralRound(context.state) ?? 1;
+    for (const side of SIDE_IDS) recomputeSideSuggestion(context.state, number, side);
+  }
   const shell = element("div", "training-shell");
   shell.dataset.testid = "training-shell";
+  shell.dataset.mode = info.mode;
   shell.append(buildHeader(context));
 
   const layout = element("div", "training-layout");
   const main = element("div", "training-main");
+  const unilateralPanel = buildUnilateralPanel(context);
+  if (unilateralPanel) main.append(unilateralPanel);
   main.append(buildTable(context));
   main.append(buildRestPanel(context));
   main.append(buildRecommendations(context));
