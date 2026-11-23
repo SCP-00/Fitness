@@ -12,6 +12,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  addSetManually,
   markerOf,
   proposeNextSet,
   proposeSetCountChange,
@@ -288,5 +289,151 @@ describe("set-count change — a question with a time cost", () => {
     expect(clamped.completedSets).toBe(2);
     expect(clamped.proposedSets).toBe(2);
     expect(clamped.deltaSets).toBe(-1);
+  });
+
+  it("adds a set by hand without asking for confirmation", () => {
+    const added = addSetManually({ plannedSets: 3, remainingSets: 2 });
+    expect(added).toMatchObject({
+      requiresConfirmation: false,
+      plannedSets: 4,
+      remainingSets: 3,
+    });
+    expect(proposal.requiresConfirmation).toBe(true);
+    expect(added.reason).toMatch(/no pide confirmación/);
+  });
+});
+
+describe("next-set preview — explicit effort states", () => {
+  it("reads easy, near failure and failure from the structured field", () => {
+    expect(markerOf({ effort: "easy" })).toBe("E");
+    expect(markerOf({ effort: "Fácil" })).toBe("E");
+    expect(markerOf({ effort: "near" })).toBe("D");
+    expect(markerOf({ effort: "failure" })).toBe("F");
+    // Prose is not a badge: only the historical D/F notes are read from text.
+    expect(markerOf({ notes: "easy" })).toBeNull();
+    expect(markerOf({ notes: "D" })).toBe("D");
+  });
+
+  it("holds on explicit ease inside the range and says the engine cannot back a raise", () => {
+    const easy = preview(previous({ weightKg: 20, reps: 10, effort: "easy" }));
+    const absent = preview(previous({ weightKg: 20, reps: 10 }));
+
+    expect(easy.editable.weightKg).toBe(20);
+    expect(easy.changes).toEqual([]);
+    expect(easy.evidence.effort).toBe("easy");
+    expect(easy.evidence.rule).toBe("easy-insufficient");
+    expect(easy.support.load).toBe("insufficient");
+    expect(easy.reason).not.toBe(absent.reason);
+    expect(easy.reason).toMatch(/no sube carga por facilidad/);
+
+    // An absent mark stays unknown; it is not an ease signal.
+    expect(absent.evidence.effort).toBeNull();
+    expect(absent.evidence.rule).toBe("hold-unmarked");
+    expect(absent.support.load).toBe("engine");
+  });
+
+  it("raises one step on ease only as a labelled demo rule", () => {
+    const p = preview({
+      previous: { weightKg: 20, reps: 10, effort: "easy" },
+      demo: { raiseOnEasy: true },
+    });
+    expect(p.move).toBe("increase");
+    expect(p.editable.weightKg).toBe(21);
+    expect(p.evidence.rule).toBe("easy-raise-demo");
+    expect(p.changes).toEqual([
+      expect.objectContaining({
+        field: "weightKg",
+        from: 20,
+        to: 21,
+        direction: "up",
+        source: "demo",
+      }),
+    ]);
+    expect(p.support.load).toBe("demo");
+    expect(p.reason).toMatch(/regla de demostración/);
+  });
+
+  it("does not let ease bypass the gear ceiling", () => {
+    const p = preview({
+      previous: { weightKg: 24, reps: 10, effort: "easy" },
+      capKg: 24,
+      demo: { raiseOnEasy: true },
+    });
+    expect(p.editable.weightKg).toBe(24);
+    expect(p.changes).toEqual([]);
+    expect(p.evidence.rule).toBe("capped");
+    expect(p.support.load).toBe("engine");
+  });
+
+  it("keeps near failure and backs off after failure at the same reps", () => {
+    const near = preview(previous({ weightKg: 20, reps: 10, effort: "near" }));
+    const failure = preview({
+      previous: { weightKg: 20, reps: 10, effort: "failure" },
+      stepKg: 2,
+    });
+
+    expect(near.editable.weightKg).toBe(20);
+    expect(near.evidence.rule).toBe("hold-hard");
+    expect(failure.editable.weightKg).toBe(18);
+    expect(failure.evidence.rule).toBe("failure-backoff");
+  });
+
+  it("keeps the load decision independent of the rest that was recorded", () => {
+    const short = preview(
+      previous({ weightKg: 20, reps: 10, effort: "near", restSec: 75 }),
+    );
+    const long = preview(
+      previous({ weightKg: 20, reps: 10, effort: "near", restSec: 105 }),
+    );
+    expect(short.editable.weightKg).toBe(long.editable.weightKg);
+    expect(short.changes).toEqual([]);
+    expect(long.changes).toEqual([]);
+    expect(short.evidence.lastRestSec).toBe(75);
+    expect(long.evidence.lastRestSec).toBe(105);
+  });
+
+  it("keeps 0 kg lastre and bodyweight distinct even when the set felt easy", () => {
+    const zero = preview({
+      previous: { weightKg: 0, reps: 10, effort: "easy" },
+      loadKind: "bodyweight",
+      demo: { raiseOnEasy: true },
+    });
+    const bodyweight = preview({
+      previous: { weightKg: null, reps: 10, effort: "easy" },
+      loadKind: "bodyweight",
+      demo: { raiseOnEasy: true },
+    });
+
+    expect(zero.editable.weightKg).toBe(0);
+    expect(zero.evidence.loadState).toBe("zero-load");
+    expect(zero.changes).toEqual([]);
+    expect(zero.support.load).toBe("insufficient");
+
+    expect(bodyweight.editable.weightKg).toBeNull();
+    expect(bodyweight.evidence.loadState).toBe("bodyweight");
+    expect(bodyweight.changes).toEqual([]);
+    expect(bodyweight.support.load).toBe("insufficient");
+  });
+
+  it("states which fields are engine-backed, demo-only or unsupported", () => {
+    const p = preview({
+      previous: {
+        weightKg: 20,
+        reps: 10,
+        effort: "near",
+        restSec: 75,
+      },
+      demo: { restAfterNearFailureSec: 105 },
+    });
+    expect(p.support.load).toBe("engine");
+    expect(p.support.reps).toBe("insufficient");
+    expect(p.support.rest).toBe("demo");
+    expect(p.support.interExerciseFatigue).toBe("insufficient");
+    expect(p.support.summary).toMatch(/motor validado decide la carga/);
+    expect(p.support.summary).toMatch(/descanso es de demostración/);
+
+    const quiet = preview(previous({ weightKg: 20, reps: 10 }));
+    expect(quiet.support.rest).toBe("insufficient");
+    expect(quiet.support.reps).toBe("insufficient");
   });
 });

@@ -11,16 +11,24 @@
  *      the UI can draw one arrow next to each and nothing else;
  *   3. `evidence` — the numbers and the rule the decision used.
  *
- * What the engine really decides (and what it does not):
+ * `support` states, per field, what actually backs the recommendation. The
+ * validated engine only decides **load**:
  *
  *   load      ✓ validated. Below the range → −1 step; F inside the range →
  *             −10 % rounded down to the gear's step; D → repeat; unmarked at
  *             the top → +1 step (capped); otherwise repeat.
+ *   effort    ✓ the mark is now explicit: `easy`, `near` or `failure`. An
+ *             absent mark stays unknown — never read as near failure.
  *   reps      ✗ the engine never changes them. They are carried from the
- *             previous set and stay editable; the row shows the same number.
- *   rest      ✗ the engine never changes it. The demo's 75 s → 105 s rests on
- *             an explicit `demo` parameter (`source: "demo"`), not on the
- *             validated rule; without it no rest change is proposed.
+ *             previous set and stay editable; `support.reps` says so.
+ *   rest      ✗ the engine never changes it. A rest change only exists when an
+ *             explicit `demo` parameter asks for it (`source: "demo"`).
+ *   fatigue   ✗ no validated between-exercise rule; `support` returns
+ *             `insufficient` instead of inventing one.
+ *
+ * An explicit `easy` mark inside the range has no validated rule. Without the
+ * `demo.raiseOnEasy` parameter the preview holds and says why; with it, the
+ * preview raises one gear step and labels the change `source: "demo"`.
  *
  * Load data is classified instead of collapsed:
  *
@@ -42,6 +50,9 @@ export type LoadState = "loaded" | "bodyweight" | "zero-load" | "unrecorded";
 
 export type ChangeSource = "engine" | "demo";
 
+/** Explicit effort as the session row records it. */
+export type EffortMark = "easy" | "near" | "failure";
+
 export type RuleId =
   | "first"
   | "below-range"
@@ -50,6 +61,8 @@ export type RuleId =
   | "raise-top"
   | "capped"
   | "hold-unmarked"
+  | "easy-insufficient"
+  | "easy-raise-demo"
   | "bodyweight-below"
   | "bodyweight-above"
   | "bodyweight-hold"
@@ -59,7 +72,9 @@ export interface PreviousSet {
   weightKg?: number | null;
   reps?: number | null;
   restSec?: number | null;
-  /** Optional effort mark: "D" near failure, "F" to failure. */
+  /** Explicit effort state. Legacy `intensity`/`notes` still work. */
+  effort?: EffortMark | string | null;
+  /** Legacy carrier of the D/F mark. */
   intensity?: string | null;
   /** Legacy free-text carrier of the same mark, read as a fallback. */
   notes?: string;
@@ -71,6 +86,11 @@ export interface DemoRestRules {
   restAfterFailureSec?: number | null;
   /** Rest (s) proposed after a set marked D. Not engine-validated. */
   restAfterNearFailureSec?: number | null;
+  /**
+   * Demo-only: an explicit `easy` inside the range raises one gear step.
+   * The validated engine has no such rule. Defaults to false.
+   */
+  raiseOnEasy?: boolean;
 }
 
 export interface NextSetInput {
@@ -87,7 +107,7 @@ export interface NextSetInput {
   /** Bodyweight movements carry no external load. Defaults to "loaded". */
   loadKind?: LoadKind;
   exerciseId?: string;
-  /** Explicitly demo-only rest rules. Absent → the engine proposes no rest. */
+  /** Explicitly demo-only rules. Absent → the engine proposes no rest/easy raise. */
   demo?: DemoRestRules | null;
 }
 
@@ -106,13 +126,27 @@ export interface ProposalEvidence {
   lastWeightKg: number | null;
   lastReps: number | null;
   lastRestSec: number | null;
-  marker: "D" | "F" | null;
+  /** "E" easy, "D" near failure, "F" failure; null when unrecorded. */
+  marker: "E" | "D" | "F" | null;
+  effort: EffortMark | null;
   loadState: LoadState;
   targetMin: number | null;
   targetMax: number | null;
   stepKg: number | null;
   capKg: number | null;
   rule: RuleId;
+}
+
+/** What backs each field: a validated rule, a demo parameter, or nothing. */
+export type DecisionBasis = "engine" | "demo" | "insufficient";
+
+export interface DecisionSupport {
+  load: DecisionBasis;
+  reps: DecisionBasis;
+  rest: DecisionBasis;
+  interExerciseFatigue: DecisionBasis;
+  /** Plain-language explanation for the UI, in Spanish. */
+  summary: string;
 }
 
 export interface NextSetAdaptation {
@@ -137,6 +171,8 @@ export interface NextSetPreview {
   changes: PreviewChange[];
   /** What the decision read and which rule fired. */
   evidence: ProposalEvidence;
+  /** Which fields the engine, a demo parameter, or nothing supports. */
+  support: DecisionSupport;
   move: "first" | "repeat" | "increase" | "decrease";
   reason: string;
   adaptation?: NextSetAdaptation;
@@ -162,15 +198,53 @@ function normalizeRest(value: number | null | undefined): number | null {
     : null;
 }
 
-/** The effort mark, structured field first and the legacy note second. */
-export function markerOf(set: PreviousSet): "D" | "F" | null {
+/** Read the explicit effort, structured field first and legacy carriers next. */
+function effortOf(set: PreviousSet): EffortMark | null {
   if (set.warmup === true) return null;
-  const field =
-    typeof set.intensity === "string" ? set.intensity.trim().toUpperCase() : "";
-  if (field === "D" || field === "F") return field;
+  const spell = (value: string): EffortMark | null => {
+    const token = value.trim().toLowerCase();
+    if (["easy", "e", "facil", "fácil", "ligero"].includes(token))
+      return "easy";
+    if (
+      [
+        "near",
+        "near-failure",
+        "d",
+        "cerca",
+        "cerca del fallo",
+        "duro",
+      ].includes(token)
+    )
+      return "near";
+    if (["failure", "f", "fallo", "al fallo"].includes(token)) return "failure";
+    return null;
+  };
+
+  if (typeof set.effort === "string") {
+    const explicit = spell(set.effort);
+    if (explicit) return explicit;
+  }
+  if (typeof set.intensity === "string") {
+    const legacy = spell(set.intensity);
+    if (legacy) return legacy;
+  }
   const note = typeof set.notes === "string" ? set.notes.trim() : "";
-  if (/^d\.?$/i.test(note)) return "D";
-  if (/^f\.?$/i.test(note)) return "F";
+  // Only the historical D/F badges are read from free text; "easy" is not a
+  // legacy note the app ever wrote, so it must not be guessed from prose.
+  if (/^d\.?$/i.test(note)) return "near";
+  if (/^f\.?$/i.test(note)) return "failure";
+  return null;
+}
+
+/**
+ * The effort badge: "E" easy, "D" near failure, "F" failure, null unknown.
+ * (`markerOf` keeps its old name for callers that only know D/F.)
+ */
+export function markerOf(set: PreviousSet): "E" | "D" | "F" | null {
+  const effort = effortOf(set);
+  if (effort === "easy") return "E";
+  if (effort === "near") return "D";
+  if (effort === "failure") return "F";
   return null;
 }
 
@@ -203,6 +277,7 @@ function weightChange(
   from: number,
   to: number,
   reason: string,
+  source: ChangeSource = "engine",
 ): PreviewChange | null {
   if (to === from) return null;
   return {
@@ -211,14 +286,68 @@ function weightChange(
     to,
     unit: "kg",
     direction: to > from ? "up" : "down",
-    source: "engine",
+    source,
     reason,
   };
 }
 
+function supportFor({
+  rule,
+  loadState,
+  changes,
+}: {
+  rule: RuleId;
+  loadState: LoadState;
+  changes: readonly PreviewChange[];
+}): DecisionSupport {
+  const demoLoad = changes.some(
+    (change) => change.field === "weightKg" && change.source === "demo",
+  );
+  const demoRest = changes.some((change) => change.field === "restSec");
+  let load: DecisionBasis;
+  if (demoLoad) load = "demo";
+  else if (loadState !== "loaded" || rule === "easy-insufficient")
+    load = "insufficient";
+  else load = "engine";
+
+  const parts = [
+    load === "demo"
+      ? "El motor validado no sube carga por facilidad dentro del rango: esa subida es una regla de demostración."
+      : load === "insufficient"
+        ? rule === "easy-insufficient"
+          ? "El motor validado no tiene una regla para subir carga solo porque la serie fue fácil dentro del rango."
+          : "Sin carga externa no hay kilos que el motor pueda decidir."
+        : "El motor validado decide la carga.",
+    "Las repeticiones y la fatiga entre ejercicios no tienen regla validada: se conservan y quedan editables.",
+    demoRest
+      ? "El cambio de descanso es de demostración, no del motor."
+      : "El descanso no tiene regla validada: solo cambia si lo editas tú.",
+  ];
+
+  return {
+    load,
+    reps: "insufficient",
+    rest: demoRest ? "demo" : "insufficient",
+    interExerciseFatigue: "insufficient",
+    summary: parts.join(" "),
+  };
+}
+
+function firstSupport(hasSuggestion: boolean): DecisionSupport {
+  return {
+    load: hasSuggestion ? "engine" : "insufficient",
+    reps: "insufficient",
+    rest: "insufficient",
+    interExerciseFatigue: "insufficient",
+    summary: hasSuggestion
+      ? "La primera serie usa la sugerencia del plan; no hay serie anterior que juzgar."
+      : "No hay serie anterior ni sugerencia de carga: el motor no puede proponer kilos.",
+  };
+}
+
 /**
- * Preview the next set: editable values, the parameters that changed, and the
- * evidence behind them.
+ * Preview the next set: editable values, the parameters that changed, the
+ * evidence behind them and what actually supports each field.
  */
 export function proposeNextSet(input: NextSetInput): NextSetPreview {
   const previous = input.previous ?? null;
@@ -240,6 +369,7 @@ export function proposeNextSet(input: NextSetInput): NextSetPreview {
         lastReps: null,
         lastRestSec: null,
         marker: null,
+        effort: null,
         loadState: kind === "bodyweight" ? "bodyweight" : "unrecorded",
         targetMin: min,
         targetMax: max,
@@ -247,6 +377,7 @@ export function proposeNextSet(input: NextSetInput): NextSetPreview {
         capKg: cap,
         rule: "first",
       },
+      support: firstSupport(suggestion !== null),
       move: "first",
       reason:
         suggestion === null
@@ -260,14 +391,15 @@ export function proposeNextSet(input: NextSetInput): NextSetPreview {
   const lastWeight = normalizeWeight(previous.weightKg);
   const lastReps = normalizeReps(previous.reps);
   const lastRest = normalizeRest(previous.restSec);
-  const marker = markerOf(previous);
+  const effort = effortOf(previous);
   const loadState = loadStateOf(lastWeight, kind);
 
   const evidence: ProposalEvidence = {
     lastWeightKg: lastWeight,
     lastReps: lastReps,
     lastRestSec: lastRest,
-    marker,
+    marker: markerOf(previous),
+    effort,
     loadState,
     targetMin: min,
     targetMax: max,
@@ -316,6 +448,12 @@ export function proposeNextSet(input: NextSetInput): NextSetPreview {
           label: "+Lastre / pausa",
           description: "Añadir 2,5-5 kg o pausa de 2 s",
         };
+      } else if (effort === "easy") {
+        evidence.rule = "bodyweight-hold";
+        reason =
+          loadState === "zero-load"
+            ? "0 kg de lastre registrados y serie fácil: no hay kilos que subir; añade repeticiones o lastre cuando quieras."
+            : "Peso corporal y serie fácil: no hay carga externa que subir; añade repeticiones o lastre cuando quieras.";
       } else {
         evidence.rule = "bodyweight-hold";
         reason =
@@ -328,7 +466,7 @@ export function proposeNextSet(input: NextSetInput): NextSetPreview {
     // ── Validated load rules (ported from lib/set-proposal.ts) ──────────────
     if (lastReps !== null && min !== null && lastReps < min) {
       // Below the range is judged first: the load was too heavy, whatever the
-      // marker says. Without a step there is no honest number to propose.
+      // mark says. Without a step there is no honest number to propose.
       const next =
         step !== null ? clampToGear(lastWeight - step, step, cap) : lastWeight;
       move = next < lastWeight ? "decrease" : "repeat";
@@ -340,7 +478,7 @@ export function proposeNextSet(input: NextSetInput): NextSetPreview {
           : `La serie anterior quedó en ${lastReps} reps, por debajo de ${min}, y el equipo no tiene un paso menor: mantén ${round1(lastWeight)} kg y prioriza completar el rango.`;
       const change = weightChange(lastWeight, next, reason);
       if (change) changes.push(change);
-    } else if (marker === "F" && step !== null) {
+    } else if (effort === "failure" && step !== null) {
       // Failure inside the range: back off ~10 %, rounded down to the step.
       const next = clampToGear(
         Math.floor((lastWeight * 0.9) / step) * step,
@@ -356,12 +494,12 @@ export function proposeNextSet(input: NextSetInput): NextSetPreview {
           : "Llegaste al fallo, pero el equipo no permite bajar de forma segura: mantén la carga y prioriza la técnica.";
       const change = weightChange(lastWeight, next, reason);
       if (change) changes.push(change);
-    } else if (marker === "D" || marker === "F") {
+    } else if (effort === "failure" || effort === "near") {
       // Near failure (or failure without a step): that load produced the
       // stimulus, so repeat it.
       evidence.rule = "hold-hard";
       reason =
-        marker === "D"
+        effort === "near"
           ? `Cerca del fallo en ${lastReps ?? "el rango"}: repite ${round1(lastWeight)} kg, que es la carga que produjo el estímulo.`
           : "Llegaste al fallo y el equipo no tiene un paso para redondear: mantén la carga.";
     } else if (
@@ -370,24 +508,46 @@ export function proposeNextSet(input: NextSetInput): NextSetPreview {
       lastReps >= max &&
       step !== null
     ) {
-      // Beat the top without asking for the mark: too light.
+      // Beat the top: too light, whether the mark says easy or nothing.
       const next = clampToGear(lastWeight + step, step, cap);
       if (next > lastWeight) {
         move = "increase";
         evidence.rule = "raise-top";
         editable.weightKg = next;
-        reason = `Superaste el tope con ${lastReps} reps y sin marca de esfuerzo: sube un paso, a ${round1(next)} kg.`;
+        reason =
+          effort === "easy"
+            ? `Marcaste fácil y superaste el tope con ${lastReps} reps: sube un paso, a ${round1(next)} kg.`
+            : `Superaste el tope con ${lastReps} reps y sin marca de esfuerzo: sube un paso, a ${round1(next)} kg.`;
         const change = weightChange(lastWeight, next, reason);
         if (change) changes.push(change);
       } else {
         evidence.rule = "capped";
         reason = `El equipo no permite pasar de ${round1(cap ?? lastWeight)} kg: mantén la carga y añade repeticiones o una pausa.`;
       }
+    } else if (effort === "easy") {
+      // No validated rule raises load on ease alone. Parameterised demo only.
+      if (step !== null && input.demo?.raiseOnEasy === true) {
+        const next = clampToGear(lastWeight + step, step, cap);
+        if (next > lastWeight) {
+          move = "increase";
+          evidence.rule = "easy-raise-demo";
+          editable.weightKg = next;
+          reason = `Serie fácil dentro del rango: sube un paso, a ${round1(next)} kg. Es una regla de demostración; el motor validado solo sube carga al superar el tope.`;
+          const change = weightChange(lastWeight, next, reason, "demo");
+          if (change) changes.push(change);
+        } else {
+          evidence.rule = "capped";
+          reason = `El equipo no permite pasar de ${round1(cap ?? lastWeight)} kg: mantén la carga y añade repeticiones o una pausa.`;
+        }
+      } else {
+        evidence.rule = "easy-insufficient";
+        reason = `Marcaste la serie como fácil, pero el motor validado no sube carga por facilidad dentro del rango: mantén ${round1(lastWeight)} kg o sube tú un paso. Supera el tope o registra D/F para que la próxima propuesta lo respalde.`;
+      }
     } else {
       // Inside the range, unmarked: keep it and ask for the mark that makes the
       // next proposal trust it. An absent mark is NOT near failure.
       evidence.rule = "hold-unmarked";
-      reason = `Mantén ${round1(lastWeight)} kg y registra el esfuerzo (D cerca del fallo, F al fallo) para que la próxima propuesta sepa si la serie fue productiva.`;
+      reason = `Mantén ${round1(lastWeight)} kg y registra el esfuerzo (fácil, D cerca del fallo, F al fallo) para que la próxima propuesta sepa si la serie fue productiva.`;
     }
   } else {
     // Unreachable by construction (a "loaded" state always has a number), but
@@ -398,11 +558,13 @@ export function proposeNextSet(input: NextSetInput): NextSetPreview {
   }
 
   // ── Demo-only rest rule, explicitly not engine-validated ─────────────────
-  if (input.demo && lastRest !== null && marker !== null) {
+  if (input.demo && lastRest !== null && effort !== null) {
     const target =
-      marker === "F"
+      effort === "failure"
         ? input.demo.restAfterFailureSec
-        : input.demo.restAfterNearFailureSec;
+        : effort === "near"
+          ? input.demo.restAfterNearFailureSec
+          : null;
     const rest = normalizeRest(target);
     if (rest !== null && rest !== lastRest) {
       editable = { ...editable, restSec: rest };
@@ -423,6 +585,11 @@ export function proposeNextSet(input: NextSetInput): NextSetPreview {
     editable,
     changes,
     evidence,
+    support: supportFor({
+      rule: evidence.rule,
+      loadState,
+      changes,
+    }),
     move,
     reason,
     ...(adaptation ? { adaptation } : {}),
@@ -514,5 +681,33 @@ export function resolveSetCountChange(
       ? proposal.remainingSets
       : Math.max(0, proposal.currentSets - proposal.completedSets),
     timeDeltaSec: accepted ? proposal.timeDeltaSec : 0,
+  };
+}
+
+// ── Adding a set by hand: the athlete's call, no confirmation ───────────────
+
+export interface ManualSetAddition {
+  requiresConfirmation: false;
+  plannedSets: number;
+  remainingSets: number;
+  reason: string;
+}
+
+/**
+ * A set the athlete adds by hand is an explicit action, not an engine
+ * proposal: it applies immediately and never opens the confirmation panel.
+ */
+export function addSetManually(input: {
+  plannedSets: number;
+  remainingSets: number;
+}): ManualSetAddition {
+  const plannedSets = Math.max(1, Math.round(input.plannedSets));
+  const remainingSets = Math.max(0, Math.round(input.remainingSets));
+  return {
+    requiresConfirmation: false,
+    plannedSets: plannedSets + 1,
+    remainingSets: remainingSets + 1,
+    reason:
+      "Serie añadida a mano: la decide el atleta y no pide confirmación. Solo los cambios propuestos por el motor la piden.",
   };
 }
