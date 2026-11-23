@@ -1,7 +1,4 @@
-const SUBSTITUTES = {
-  "dumbbell-floor-press": "push-ups",
-  "dumbbell-split-squat": "reverse-lunge",
-};
+import { DEMO_SUBSTITUTES, effectiveProfileId as profileForDay, planWeek } from "../domain/plan-equipment.mjs";
 
 const GEAR_NAMES = {
   dumbbells: "mancuernas",
@@ -14,9 +11,16 @@ export function gearName(id) {
   return GEAR_NAMES[id] ?? id;
 }
 
+function equipmentContext(state) {
+  return {
+    today: state.today,
+    baseProfileId: "home",
+    changes: state.equipmentChanges ?? [],
+  };
+}
+
 export function effectiveProfileId(state, day = state.today) {
-  if (state.temporaryProfile && day === state.today) return state.temporaryProfile;
-  return state.profileId;
+  return profileForDay({ ...equipmentContext(state), day });
 }
 
 export function scopeLabel(state, day = state.today) {
@@ -31,14 +35,21 @@ export function resolveExercise(state, exerciseId, day = state.today) {
     return { id: exerciseId, name: exerciseId, status: "unavailable", detail: "Ejercicio no disponible en la demo." };
   }
 
-  const profileId = effectiveProfileId(state, day);
-  const gear = state.profiles[profileId]?.gear ?? [];
   const requiredGear = exercise.gear ?? [];
-  const missingGear = requiredGear.filter((item) => !gear.includes(item));
-  const candidateId = missingGear.length ? SUBSTITUTES[exerciseId] : null;
-  const candidate = candidateId ? state.exercises[candidateId] : null;
-  const candidateMissing = candidate ? (candidate.gear ?? []).filter((item) => !gear.includes(item)) : [];
-  const substitute = candidate && candidateMissing.length === 0 ? { id: candidateId, ...candidate } : null;
+  const recordedSets = day === state.today
+    ? Object.fromEntries([[exerciseId, state.session.recorded.filter((row) => row.exerciseId === exerciseId).length]])
+    : {};
+  const projection = planWeek({
+    ...equipmentContext(state),
+    exercises: state.exercises,
+    profiles: state.profiles,
+    week: [{ day, exerciseIds: [exerciseId], recordedSets }],
+    substitutes: DEMO_SUBSTITUTES,
+  }).days[0].exercises[0];
+  const missingGear = projection.status === "substitute"
+    ? requiredGear.filter((item) => !state.profiles[effectiveProfileId(state, day)]?.gear.includes(item))
+    : projection.missingGear;
+  const substitute = projection.status === "substitute" ? projection : null;
 
   if (missingGear.length === 0) {
     return {
@@ -91,6 +102,11 @@ export function applyEquipmentChoice(state, scope) {
     return false;
   }
 
+  const changes = state.equipmentChanges ?? [];
+  state.equipmentChanges = changes.filter(
+    (change) => change.appliedOn !== state.today || (scope === "today" && change.scope !== "today"),
+  );
+  state.equipmentChanges.push({ scope, profileId: draft, appliedOn: state.today });
   state.pendingEquipment = null;
   return true;
 }

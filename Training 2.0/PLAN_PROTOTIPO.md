@@ -10,7 +10,7 @@ Identidad grafito y cobre. Usa las dos capturas de Symmetry para entender la sec
 
 Todos los carriles parten del mismo SHA de la rama `codex/training-2-prototipo`, indicado en la orden de Sol. Cada carril tiene un worktree dedicado debajo de `C:/Users/andyh/Documents/Projects/FreeBody/worktrees/`. La base y las pruebas de cada agente deben referirse a su worktree. Solo se modifica el código nuevo en `Training 2.0`. El árbol de las aplicaciones anteriores sirve como referencia para seleccionar los motores reutilizables.
 
-Ejecuta `python -m http.server 5270 --bind 127.0.0.1` desde `Training 2.0`. Asigna a cada carril su puerto. La base funciona sin instalación de dependencias. Los ocho módulos de vista exportan `render(root, { state, navigate, update })`. `navigate(id)` cambia el hash y `update(edit)` aplica la función al estado y vuelve a renderizar. Para un campo editable que deba retener el foco se puede usar `update(edit, { redraw: false })`. El estado inicial y sus IDs están en `src/state/demo.mjs`. Sol posee la entrada, el shell, el estado compartido, el CSS global y la integración. Usa los tokens ya definidos en `src/shell.css` y limita cada stylesheet a sus vistas. Reporta cualquier campo compartido adicional que necesites.
+Ejecuta `node preview.mjs 5270` desde `Training 2.0`. Asigna a cada carril su puerto. La revisión conectada usa el servidor local con Node 26. Las vistas se sirven con el adaptador de carga de Freebuff. Los ocho módulos de vista exportan `render(root, { state, navigate, update })`. `navigate(id)` cambia el hash y `update(edit)` aplica la función al estado y vuelve a renderizar. Para un campo editable que deba retener el foco se puede usar `update(edit, { redraw: false })`. El estado inicial y sus IDs están en `src/state/demo.mjs`. Sol posee la entrada, el shell, el estado compartido, el CSS global y la integración. Usa los tokens ya definidos en `src/shell.css` y limita cada stylesheet a sus vistas. Reporta cualquier campo compartido adicional que necesites.
 
 ## OpenCode · Tres carriles de interfaz independientes
 
@@ -52,3 +52,7 @@ Ejecuta `node --test tests/plan-equipment.test.mjs` desde `Training 2.0`. Para e
 ## Cierre de esta ronda
 
 Sol une las vistas y comprueba Inicio sin scroll, Entrenar con la siguiente serie editable, confirmación de cambios de series y semana antes/después del cambio de equipo. Después revisa Progreso, Historial, Antropometría y Ajustes en la misma navegación. Con el recorrido aprobado se aborda almacenamiento real y empaquetado para Windows y Android. Esta ronda entrega commits locales y capturas de navegador. Los instaladores y el APK corresponden a una fase posterior.
+
+## Revisión visual en Work
+
+Usa una sola versión integrada para anotar todas las vistas. Para cada comentario conserva la pantalla, el tamaño, el elemento y el resultado deseado. Una corrección visual necesita una captura antes y después en el mismo estado y tamaño. Los cambios de gusto se discuten como decisiones visuales. Las fallas de legibilidad, orden o interacción se corrigen y se vuelven a probar en escritorio y móvil. Un resultado verde en DOM no sustituye la inspección visual.

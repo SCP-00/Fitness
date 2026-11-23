@@ -1,3 +1,5 @@
+import { previewNextSet } from "../domain/next-set.ts";
+
 const SECONDS_PER_REP = 3;
 const EXAMPLE_LIGHTER_KG = 16;
 const EXAMPLE_REST = [75, 105];
@@ -36,6 +38,7 @@ function readNumber(input, { allowNull = false, integer = false } = {}) {
 }
 
 function weightLabel(value) {
+  if (value === 0) return "0 kg de lastre";
   return value === null || value === undefined || value === "" ? "Peso corporal" : `${trimNumber(value)} kg`;
 }
 
@@ -91,6 +94,7 @@ function saveRow(number, weightInput, repsInput, context) {
     reps,
     restSec: session.preview.restSec,
     effort: null,
+    exerciseId: session.exerciseId,
   };
 
   update((draft) => {
@@ -99,6 +103,18 @@ function saveRow(number, weightInput, repsInput, context) {
     if (index === -1) list.push(recorded);
     else list[index] = { ...list[index], ...recorded };
     drafts.delete(number);
+    if (number === recordedThrough(draft.session)) {
+      const suggestion = previewNextSet({
+        previous: recorded,
+        targetReps: { min: 8, max: 12 },
+        stepKg: 2,
+        capKg: 24,
+        exerciseId: draft.session.exerciseId,
+        loadKind: draft.exercises[draft.session.exerciseId]?.gear.length ? "loaded" : "bodyweight",
+      });
+      draft.session.preview = { ...draft.session.preview, ...suggestion.editable };
+      draft.session.engineReason = suggestion.reason;
+    }
     ui.focusAfterRender =
       number < draft.session.plannedSets ? `weight-${number + 1}` : "preview-weightKg";
     ui.announce = `Serie ${number} guardada: ${weightLabel(weightKg)} × ${reps} rep. Sin duplicados.`;
@@ -285,6 +301,7 @@ function syncComparison(root, session, reasonText) {
 }
 
 function optionalReason(session) {
+  if (session.engineReason) return session.engineReason;
   const changes = [];
   if (session.preview.weightKg !== session.previous.weightKg) {
     changes.push(`carga ${weightLabel(session.preview.weightKg)} frente a ${weightLabel(session.previous.weightKg)}`);
