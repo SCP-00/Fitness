@@ -1092,7 +1092,7 @@ function suggestionChip(number, field, text, meta) {
 
 function inputWithSuggestion(number, field, values, context, config) {
   const { key, label, unit, fallback, changed, chipText, testid } = config;
-  const cell = element("div", "set-cell set-field");
+  const cell = element(config.zen ? "div" : "td", "set-cell set-field");
   cell.dataset.col = field;
   const caption = element("span", "zen-field-caption", { weight: "Carga (kg)", reps: "Reps", rest: "Descanso (s)" }[field]);
   caption.setAttribute("aria-hidden", "true");
@@ -1215,6 +1215,7 @@ export function buildRow(context, number, { zen = false } = {}) {
   previous.append(status);
 
   const weightInput = inputWithSuggestion(number, "weight", values, context, {
+    zen,
     key: "weightKg",
     isNext,
     label: `Carga en kilogramos de la serie ${number}`,
@@ -1227,6 +1228,7 @@ export function buildRow(context, number, { zen = false } = {}) {
     note: values.weightKg === null ? "Peso corporal" : "",
   });
   const repsInput = inputWithSuggestion(number, "reps", values, context, {
+    zen,
     key: "reps",
     isNext,
     label: `Repeticiones de la serie ${number}`,
@@ -1238,6 +1240,7 @@ export function buildRow(context, number, { zen = false } = {}) {
       : "",
   });
   const restInput = inputWithSuggestion(number, "rest", values, context, {
+    zen,
     key: "restSec",
     isNext,
     label: `Descanso en segundos de la serie ${number}`,
@@ -2550,10 +2553,10 @@ export function render(root, context) {
   if (unilateralPanel) main.append(unilateralPanel);
   main.append(buildTable(context));
   main.append(buildRestPanel(context));
-  main.append(buildRecommendations(context));
   const aside = element("aside", "session-aside");
   const notice = buildEquipmentNotice(context);
   if (notice) aside.append(notice);
+  aside.append(buildRecommendations(context));
   aside.append(buildTechnique(context.state));
   layout.append(main, aside);
   shell.append(layout);

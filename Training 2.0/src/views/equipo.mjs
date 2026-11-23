@@ -5,6 +5,14 @@ const GEAR_NAMES = {
   "pull-up-bar": "barra de dominadas",
   "dip-bars": "paralelas",
   "jump-rope": "cuerda",
+  barbell: "Barra olímpica",
+  plates: "Discos",
+  bench: "Banco ajustable",
+  rack: "Rack de sentadillas",
+  cables: "Polea",
+  "leg-press": "Prensa de piernas",
+  "lat-pulldown": "Jalón al pecho",
+  "leg-extension": "Extensión de piernas",
 };
 
 const GEAR_GLYPHS = {
@@ -409,6 +417,7 @@ export function render(root, { state, navigate, update } = {}) {
   const friday = state.week[state.week.length - 1].day;
   const fridayProfileId = effectiveProfileId(state, friday);
   const inventory = declaredInventory(state);
+  const gym = Object.keys(state.gearCatalog ?? {});
   const scopeText = Array.isArray(state.gearToday)
     ? `Solo hoy: ${effectiveGear(state).map(gearName).join(" · ") || "sin equipo"}. El ${formatShortDay(friday)} sigue con ${state.profiles[fridayProfileId]?.name ?? fridayProfileId}.`
     : baseProfileId(state) !== "home"
@@ -429,7 +438,7 @@ export function render(root, { state, navigate, update } = {}) {
         </div>
         <p class="org-note">Toca un material para editar el inventario. Base: ${esc(state.profiles[baseProfileId(state)]?.name ?? baseProfileId(state))}.</p>
         <div class="org-inventory" data-role="inventory">
-          ${inventory.map((id) => gearButton(state, id, true)).join("")}
+          ${inventory.filter((id) => !gym.includes(id) || baseGear(state).includes(id)).map((id) => gearButton(state, id, true)).join("")}
         </div>
         <p class="org-tip" data-role="gear-tip">${esc(gearTip(state))}</p>
       </section>
@@ -450,6 +459,11 @@ export function render(root, { state, navigate, update } = {}) {
         ${Array.isArray(state.gearToday) ? '<p class="org-note">Equipamiento temporal activo: solo afecta a hoy. Las sustituciones se detallan en Entrenar.</p>' : ""}
       </section>
     </div>
+
+    <section class="org-card org-gym-catalog" aria-labelledby="org-gym-title">
+      <h2 id="org-gym-title" class="org-card-title">Catálogo de gimnasio</h2>
+      <div class="org-inventory">${gym.filter((id) => !baseGear(state).includes(id)).map((id) => gearButton(state, id, true)).join("")}</div>
+    </section>
 
     ${Array.isArray(state.gearToday)
       ? `<section class="org-card org-temporary" aria-labelledby="org-temporary-title">

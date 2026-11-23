@@ -6,6 +6,7 @@
  */
 import {
   buildHeader,
+  buildRecommendations,
   buildRestPanel,
   buildRow,
   buildTechnique,
@@ -106,7 +107,11 @@ export function render(root, context) {
   technique.append(buildTechnique(context.state));
   stage.append(technique);
 
-  shell.append(stage);
+  const layout = element("div", "zen-layout");
+  const aside = element("aside", "zen-recommendations");
+  aside.append(buildRecommendations(context));
+  layout.append(stage, aside);
+  shell.append(layout);
   root.replaceChildren(shell);
   finalizeRender(shell, context, { zen: true });
 }

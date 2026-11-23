@@ -842,3 +842,29 @@
   .side-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .unilateral-clock-controls { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+.training-shell:not(.zen-shell) { width: min(100%, 1540px); }
+.training-header { margin-block-end: .75rem; }
+.training-header .announcement:empty { min-height: 0; }
+
+.training-shell .effort-option {
+  font-size: .875rem;
+  min-height: 40px;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+@media (min-width: 1001px) {
+  .training-layout { grid-template-columns: minmax(0, 1fr) minmax(260px, 300px); }
+  .sets-table thead th { font-size: .75rem; }
+  .sets-table thead th[data-col="previous"] { width: auto; }
+  .sets-table thead th[data-col="weight"] { width: 12%; }
+  .sets-table thead th[data-col="reps"] { width: 9%; }
+  .sets-table thead th[data-col="rest"] { width: 10%; }
+  .sets-table thead th[data-col="effort"] { width: 32%; }
+  .sets-table thead th[data-col="complete"] { width: 17%; }
+}
+@media (min-width: 1001px) and (max-width: 1220px) {
+  .training-layout { grid-template-columns: minmax(0, 1fr); }
+  .session-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

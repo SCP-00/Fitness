@@ -18,27 +18,6 @@ function esc(value) {
   })[char]);
 }
 
-function templateCard(state, day, frequency) {
-  const exercises = day.exerciseIds
-    .map((id) => state.exercises?.[id])
-    .filter(Boolean)
-    .map((exercise) => {
-      const gear = (exercise.gear ?? []).map(gearName).join(" + ") || "sin equipo";
-      return `<li><strong>${esc(exercise.name)}</strong><small>${esc(gear)}</small></li>`;
-    })
-    .join("");
-  return `<article class="org-routine org-routine--template" data-day="${esc(day.day)}">
-      <header class="org-routine__head">
-        <span class="org-routine__label">${esc(day.title)}</span>
-        <span class="org-tag">${esc(frequency)}×/semana</span>
-      </header>
-      <p class="org-routine__meta">${esc(formatShortDay(day.day))} · ${esc(day.exerciseIds.length)} ejercicios · plantilla intacta</p>
-      <details class="org-routine__detail"><summary>Ver detalle</summary>
-        <ul class="org-exercise-list">${exercises}</ul>
-      </details>
-    </article>`;
-}
-
 function effectiveLine(state, id, day) {
   const item = resolveExercise(state, id, day);
   const display = item.status === "substitute" ? item.substitute.name : item.name;
@@ -64,14 +43,40 @@ function effectiveCard(state, day) {
     </article>`;
 }
 
+const PROGRAMS = [
+  { id: "full", name: "Cuerpo completo", days: [
+    ["Cuerpo completo A", "dumbbell-floor-press", "dumbbell-split-squat", "pull-ups"],
+    ["Cuerpo completo B", "push-ups", "reverse-lunge", "glute-bridge"],
+    ["Cuerpo completo C", "dips", "pull-ups", "dumbbell-split-squat"],
+  ] },
+  { id: "split", name: "Tren superior e inferior", days: [
+    ["Tren superior", "dumbbell-floor-press", "pull-ups", "dips"],
+    ["Tren inferior", "dumbbell-split-squat", "glute-bridge"],
+    ["Cuerpo completo", "dumbbell-floor-press", "pull-ups", "dumbbell-split-squat"],
+  ] },
+  { id: "bodyweight", name: "Peso corporal", days: [
+    ["Empuje y pierna", "push-ups", "reverse-lunge"],
+    ["Pierna y glúteos", "glute-bridge", "reverse-lunge"],
+    ["Cuerpo completo", "push-ups", "reverse-lunge", "glute-bridge"],
+  ] },
+];
+
+function programCard(state, program, editable) {
+  return `<article class="org-routine">
+    <h3>${esc(program.name)}</h3>
+    <p class="org-routine__meta">${program.days.length} días por semana</p>
+    <details><summary>Ver ejercicios</summary><ul>${program.days.map(([title, ...ids]) =>
+      `<li><strong>${esc(title)}</strong> · ${ids.map((id) => esc(state.exercises[id]?.name ?? id)).join(" · ")}</li>`
+    ).join("")}</ul></details>
+    <button type="button" class="org-pill" data-action="apply-program" data-program="${program.id}" ${editable ? "" : "disabled"}>Usar plantilla</button>
+  </article>`;
+}
+
 export function render(root, { state, navigate, update } = {}) {
   const ui = ui1(state);
   const origin = ui.routineOrigin ?? "Plantilla";
-  const counts = new Map();
-  for (const day of state.week) counts.set(day.title, (counts.get(day.title) ?? 0) + 1);
-  const templateDays = state.week
-    .map((day) => templateCard(state, day, counts.get(day.title) ?? 1))
-    .join("");
+  const editable = state.session.status === "planned" && state.session.recorded.length === 0;
+  const templateDays = PROGRAMS.map((program) => programCard(state, program, editable)).join("");
   const effectiveDays = state.week.map((day) => effectiveCard(state, day)).join("");
 
   root.innerHTML = `<div class="org-view org-rutinas">
@@ -111,8 +116,22 @@ export function render(root, { state, navigate, update } = {}) {
   </div>`;
 
   root.onclick = (event) => {
-    const button = event.target.closest('[data-action="equipment"]');
-    if (button && root.contains(button) && navigate) navigate("equipo");
+    const button = event.target.closest("[data-action]");
+    if (!button || !root.contains(button)) return;
+    if (button.dataset.action === "equipment" && navigate) navigate("equipo");
+    if (button.dataset.action === "apply-program" && editable && update) {
+      const program = PROGRAMS.find((item) => item.id === button.dataset.program);
+      if (!program) return;
+      update((draft) => {
+        draft.week = draft.week.map((day, index) => {
+          const plan = program.days[index];
+          return plan ? { ...day, title: plan[0], exerciseIds: plan.slice(1) } : day;
+        });
+        ui1(draft).routineOrigin = "Plantilla";
+        draft.session.exerciseId = draft.week[0].exerciseIds[0];
+        draft.session.suggestionMeta = null;
+      });
+    }
   };
 
   root.onchange = (event) => {

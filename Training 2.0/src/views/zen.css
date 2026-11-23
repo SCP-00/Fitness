@@ -89,44 +89,44 @@
   background: var(--canvas);
 }
 
-.zen-active .session-row {
+.zen-active-row .session-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: .8rem;
 }
 
-.zen-active .set-index,
-.zen-active .set-previous,
-.zen-active .set-effort,
-.zen-active .set-actions {
+.zen-active-row .set-index,
+.zen-active-row .set-previous,
+.zen-active-row .set-effort,
+.zen-active-row .set-actions {
   grid-column: 1 / -1;
 }
 
-.zen-active .set-index {
+.zen-active-row .set-index {
   font-size: 1.5rem;
   font-weight: 800;
 }
 
-.zen-active .set-previous {
+.zen-active-row .set-previous {
   margin-block-end: .2rem;
 }
 
-.zen-active .numeric-input {
+.zen-active-row .numeric-input {
   min-height: 3.25rem;
   font-size: 1.15rem;
 }
 
-.zen-active .effort-selector {
+.zen-active-row .effort-selector {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.zen-active .effort-option {
+.zen-active-row .effort-option {
   min-height: 3rem;
   font-size: .75rem;
 }
 
-.zen-active .set-actions .action {
+.zen-active-row .set-actions .action {
   min-height: 3rem;
   flex: 1 1 9rem;
   font-size: .9375rem;
@@ -160,15 +160,15 @@
 }
 
 @media (max-width: 700px) {
-  .zen-active .effort-selector {
+  .zen-active-row .effort-selector {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .zen-active .numeric-input {
+  .zen-active-row .numeric-input {
     font-size: 1rem;
   }
 
-  .zen-active .set-actions .action {
+  .zen-active-row .set-actions .action {
     flex-basis: 100%;
   }
 }
@@ -214,4 +214,27 @@
 
 .zen-shell[data-mode="unilateral"] .side-actions .action {
   min-height: 3rem;
+}
+
+
+.zen-shell { width: min(100%, 1320px); }
+.zen-layout { display: grid; gap: .875rem; align-items: start; }
+.zen-stage, .zen-recommendations { min-width: 0; }
+@media (min-width: 1001px) {
+  .zen-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
+  .zen-recommendations { position: sticky; top: 1rem; }
+}
+
+@media (min-width: 1001px) {
+  .zen-header { margin-block-end: .75rem; }
+  .zen-header .announcement:empty { min-height: 0; }
+  .zen-stage { gap: .65rem; }
+  .zen-active-row .zen-row:not(.unilateral-row) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .5rem .75rem;
+  }
+  .zen-active-row .zen-row:not(.unilateral-row) .set-field { grid-column: auto; }
+  .zen-active-row .zen-row .effort-selector { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .zen-active-row .zen-row .numeric-input { min-height: 44px; }
 }

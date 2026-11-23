@@ -1,3 +1,4 @@
+import { compareSides } from "../domain/unilateral.mjs";
 import {
   button,
   el,
@@ -162,7 +163,7 @@ function unilateralReadingValue(row) {
   if (!row) return "Sin registro";
   if (row.status === "omitted") return "Omitido · sin registro";
   if (row.criterion === "endurance") return `${fmt(row.amount)} s · resistencia`;
-  return `${fmt(row.weightKg)} kg · ${fmt(row.amount)} rep`;
+  return `${row.weightKg == null ? "Peso corporal" : fmt(row.weightKg) + " kg"} · ${fmt(row.amount)} rep`;
 }
 
 function unilateralReading(state, ctx, row, label) {
@@ -176,7 +177,7 @@ function unilateralReading(state, ctx, row, label) {
       "p",
       "u-note",
       row
-        ? `${exerciseLabel(state, row.exerciseId)} · ${row.variant} · criterio: ${row.criterionLabel} · fecha: ${shortDate(row.day)} · esfuerzo: ${effort} · técnica: ${row.technique} · equipo: ${row.equipment} · ${row.context} · origen ${row.id}`
+        ? `${exerciseLabel(state, row.exerciseId)} · ${row.variant} · criterio: ${row.criterionLabel} · fecha: ${shortDate(row.day)} · esfuerzo: ${effort} · técnica: ${row.technique ?? "sin declarar"} · equipo: ${row.equipment ?? "sin declarar"} · ${row.context} · origen ${row.id}`
         : "Sin registro de origen.",
     ),
   );
@@ -194,10 +195,31 @@ function unilateralReading(state, ctx, row, label) {
 
 function unilateralCard(state, ctx) {
   const caseId = trackingUI(state).unilateral?.caseId ?? "off";
-  const rows = unilateralRows(state);
-  const comparison = compareUnilateral(rows);
+  const available = unilateralRows(state);
+  const newest = available.filter((row) => row.recordedAt)
+    .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt))[0];
+  const rows = newest
+    ? available.filter((row) => row.roundId === newest.roundId)
+    : available;
+  let comparison = compareUnilateral(rows);
+  if (newest) {
+    const source = compareSides({
+      exercise: {
+        id: newest.exerciseId, name: exerciseLabel(state, newest.exerciseId),
+        mode: "per-side", measure: newest.amountUnit === "s" ? "seconds" : "reps",
+      },
+      round: { round: newest.round, sides: Object.fromEntries(rows.map((row) => [row.side, row])) },
+    });
+    comparison = {
+      ...comparison,
+      comparable: source.comparable,
+      reason: source.reason,
+      result: source.summary,
+      delta: source.difference ? `${fmt(source.difference.value)} ${source.difference.unit}` : "",
+    };
+  }
   const card = el("section", "st-card u-compare-card");
-  card.dataset.unilateralComparison = caseId;
+  card.dataset.unilateralComparison = newest ? "recorded" : caseId;
   card.append(
     el("span", "st-pill st-pill-source", "Seguimiento unilateral · una sola ronda"),
     el("h2", "st-card-title", "Comparación entre lados"),
@@ -212,7 +234,7 @@ function unilateralCard(state, ctx) {
       el(
         "p",
         "u-note",
-        "Sin caso unilateral cargado. El radar de metas y el índice global se mantienen como en la ronda 2.",
+        "Cuando registres una ronda por lado, verás aquí la comparación.",
       ),
     );
     return card;

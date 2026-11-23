@@ -128,13 +128,53 @@ export function trackingUI(state) {
   return ui;
 }
 
-/** Synthetic pairs are exposed to tracking views without touching the shared log. */
+/** The same side records that Entrenar and ZEN wrote into the current session. */
+export function recordedUnilateralRows(state) {
+  const unilateral = state.session?.unilateral;
+  if (!unilateral) return [];
+  const records = new Map(unilateral.records.map((entry) => [entry.key, entry]));
+  return Object.values(unilateral.rounds).flatMap((round) => {
+    const rows = Object.entries(round.sides)
+      .filter(([, side]) => side.status === "recorded" || side.status === "skipped");
+    if (rows.every(([, side]) => side.status !== "recorded")) return [];
+    return rows.flatMap(([side, status]) => {
+      const record = records.get(status.recordKey);
+      if (!record && status.status === "recorded") return [];
+      const seconds = state.exercises[round.exerciseId]?.amountKind === "seconds";
+      return [{
+        id: record?.key ?? `${round.key}|${side}`,
+        roundId: round.key,
+        round: round.round,
+        day: state.today,
+        exerciseId: round.exerciseId,
+        variant: round.variant,
+        side,
+        amount: record?.amount ?? null,
+        amountUnit: seconds ? "s" : "reps",
+        reps: seconds ? null : (record?.amount ?? null),
+        seconds: seconds ? (record?.amount ?? null) : null,
+        weightKg: record?.weightKg ?? null,
+        effort: record?.effort ?? null,
+        status: record ? "recorded" : "omitted",
+        criterion: seconds ? "endurance" : "load",
+        criterionLabel: seconds ? "resistencia" : "rendimiento",
+        technique: record?.technique ?? null,
+        equipment: record?.equipment ?? null,
+        context: "Sesión registrada",
+        source: "state.session.unilateral",
+        recordedAt: record?.recordedAt ?? "",
+      }];
+    });
+  });
+}
+
 export function unilateralRows(state) {
+  const real = recordedUnilateralRows(state);
   const caseId = trackingUI(state).unilateral?.caseId ?? "off";
-  const rows = unilateralFixtures[caseId] ?? [];
-  return rows
+  if (caseId === "off") return real;
+  return [...real, ...(unilateralFixtures[caseId] ?? [])
     .map((row) => ({ ...row, source: "trackingUI.unilateral.fixture" }))
-    .sort((a, b) => sideRank(a) - sideRank(b));
+    .sort((a, b) => sideRank(a) - sideRank(b))];
 }
 
 export function el(tag, className, ...children) {

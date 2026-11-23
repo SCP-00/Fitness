@@ -5,6 +5,16 @@ export function createDemoState() {
     profileId: "home",
     temporaryProfile: null,
     pendingEquipment: null,
+    gearCatalog: {
+      barbell: { name: "Barra olímpica" },
+      plates: { name: "Discos" },
+      bench: { name: "Banco ajustable" },
+      rack: { name: "Rack de sentadillas" },
+      cables: { name: "Polea" },
+      "leg-press": { name: "Prensa de piernas" },
+      "lat-pulldown": { name: "Jalón al pecho" },
+      "leg-extension": { name: "Extensión de piernas" },
+    },
     profiles: {
       home: { name: "Casa", gear: ["dumbbells", "dip-bars", "pull-up-bar"] },
       away: { name: "Fuera de casa", gear: ["jump-rope"] },
