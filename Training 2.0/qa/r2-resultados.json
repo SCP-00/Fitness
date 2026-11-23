@@ -1,0 +1,82 @@
+{
+  "base": "http://127.0.0.1:5282/qa/r2-preview.html#entrenar",
+  "browser": "OpenCode browser relay (Chromium). Playwright no instalado en el worktree.",
+  "checks": [
+    { "label": "tabla con 3 filas, sin tarjeta de vista previa separada", "ok": true },
+    { "label": "selector de esfuerzo con teclado y tacto; ausente = desconocido", "ok": true },
+    { "label": "25 kg × 15 guardado; sugerencia 27 kg del motor con source=engine, rule=raise-top, step=2, cap=30", "ok": true },
+    { "label": "chip y aviso de recálculo sobre el input real; corrección manual preservada y reaplicable", "ok": true },
+    { "label": "corregir una fila registrada no crea otra serie", "ok": true },
+    { "label": "omitir y recuperar conserva registro y estado", "ok": true },
+    { "label": "acción manual inmediata; propuesta del motor con impacto temporal y rechazo", "ok": true },
+    { "label": "ZEN conserva borrador, IDs, progreso y temporizador; salir vuelve a la fila siguiente", "ok": true },
+    { "label": "esfuerzo D alimenta descanso demo 105 s etiquetado", "ok": true },
+    { "label": "esfuerzo F 27.5×13 baja a 24 kg con el paso de equipo; corregir y deshacer sin duplicar", "ok": true },
+    { "label": "aviso de equipo con ejercicio incompatible; se cierra al finalizar sin tocar series", "ok": true },
+    { "label": "mapa propio con 14 regiones y leyenda de categorías; sin porcentajes inventados", "ok": true },
+    { "label": "orden móvil registro → descanso → ilustración", "ok": true },
+    { "label": "sin errores de página (TypeError) en el recorrido", "ok": true }
+  ],
+  "viewports": [
+    {
+      "viewport": "1868x939",
+      "metrics": {
+        "inicial": { "scroll": 1853, "inner": 1868, "widest": 1563 },
+        "sugerencia": { "scroll": 1853, "inner": 1868, "widest": 1563 },
+        "zen": { "scroll": 1853, "inner": 1868, "widest": 1383 },
+        "equipo": { "scroll": 1853, "inner": 1868, "widest": 1563 }
+      },
+      "captures": [
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-1868x939-inicial.png",
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-1868x939-sugerencia-en-fila.png",
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-1868x939-zen-fila-en-edicion.png",
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-1868x939-sustituciones-pendientes.png"
+      ]
+    },
+    {
+      "viewport": "1280x720",
+      "metrics": {
+        "inicial": { "scroll": 1265, "inner": 1280, "widest": 1233 },
+        "sugerencia": { "scroll": 1265, "inner": 1280, "widest": 1233 },
+        "zen": { "scroll": 1265, "inner": 1280, "widest": 1089 },
+        "equipo": { "scroll": 1265, "inner": 1280, "widest": 1233 }
+      },
+      "captures": [
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-1280x720-inicial.png",
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-1280x720-sugerencia-en-fila.png",
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-1280x720-zen-fila-en-edicion.png",
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-1280x720-sustituciones-pendientes.png"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "metrics": {
+        "inicial": { "scroll": 390, "inner": 390, "widest": 378 },
+        "sugerencia": { "scroll": 390, "inner": 390, "widest": 378 },
+        "zen": { "scroll": 390, "inner": 390, "widest": 378 },
+        "equipo": { "scroll": 390, "inner": 390, "widest": 378 }
+      },
+      "captures": [
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-390x844-inicial.png",
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-390x844-sugerencia-en-fila.png",
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-390x844-zen-fila-en-edicion.png",
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-390x844-sustituciones-pendientes.png"
+      ]
+    },
+    {
+      "viewport": "320x844",
+      "metrics": {
+        "inicial": { "scroll": 320, "inner": 320, "widest": 308 },
+        "sugerencia": { "scroll": 320, "inner": 320, "widest": 308 },
+        "zen": { "scroll": 320, "inner": 320, "widest": 308 },
+        "equipo": { "scroll": 320, "inner": 320, "widest": 308 }
+      },
+      "captures": [
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-320x844-inicial.png",
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-320x844-sugerencia-en-fila.png",
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-320x844-zen-fila-en-edicion.png",
+        "C:/Users/andyh/Documents/Projects/FreeBody/worktrees/training-2-r2-sesion/Training 2.0/qa/r2-entrenar-320x844-sustituciones-pendientes.png"
+      ]
+    }
+  ]
+}

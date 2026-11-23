@@ -1,0 +1,174 @@
+/* Estilos de la ruta ZEN. Sol debe cargar este archivo además de entrenar.css. */
+
+.zen-shell {
+  width: min(100%, 720px);
+}
+
+.zen-header {
+  text-align: center;
+  justify-items: center;
+}
+
+.zen-header .header-actions {
+  justify-content: center;
+}
+
+.zen-stage {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(.9rem, 2.4vw, 1.6rem);
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  background: linear-gradient(180deg, rgba(245, 161, 107, .05), transparent 22rem), var(--panel);
+}
+
+.zen-eyebrow {
+  margin: 0;
+  color: var(--copper);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.zen-exercise {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2.35rem);
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.zen-set-counter {
+  margin: -.45rem 0 0;
+  color: var(--muted);
+  font-size: .875rem;
+  text-align: center;
+}
+
+.zen-sequence {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem;
+}
+
+.zen-sequence-chip {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.zen-sequence-chip[data-state="active"] {
+  border-color: var(--copper);
+  background: var(--copper);
+  color: var(--accent-ink);
+}
+
+.zen-sequence-chip[data-state="recorded"] {
+  border-color: var(--positive);
+  color: var(--positive);
+}
+
+.zen-sequence-chip[data-state="skipped"] {
+  text-decoration: line-through;
+}
+
+.zen-active-row {
+  min-width: 0;
+  padding: clamp(.75rem, 2vw, 1.2rem);
+  border: 1px solid var(--copper);
+  border-radius: .85rem;
+  background: var(--canvas);
+}
+
+.zen-active .session-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: .8rem;
+}
+
+.zen-active .set-index,
+.zen-active .set-previous,
+.zen-active .set-effort,
+.zen-active .set-actions {
+  grid-column: 1 / -1;
+}
+
+.zen-active .set-index {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.zen-active .set-previous {
+  margin-block-end: .2rem;
+}
+
+.zen-active .numeric-input {
+  min-height: 3.25rem;
+  font-size: 1.15rem;
+}
+
+.zen-active .effort-selector {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.zen-active .effort-option {
+  min-height: 3rem;
+  font-size: .75rem;
+}
+
+.zen-active .set-actions .action {
+  min-height: 3rem;
+  flex: 1 1 9rem;
+  font-size: .9375rem;
+}
+
+.zen-stage .rest-card {
+  background: var(--canvas);
+}
+
+.zen-technique {
+  border-top: 1px solid var(--edge);
+  padding-block-start: .7rem;
+}
+
+.zen-technique summary {
+  min-height: 2.75rem;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.zen-technique .technique-card {
+  margin-block-start: .6rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.zen-technique .technique-card h2 {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .zen-active .effort-selector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .zen-active .numeric-input {
+    font-size: 1rem;
+  }
+
+  .zen-active .set-actions .action {
+    flex-basis: 100%;
+  }
+}
