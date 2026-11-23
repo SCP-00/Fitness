@@ -1,0 +1,331 @@
+{
+  "baseUrl": "http://127.0.0.1:5273/",
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "viewports": [
+    {
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "historial sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "historial lista compartida",
+          "ok": true,
+          "detail": "menos de dos series"
+        },
+        {
+          "name": "detalle identifica la serie de origen",
+          "ok": true,
+          "detail": "sin id de origen"
+        },
+        {
+          "name": "detalle conserva ejercicio y periodo",
+          "ok": true,
+          "detail": "filtros perdidos"
+        },
+        {
+          "name": "detalle sin desborde",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "volver conserva filtros",
+          "ok": true,
+          "detail": "[\"dumbbell-floor-press\",\"all\"]"
+        },
+        {
+          "name": "progreso 17,5 → 20 kg con 10 repeticiones",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nProgreso\n\nComparación de carga por mancuerna con fechas, repeticiones y enlace a la serie de origen.\n\nEjercicio\nTodos los ejercicios\nPress de suelo con mancuernas\nPerio"
+        },
+        {
+          "name": "progreso con fechas y origen",
+          "ok": true,
+          "detail": "faltan fechas o enlaces"
+        },
+        {
+          "name": "progreso sin desborde",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "enlace de origen abre historial",
+          "ok": true,
+          "detail": "hash no cambió"
+        },
+        {
+          "name": "comparación conservada al volver",
+          "ok": true,
+          "detail": "comparación perdida"
+        },
+        {
+          "name": "estado vacío sin curva de ceros",
+          "ok": true,
+          "detail": "aparece una barra"
+        },
+        {
+          "name": "cuatro pestañas",
+          "ok": true,
+          "detail": "falta una pestaña"
+        },
+        {
+          "name": "guía de cintura revisada",
+          "ok": true,
+          "detail": "guía incompleta"
+        },
+        {
+          "name": "valor editable precargado",
+          "ok": true,
+          "detail": "valor=84,5"
+        },
+        {
+          "name": "comparación 86 → 84,5 con unidad y método",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nAntropometría\n\nCuatro familias desde esta ronda. Solo la guía revisada de cintura muestra un recorrido completo.\n\nPerímetros\nPliegues\nAnchuras\nComposición\nZona de la medición\n\nSelección equivalente por lista:"
+        },
+        {
+          "name": "antropometría sin desborde",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "pliegues marcado pendiente",
+          "ok": true,
+          "detail": "sin aviso pendiente"
+        },
+        {
+          "name": "unidades de demo",
+          "ok": true,
+          "detail": "sin selector de unidades"
+        },
+        {
+          "name": "cambio de unidades sin mutar datos",
+          "ok": true,
+          "detail": "unidad activa=lb · in"
+        },
+        {
+          "name": "coach opcional y sin modelo",
+          "ok": true,
+          "detail": "coach no presentado como opcional"
+        },
+        {
+          "name": "navegación inicio sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=390"
+        },
+        {
+          "name": "navegación entrenar sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=390"
+        },
+        {
+          "name": "navegación rutinas sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=390"
+        },
+        {
+          "name": "navegación equipo sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=390"
+        },
+        {
+          "name": "navegación historial sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=390"
+        },
+        {
+          "name": "navegación progreso sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=375"
+        },
+        {
+          "name": "navegación medidas sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=390"
+        },
+        {
+          "name": "navegación ajustes sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=390"
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\historial-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\historial-detalle-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\progreso-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\progreso-vacio-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\medidas-cintura-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\medidas-pendiente-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\ajustes-390x844.png"
+      ]
+    },
+    {
+      "viewport": "1440x900",
+      "checks": [
+        {
+          "name": "historial sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "historial lista compartida",
+          "ok": true,
+          "detail": "menos de dos series"
+        },
+        {
+          "name": "detalle identifica la serie de origen",
+          "ok": true,
+          "detail": "sin id de origen"
+        },
+        {
+          "name": "detalle conserva ejercicio y periodo",
+          "ok": true,
+          "detail": "filtros perdidos"
+        },
+        {
+          "name": "detalle sin desborde",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "volver conserva filtros",
+          "ok": true,
+          "detail": "[\"dumbbell-floor-press\",\"all\"]"
+        },
+        {
+          "name": "progreso 17,5 → 20 kg con 10 repeticiones",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nProgreso\n\nComparación de carga por mancuerna con fechas, repeticiones y enlace a la serie de origen.\n\nEjercicio\nTodos los ejercic"
+        },
+        {
+          "name": "progreso con fechas y origen",
+          "ok": true,
+          "detail": "faltan fechas o enlaces"
+        },
+        {
+          "name": "progreso sin desborde",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "enlace de origen abre historial",
+          "ok": true,
+          "detail": "hash no cambió"
+        },
+        {
+          "name": "comparación conservada al volver",
+          "ok": true,
+          "detail": "comparación perdida"
+        },
+        {
+          "name": "estado vacío sin curva de ceros",
+          "ok": true,
+          "detail": "aparece una barra"
+        },
+        {
+          "name": "cuatro pestañas",
+          "ok": true,
+          "detail": "falta una pestaña"
+        },
+        {
+          "name": "guía de cintura revisada",
+          "ok": true,
+          "detail": "guía incompleta"
+        },
+        {
+          "name": "valor editable precargado",
+          "ok": true,
+          "detail": "valor=84,5"
+        },
+        {
+          "name": "comparación 86 → 84,5 con unidad y método",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nAntropometría\n\nCuatro familias desde esta ronda. Solo la guía revisada de cintura muestra un recorrido completo.\n\nPerímetros\nPliegues\nAnchuras\nComposición\nZona de la med"
+        },
+        {
+          "name": "antropometría sin desborde",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "pliegues marcado pendiente",
+          "ok": true,
+          "detail": "sin aviso pendiente"
+        },
+        {
+          "name": "unidades de demo",
+          "ok": true,
+          "detail": "sin selector de unidades"
+        },
+        {
+          "name": "cambio de unidades sin mutar datos",
+          "ok": true,
+          "detail": "unidad activa=lb · in"
+        },
+        {
+          "name": "coach opcional y sin modelo",
+          "ok": true,
+          "detail": "coach no presentado como opcional"
+        },
+        {
+          "name": "navegación inicio sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=1440"
+        },
+        {
+          "name": "navegación entrenar sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=1440"
+        },
+        {
+          "name": "navegación rutinas sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=1440"
+        },
+        {
+          "name": "navegación equipo sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=1440"
+        },
+        {
+          "name": "navegación historial sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=1440"
+        },
+        {
+          "name": "navegación progreso sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=1440"
+        },
+        {
+          "name": "navegación medidas sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=1440"
+        },
+        {
+          "name": "navegación ajustes sin desborde",
+          "ok": true,
+          "detail": "overflow=0px, clientWidth=1440"
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\historial-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\historial-detalle-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\progreso-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\progreso-vacio-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\medidas-cintura-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\medidas-pendiente-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-ui-seguimiento\\Training 2.0\\qa\\ajustes-1440x900.png"
+      ]
+    }
+  ],
+  "consoleErrors": [],
+  "ignoredConsoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:5273/favicon.ico)"
+  ],
+  "consoleErrorsOk": true
+}
