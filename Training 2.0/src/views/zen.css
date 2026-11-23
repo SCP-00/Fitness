@@ -172,3 +172,5 @@
     flex-basis: 100%;
   }
 }
+
+.zen-row .zen-field-caption { display: block; color: var(--muted); font-size: .8125rem; font-weight: 650; }

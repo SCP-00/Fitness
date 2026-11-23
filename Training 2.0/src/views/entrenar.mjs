@@ -13,7 +13,7 @@ import {
 } from "../domain/next-set.ts";
 
 /** Event emitted by UI1 when the effective equipment changes. */
-export const SESSION_EVENT = "training:equipment-changed";
+export const SESSION_EVENT = "training2:equipmentchange";
 
 /** Demo catalogue contract, overridable per exercise by Sol. */
 export const TARGET_REPS = Object.freeze({ min: 8, max: 12 });
@@ -628,6 +628,9 @@ function inputWithSuggestion(number, field, values, context, config) {
   const { key, label, unit, fallback, changed, chipText, testid } = config;
   const cell = element("div", "set-cell set-field");
   cell.dataset.col = field;
+  const caption = element("span", "zen-field-caption", { weight: "Carga (kg)", reps: "Reps", rest: "Descanso (s)" }[field]);
+  caption.setAttribute("aria-hidden", "true");
+  cell.append(caption);
   const isNext = Boolean(config.isNext);
   const meta = context.state.session.suggestionMeta;
   const draft = drafts.get(number);
@@ -1235,7 +1238,9 @@ export function installSessionEvents(context) {
 export function buildEquipmentNotice(context) {
   const { state, update, root } = context;
   const session = state.session;
-  const fromState = normalizeEquipmentNotice(state.pendingEquipment ?? state.equipmentChange, state);
+  const change = state.lastEquipmentChange ?? state.equipmentChange;
+  const fromState = normalizeEquipmentNotice(change, state);
+  if (change?.scope === "cancel") session.equipmentNotice = null;
   if (fromState && session.substitutionClosedFor !== fromState.revision) session.equipmentNotice = fromState;
   const notice = session.equipmentNotice;
   if (!notice || session.status === "finished" || session.substitutionClosedFor === notice.revision) return null;
@@ -1275,6 +1280,7 @@ export function buildEquipmentNotice(context) {
     update((draftState) => {
       draftState.session.status = "finished";
       draftState.session.substitutionClosedFor = notice.revision;
+      draftState.session.equipmentRevision = notice.revision;
       draftState.session.finishedAt = new Date().toISOString();
       ui.announce = `Sesión cerrada con la revisión ${notice.revision}. El aviso queda cerrado; las series no se han tocado.`;
     });
@@ -1316,6 +1322,7 @@ export function buildHeader(context, { zen = false } = {}) {
     if (zen) {
       ui.returnFocus = `weight-${nextPendingNumber(session) ?? Math.max(1, recordedThrough(session))}`;
     } else {
+      ui.enteringZen = true;
       ui.returnFocus = `weight-${nextPendingNumber(session) ?? 1}`;
     }
     navigate(zen ? "entrenar" : "zen");
@@ -1350,7 +1357,11 @@ export function finalizeRender(shell, context, { zen = false } = {}) {
   if (ui.returnFocus) {
     const target = shell.querySelector(`[data-focus="${ui.returnFocus}"]`);
     if (target) {
-      target.scrollIntoView({ block: "center", inline: "nearest" });
+      if (zen && ui.enteringZen) window.scrollTo(0, 0);
+      const bounds = target.getBoundingClientRect();
+      if (!zen || !ui.enteringZen || bounds.bottom > window.innerHeight) {
+        target.scrollIntoView({ block: "center", inline: "nearest" });
+      }
       focusNode(target);
     }
     ui.returnFocus = null;
@@ -1359,6 +1370,7 @@ export function finalizeRender(shell, context, { zen = false } = {}) {
     focusNode(target ?? shell.querySelector('[data-focus="add-series"]'));
   }
   ui.focusAfterRender = null;
+  ui.enteringZen = false;
   if (zen) shell.dataset.view = "zen";
 }
 

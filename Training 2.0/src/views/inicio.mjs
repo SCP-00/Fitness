@@ -306,7 +306,7 @@ export function render(root, { state, navigate, update } = {}) {
           ${evolutionBody(state)}
         </section>
 
-        <section class="org-card org-mini org-streak" aria-labelledby="org-streak-title">
+        <section class="org-card org-mini" aria-labelledby="org-streak-title">
           <div class="org-card-top">
             <p class="org-eyebrow">Racha</p>
             <span class="org-chip">Futuro = plan</span>

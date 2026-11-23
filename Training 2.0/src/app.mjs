@@ -10,6 +10,7 @@ const routes = {
   "medidas": "Antropometría",
   "ajustes": "Ajustes"
 };
+const internalRoutes = new Set(["zen"]);
 const state = createDemoState();
 const screenRoot = document.querySelector("#screen");
 const navigation = document.querySelector("#navigation");
@@ -34,16 +35,16 @@ more.addEventListener("click", (event) => {
 });
 
 function navigate(id) {
-  if (Object.hasOwn(routes, id)) location.hash = id;
+  if ((Object.hasOwn(routes, id) || internalRoutes.has(id))) location.hash = id;
 }
 
 let renderVersion = 0;
 async function render() {
   const version = ++renderVersion;
   const requested = location.hash.slice(1);
-  const screen = Object.hasOwn(routes, requested) ? requested : "inicio";
+  const screen = (Object.hasOwn(routes, requested) || internalRoutes.has(requested)) ? requested : "inicio";
   for (const link of navigation.querySelectorAll("a")) {
-    if (link.hash === "#" + screen) link.setAttribute("aria-current", "page");
+    if (link.hash === "#" + (screen === "zen" ? "entrenar" : screen)) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   const view = await import("./views/" + screen + ".mjs");

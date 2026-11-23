@@ -1,4 +1,4 @@
-import { DEMO_SUBSTITUTES } from "../domain/plan-equipment.mjs";
+import { DEMO_SUBSTITUTES, equipmentRevision } from "../domain/plan-equipment.mjs";
 
 const GEAR_NAMES = {
   dumbbells: "mancuernas",
@@ -216,17 +216,25 @@ export function resolveExercise(state, exerciseId, day = state.today) {
 
 /** Custom event for UI2. No session/week card is duplicated here. */
 export function announceGearChange(state, change) {
-  const revision = (state.equipmentRevision ?? 0) + 1;
+  const gear = effectiveGear(state, state.today);
+  const profileId = effectiveProfileId(state, state.today);
+  const revision = equipmentRevision({ gear, profileId });
   state.equipmentRevision = revision;
+  const exerciseIds = state.week.find((entry) => entry.day === state.today)?.exerciseIds ?? [];
+  const unavailable = exerciseIds
+    .map((id) => resolveExercise(state, id))
+    .filter((entry) => entry.status !== "ready");
   const detail = {
     revision,
     today: state.today,
+    appliedOn: state.today,
     source: change.source,
     scope: change.scope,
     gearId: change.gearId ?? null,
-    gear: effectiveGear(state, state.today),
+    gear,
     baseGear: baseGear(state),
-    profileId: baseProfileId(state),
+    profileId,
+    unavailable,
   };
   state.lastEquipmentChange = detail;
   if (typeof window !== "undefined" && typeof window.CustomEvent === "function") {
