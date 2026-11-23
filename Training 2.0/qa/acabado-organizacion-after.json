@@ -1,0 +1,2248 @@
+{
+  "mode": "after",
+  "base": "http://127.0.0.1:5301/",
+  "generatedAt": "2026-11-23T19:47:20.205Z",
+  "viewports": {
+    "1440x900": {
+      "inicio": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 5,
+        "ctaBottom": 503,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 55
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 420
+          },
+          {
+            "cls": "org-minis",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      },
+      "rutinas": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      },
+      "equipo": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 6,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      },
+      "ajustes": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 982,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    "390x844": {
+      "inicio": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 402,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 67
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 647
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 233
+          },
+          {
+            "cls": "org-minis",
+            "height": 406
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 243
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 243
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 159
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 159
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      },
+      "rutinas": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1469,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      },
+      "equipo": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1068,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 6,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      },
+      "ajustes": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1533,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    "320x844": {
+      "inicio": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1044,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 446,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 67
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 861
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 284
+          },
+          {
+            "cls": "org-minis",
+            "height": 569
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 396
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 396
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 169
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 169
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      },
+      "rutinas": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1538,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      },
+      "equipo": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1166,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 6,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      },
+      "ajustes": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1610,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    "1280x720": {
+      "inicio": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "scrollHeight": 720,
+        "innerHeight": 720,
+        "blocks": 5,
+        "ctaBottom": 501,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 54
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 420
+          },
+          {
+            "cls": "org-minis",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    }
+  },
+  "checks": [
+    {
+      "label": "sin desborde horizontal · inicio · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 5,
+        "ctaBottom": 503,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 55
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 420
+          },
+          {
+            "cls": "org-minis",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "texto mínimo 14 px · inicio · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 5,
+        "ctaBottom": 503,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 55
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 420
+          },
+          {
+            "cls": "org-minis",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "cinco bloques · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 5,
+        "ctaBottom": 503,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 55
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 420
+          },
+          {
+            "cls": "org-minis",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "CTA dentro de la pantalla · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 5,
+        "ctaBottom": 503,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 55
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 420
+          },
+          {
+            "cls": "org-minis",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · rutinas · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "texto mínimo 14 px · rutinas · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · equipo · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 6,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "texto mínimo 14 px · equipo · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 6,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · ajustes · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 982,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "texto mínimo 14 px · ajustes · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 982,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · inicio · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 402,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 67
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 647
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 233
+          },
+          {
+            "cls": "org-minis",
+            "height": 406
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 243
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 243
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 159
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 159
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "texto mínimo 14 px · inicio · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 402,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 67
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 647
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 233
+          },
+          {
+            "cls": "org-minis",
+            "height": 406
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 243
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 243
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 159
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 159
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "cinco bloques · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 402,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 67
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 647
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 233
+          },
+          {
+            "cls": "org-minis",
+            "height": 406
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 243
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 243
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 159
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 159
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "CTA dentro de la pantalla · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 402,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 67
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 647
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 233
+          },
+          {
+            "cls": "org-minis",
+            "height": 406
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 243
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 243
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 159
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 159
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "Inicio sin scroll · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 402,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 67
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 647
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 233
+          },
+          {
+            "cls": "org-minis",
+            "height": 406
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 243
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 243
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 159
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 159
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · rutinas · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1469,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "texto mínimo 14 px · rutinas · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1469,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · equipo · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1068,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 6,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "texto mínimo 14 px · equipo · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1068,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 6,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · ajustes · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1533,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "texto mínimo 14 px · ajustes · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1533,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · inicio · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1044,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 446,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 67
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 861
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 284
+          },
+          {
+            "cls": "org-minis",
+            "height": 569
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 396
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 396
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 169
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 169
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "texto mínimo 14 px · inicio · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1044,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 446,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 67
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 861
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 284
+          },
+          {
+            "cls": "org-minis",
+            "height": 569
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 396
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 396
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 169
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 169
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "cinco bloques · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1044,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 446,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 67
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 861
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 284
+          },
+          {
+            "cls": "org-minis",
+            "height": 569
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 396
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 396
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 169
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 169
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "CTA dentro de la pantalla · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1044,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 446,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 67
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 861
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 284
+          },
+          {
+            "cls": "org-minis",
+            "height": 569
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 396
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 396
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 169
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 169
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · rutinas · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1538,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "texto mínimo 14 px · rutinas · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1538,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · equipo · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1166,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 6,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "texto mínimo 14 px · equipo · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1166,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 6,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · ajustes · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1610,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "texto mínimo 14 px · ajustes · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1610,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "sectionHeights": [],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · inicio · 1280x720",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "scrollHeight": 720,
+        "innerHeight": 720,
+        "blocks": 5,
+        "ctaBottom": 501,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 54
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 420
+          },
+          {
+            "cls": "org-minis",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "Inicio sin scroll · 1280x720",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "scrollHeight": 720,
+        "innerHeight": 720,
+        "blocks": 5,
+        "ctaBottom": 501,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 54
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 420
+          },
+          {
+            "cls": "org-minis",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "CTA principal dentro de la primera pantalla",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "scrollHeight": 720,
+        "innerHeight": 720,
+        "blocks": 5,
+        "ctaBottom": 501,
+        "gearImages": 3,
+        "catalogImages": 0,
+        "metric": "load",
+        "sectionHeights": [
+          {
+            "cls": "org-home__head",
+            "height": 54
+          },
+          {
+            "cls": "org-home__grid",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-hero",
+            "height": 420
+          },
+          {
+            "cls": "org-minis",
+            "height": 420
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-gear org-gear--chip",
+            "height": 40
+          },
+          {
+            "cls": "org-card org-mini org-record",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini org-evo",
+            "height": 206
+          },
+          {
+            "cls": "org-card org-mini",
+            "height": 206
+          }
+        ],
+        "smallestFont": 14,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "foco conservado al editar el nombre",
+      "ok": true,
+      "detail": "aj-name"
+    },
+    {
+      "label": "Ajustes agrupa Perfil, Preferencias y Coach",
+      "ok": true,
+      "detail": {
+        "profile": true,
+        "preferences": true,
+        "coach": true,
+        "units": true
+      }
+    },
+    {
+      "label": "Ajustes mantiene el control de unidades",
+      "ok": true,
+      "detail": {
+        "profile": true,
+        "preferences": true,
+        "coach": true,
+        "units": true
+      }
+    },
+    {
+      "label": "el nombre editado llega al saludo",
+      "ok": true,
+      "detail": "Hola, Ana"
+    },
+    {
+      "label": "Inicio muestra imagen por pieza",
+      "ok": true,
+      "detail": {
+        "gearImage": "./assets/equipment/pull-up-bar.svg",
+        "imageStatus": {
+          "complete": true,
+          "width": 150
+        }
+      }
+    },
+    {
+      "label": "desmarcar equipo en Inicio aplica solo al día",
+      "ok": true,
+      "detail": {
+        "pressed": "false",
+        "event": {
+          "revision": "eq1-7bbf53ae",
+          "today": "2026-11-23",
+          "appliedOn": "2026-11-23",
+          "source": "inicio",
+          "scope": "today",
+          "gearId": "pull-up-bar",
+          "gear": [
+            "dumbbells",
+            "dip-bars"
+          ],
+          "baseGear": [
+            "dumbbells",
+            "dip-bars",
+            "pull-up-bar"
+          ],
+          "profileId": "home",
+          "unavailable": [
+            {
+              "id": "pull-ups",
+              "name": "Dominadas",
+              "status": "unavailable",
+              "requiredGear": [
+                "pull-up-bar"
+              ],
+              "missingGear": [
+                "pull-up-bar"
+              ],
+              "gearLabel": "barra de dominadas",
+              "substitute": null,
+              "detail": "Falta barra de dominadas. Sin sustituto compatible en el catálogo de demo."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "el cambio de hoy se refleja en Rutinas",
+      "ok": true,
+      "detail": "lun 23\nSolo hoy\nTren superior\n\nEquipo efectivo: mancuernas · paralelas\n\nPress de suelo con mancuernas\nListo\nDominadas\nSin sustituto\nFondos en paralelas\nListo"
+    },
+    {
+      "label": "la evolución cambia sin aumentar la altura",
+      "ok": true,
+      "detail": {
+        "metricBefore": "load",
+        "metricAfter": "weight",
+        "heightBeforeEvo": 900,
+        "heightAfterEvo": 900
+      }
+    },
+    {
+      "label": "la rutina activa conserva sus acciones",
+      "ok": true,
+      "detail": {
+        "cards": 3,
+        "applyButtons": 3,
+        "equipmentLink": true,
+        "chip": "Plantilla"
+      }
+    },
+    {
+      "label": "aplicar Peso corporal cambia Inicio",
+      "ok": true,
+      "detail": "1\nFlexiones\nListo\n2\nZancada hacia atrás\nListo"
+    },
+    {
+      "label": "imagen local cargada · pesas · ./assets/equipment/barbell.svg",
+      "ok": true,
+      "detail": {
+        "src": "./assets/equipment/barbell.svg",
+        "complete": true,
+        "width": 150,
+        "alt": "Barra olímpica"
+      }
+    },
+    {
+      "label": "imagen local cargada · pesas · ./assets/equipment/plates.svg",
+      "ok": true,
+      "detail": {
+        "src": "./assets/equipment/plates.svg",
+        "complete": true,
+        "width": 150,
+        "alt": "Discos"
+      }
+    },
+    {
+      "label": "imagen local cargada · pesas · ./assets/equipment/dumbbells.svg",
+      "ok": true,
+      "detail": {
+        "src": "./assets/equipment/dumbbells.svg",
+        "complete": true,
+        "width": 150,
+        "alt": "mancuernas"
+      }
+    },
+    {
+      "label": "imagen local cargada · maquinas · ./assets/equipment/leg-extension.svg",
+      "ok": true,
+      "detail": {
+        "src": "./assets/equipment/leg-extension.svg",
+        "complete": true,
+        "width": 150,
+        "alt": "Extensión de piernas"
+      }
+    },
+    {
+      "label": "imagen local cargada · maquinas · ./assets/equipment/lat-pulldown.svg",
+      "ok": true,
+      "detail": {
+        "src": "./assets/equipment/lat-pulldown.svg",
+        "complete": true,
+        "width": 150,
+        "alt": "Jalón al pecho"
+      }
+    },
+    {
+      "label": "imagen local cargada · maquinas · ./assets/equipment/cables.svg",
+      "ok": true,
+      "detail": {
+        "src": "./assets/equipment/cables.svg",
+        "complete": true,
+        "width": 150,
+        "alt": "Polea"
+      }
+    },
+    {
+      "label": "imagen local cargada · maquinas · ./assets/equipment/leg-press.svg",
+      "ok": true,
+      "detail": {
+        "src": "./assets/equipment/leg-press.svg",
+        "complete": true,
+        "width": 150,
+        "alt": "Prensa de piernas"
+      }
+    },
+    {
+      "label": "imagen local cargada · maquinas · ./assets/equipment/bench.svg",
+      "ok": true,
+      "detail": {
+        "src": "./assets/equipment/bench.svg",
+        "complete": true,
+        "width": 150,
+        "alt": "Banco ajustable"
+      }
+    },
+    {
+      "label": "imagen local cargada · maquinas · ./assets/equipment/rack.svg",
+      "ok": true,
+      "detail": {
+        "src": "./assets/equipment/rack.svg",
+        "complete": true,
+        "width": 150,
+        "alt": "Rack de sentadillas"
+      }
+    },
+    {
+      "label": "imagen local cargada · accesorios · ./assets/equipment/pull-up-bar.svg",
+      "ok": true,
+      "detail": {
+        "src": "./assets/equipment/pull-up-bar.svg",
+        "complete": true,
+        "width": 150,
+        "alt": "barra de dominadas"
+      }
+    },
+    {
+      "label": "imagen local cargada · accesorios · ./assets/equipment/jump-rope.svg",
+      "ok": true,
+      "detail": {
+        "src": "./assets/equipment/jump-rope.svg",
+        "complete": true,
+        "width": 150,
+        "alt": "cuerda"
+      }
+    },
+    {
+      "label": "imagen local cargada · accesorios · ./assets/equipment/dip-bars.svg",
+      "ok": true,
+      "detail": {
+        "src": "./assets/equipment/dip-bars.svg",
+        "complete": true,
+        "width": 150,
+        "alt": "paralelas"
+      }
+    },
+    {
+      "label": "catálogo por categorías con ocho entradas de gimnasio",
+      "ok": true,
+      "detail": {
+        "pesas": {
+          "items": 2,
+          "images": [
+            {
+              "src": "./assets/equipment/barbell.svg",
+              "complete": true,
+              "width": 150,
+              "alt": "Barra olímpica"
+            },
+            {
+              "src": "./assets/equipment/plates.svg",
+              "complete": true,
+              "width": 150,
+              "alt": "Discos"
+            },
+            {
+              "src": "./assets/equipment/dumbbells.svg",
+              "complete": true,
+              "width": 150,
+              "alt": "mancuernas"
+            }
+          ]
+        },
+        "maquinas": {
+          "items": 6,
+          "images": [
+            {
+              "src": "./assets/equipment/leg-extension.svg",
+              "complete": true,
+              "width": 150,
+              "alt": "Extensión de piernas"
+            },
+            {
+              "src": "./assets/equipment/lat-pulldown.svg",
+              "complete": true,
+              "width": 150,
+              "alt": "Jalón al pecho"
+            },
+            {
+              "src": "./assets/equipment/cables.svg",
+              "complete": true,
+              "width": 150,
+              "alt": "Polea"
+            },
+            {
+              "src": "./assets/equipment/leg-press.svg",
+              "complete": true,
+              "width": 150,
+              "alt": "Prensa de piernas"
+            },
+            {
+              "src": "./assets/equipment/bench.svg",
+              "complete": true,
+              "width": 150,
+              "alt": "Banco ajustable"
+            },
+            {
+              "src": "./assets/equipment/rack.svg",
+              "complete": true,
+              "width": 150,
+              "alt": "Rack de sentadillas"
+            }
+          ]
+        },
+        "accesorios": {
+          "items": 0,
+          "images": [
+            {
+              "src": "./assets/equipment/pull-up-bar.svg",
+              "complete": true,
+              "width": 150,
+              "alt": "barra de dominadas"
+            },
+            {
+              "src": "./assets/equipment/jump-rope.svg",
+              "complete": true,
+              "width": 150,
+              "alt": "cuerda"
+            },
+            {
+              "src": "./assets/equipment/dip-bars.svg",
+              "complete": true,
+              "width": 150,
+              "alt": "paralelas"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Solo hoy no cambia el viernes",
+      "ok": true,
+      "detail": "vie 27\nPerfil base\nCuerpo completo\n\nEquipo efectivo: mancuernas · paralelas · barra de dominadas\n\nPress de suelo con mancuernas\nListo\nDominadas\nListo\nSentadilla dividida con mancuernas\nListo"
+    },
+    {
+      "label": "Solo hoy no toca la base",
+      "ok": true,
+      "detail": {
+        "revision": "eq1-c90af113",
+        "today": "2026-11-23",
+        "appliedOn": "2026-11-23",
+        "source": "equipo",
+        "scope": "today",
+        "gearId": null,
+        "gear": [
+          "dumbbells",
+          "dip-bars",
+          "pull-up-bar",
+          "cables"
+        ],
+        "baseGear": [
+          "dumbbells",
+          "dip-bars",
+          "pull-up-bar"
+        ],
+        "profileId": "home",
+        "unavailable": []
+      }
+    },
+    {
+      "label": "Solo hoy no cambia el historial",
+      "ok": true,
+      "detail": "historial tras Solo hoy"
+    },
+    {
+      "label": "Desde hoy cambia el viernes",
+      "ok": true,
+      "detail": "vie 27\nPerfil base\nCuerpo completo\n\nEquipo efectivo: mancuernas · paralelas · barra de dominadas · Jalón al pecho\n\nPress de suelo con mancuernas\nListo\nDominadas\nListo\nSentadilla dividida con mancuernas\nListo"
+    },
+    {
+      "label": "Desde hoy actualiza la base",
+      "ok": true,
+      "detail": {
+        "revision": "eq1-7e2fbf12",
+        "today": "2026-11-23",
+        "appliedOn": "2026-11-23",
+        "source": "equipo",
+        "scope": "from-today",
+        "gearId": null,
+        "gear": [
+          "dumbbells",
+          "dip-bars",
+          "pull-up-bar",
+          "lat-pulldown"
+        ],
+        "baseGear": [
+          "dumbbells",
+          "dip-bars",
+          "pull-up-bar",
+          "lat-pulldown"
+        ],
+        "profileId": "home",
+        "unavailable": []
+      }
+    },
+    {
+      "label": "Desde hoy no cambia el historial",
+      "ok": true,
+      "detail": "historial tras Desde hoy"
+    },
+    {
+      "label": "Cancelar restaura el inventario previo",
+      "ok": true,
+      "detail": {
+        "baseBeforeCancel": "Inventario base: Casa. Sin cambios temporales.",
+        "status": "Inventario base: Casa. Sin cambios temporales.",
+        "event": {
+          "revision": "eq1-7e2fbf12",
+          "today": "2026-11-23",
+          "appliedOn": "2026-11-23",
+          "source": "equipo",
+          "scope": "cancel",
+          "gearId": null,
+          "gear": [
+            "dumbbells",
+            "dip-bars",
+            "pull-up-bar",
+            "lat-pulldown"
+          ],
+          "baseGear": [
+            "dumbbells",
+            "dip-bars",
+            "pull-up-bar",
+            "lat-pulldown"
+          ],
+          "profileId": "home",
+          "unavailable": []
+        },
+        "draftHidden": true
+      }
+    }
+  ],
+  "errors": [
+    "inicio: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "screenshots": [
+    "qa/acabado-organizacion/after-inicio-1440x900.png",
+    "qa/acabado-organizacion/after-rutinas-1440x900.png",
+    "qa/acabado-organizacion/after-equipo-1440x900.png",
+    "qa/acabado-organizacion/after-ajustes-1440x900.png",
+    "qa/acabado-organizacion/after-inicio-390x844.png",
+    "qa/acabado-organizacion/after-rutinas-390x844.png",
+    "qa/acabado-organizacion/after-equipo-390x844.png",
+    "qa/acabado-organizacion/after-ajustes-390x844.png",
+    "qa/acabado-organizacion/after-inicio-320x844.png",
+    "qa/acabado-organizacion/after-rutinas-320x844.png",
+    "qa/acabado-organizacion/after-equipo-320x844.png",
+    "qa/acabado-organizacion/after-ajustes-320x844.png",
+    "qa/acabado-organizacion/after-inicio-1280x720.png"
+  ],
+  "catalog": {
+    "categories": {
+      "pesas": {
+        "items": 2,
+        "images": [
+          {
+            "src": "./assets/equipment/barbell.svg",
+            "complete": true,
+            "width": 150,
+            "alt": "Barra olímpica"
+          },
+          {
+            "src": "./assets/equipment/plates.svg",
+            "complete": true,
+            "width": 150,
+            "alt": "Discos"
+          },
+          {
+            "src": "./assets/equipment/dumbbells.svg",
+            "complete": true,
+            "width": 150,
+            "alt": "mancuernas"
+          }
+        ]
+      },
+      "maquinas": {
+        "items": 6,
+        "images": [
+          {
+            "src": "./assets/equipment/leg-extension.svg",
+            "complete": true,
+            "width": 150,
+            "alt": "Extensión de piernas"
+          },
+          {
+            "src": "./assets/equipment/lat-pulldown.svg",
+            "complete": true,
+            "width": 150,
+            "alt": "Jalón al pecho"
+          },
+          {
+            "src": "./assets/equipment/cables.svg",
+            "complete": true,
+            "width": 150,
+            "alt": "Polea"
+          },
+          {
+            "src": "./assets/equipment/leg-press.svg",
+            "complete": true,
+            "width": 150,
+            "alt": "Prensa de piernas"
+          },
+          {
+            "src": "./assets/equipment/bench.svg",
+            "complete": true,
+            "width": 150,
+            "alt": "Banco ajustable"
+          },
+          {
+            "src": "./assets/equipment/rack.svg",
+            "complete": true,
+            "width": 150,
+            "alt": "Rack de sentadillas"
+          }
+        ]
+      },
+      "accesorios": {
+        "items": 0,
+        "images": [
+          {
+            "src": "./assets/equipment/pull-up-bar.svg",
+            "complete": true,
+            "width": 150,
+            "alt": "barra de dominadas"
+          },
+          {
+            "src": "./assets/equipment/jump-rope.svg",
+            "complete": true,
+            "width": 150,
+            "alt": "cuerda"
+          },
+          {
+            "src": "./assets/equipment/dip-bars.svg",
+            "complete": true,
+            "width": 150,
+            "alt": "paralelas"
+          }
+        ]
+      }
+    },
+    "images": []
+  }
+}

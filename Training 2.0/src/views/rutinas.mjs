@@ -61,10 +61,21 @@ const PROGRAMS = [
   ] },
 ];
 
+function programEquipment(state, program) {
+  const gear = new Set();
+  for (const [, ...ids] of program.days) {
+    for (const id of ids) {
+      for (const item of state.exercises?.[id]?.gear ?? []) gear.add(item);
+    }
+  }
+  return gear.size ? [...gear].map(gearName).join(" · ") : "sin equipo";
+}
+
 function programCard(state, program, editable) {
-  return `<article class="org-routine">
+  const equipment = programEquipment(state, program);
+  return `<article class="org-routine org-routine--template" data-program="${esc(program.id)}" data-days="${program.days.length}" data-equipment="${esc(equipment)}">
     <h3>${esc(program.name)}</h3>
-    <p class="org-routine__meta">${program.days.length} días por semana</p>
+    <p class="org-routine__meta">${program.days.length} días/semana · Equipo: ${esc(equipment)}</p>
     <details><summary>Ver ejercicios</summary><ul>${program.days.map(([title, ...ids]) =>
       `<li><strong>${esc(title)}</strong> · ${ids.map((id) => esc(state.exercises[id]?.name ?? id)).join(" · ")}</li>`
     ).join("")}</ul></details>
@@ -86,13 +97,13 @@ export function render(root, { state, navigate, update } = {}) {
     </header>
 
     <div class="org-week-layout">
-      <section class="org-card" aria-labelledby="org-template-title">
-        <h2 id="org-template-title" class="org-card-title">Plantillas de la app</h2>
-        <p class="org-note">Etiqueta, frecuencia y detalle. No cambian con el equipo.</p>
+      <section class="org-card" aria-labelledby="org-template-title" data-role="catalog" data-testid="rutinas-catalogo">
+        <h2 id="org-template-title" class="org-card-title">Catálogo de rutinas</h2>
+        <p class="org-note">Nombre, frecuencia y equipo de cada plantilla. El catálogo no cambia con el equipo del día.</p>
         <div class="org-routine-list">${templateDays}</div>
       </section>
 
-      <section class="org-card" aria-labelledby="org-active-title">
+      <section class="org-card" aria-labelledby="org-active-title" data-role="active" data-testid="rutina-activa">
         <div class="org-section-head">
           <h2 id="org-active-title" class="org-card-title">Rutina activa</h2>
           ${navigate ? '<button type="button" class="org-link" data-action="equipment">Cambiar equipo</button>' : ""}

@@ -50,6 +50,13 @@ function card(title, note) {
   return node;
 }
 
+function group(title, testId) {
+  const node = el("section", "aj-group");
+  node.setAttribute("data-testid", testId);
+  node.append(el("h2", "aj-group__title", title));
+  return node;
+}
+
 function field(labelText, control, help) {
   const wrapper = el("label", "aj-field");
   wrapper.append(el("span", "aj-label", labelText), control);
@@ -91,6 +98,11 @@ export function render(root, { state, update } = {}) {
     message.textContent = text;
     message.hidden = !text;
   };
+
+  const profileGroup = group("Perfil", "ajustes-perfil");
+  const preferencesGroup = group("Preferencias", "ajustes-preferencias");
+  const coachGroup = group("Coach", "ajustes-coach");
+  grid.append(profileGroup, preferencesGroup, coachGroup);
 
   const profile = card(
     "Perfil",
@@ -235,7 +247,7 @@ export function render(root, { state, update } = {}) {
   });
   profile.append(field("Correo (opcional)", email, "Local y vacío por defecto. No se envía nada."));
 
-  grid.append(profile, message);
+  profileGroup.append(profile, message);
 
   const notifications = card(
     "Notificaciones",
@@ -272,7 +284,7 @@ export function render(root, { state, update } = {}) {
       permissionStatus.textContent = `Permiso: ${status}.`;
     }, "aj-btn aj-btn--ghost"),
   );
-  grid.append(notifications);
+  preferencesGroup.append(notifications);
 
   const units = card(
     "Unidades",
@@ -294,6 +306,7 @@ export function render(root, { state, update } = {}) {
         other.classList.toggle("aj-segment--active", other === node);
       }
     }, `aj-segment${active ? " aj-segment--active" : ""}`);
+    node.id = `aj-units-${option.id}`;
     node.setAttribute("aria-pressed", String(active));
     segments.append(node);
   }
@@ -305,7 +318,7 @@ export function render(root, { state, update } = {}) {
       `Ejemplo: 20 kg = ${oneDecimal.format(20 * 2.2046226218)} lb · 84,5 cm = ${oneDecimal.format(84.5 / 2.54)} in.`,
     ),
   );
-  grid.append(units);
+  preferencesGroup.append(units);
 
   const coach = el("details", "aj-card aj-coach");
   const summary = el("summary", "aj-summary", "Coach (opcional)");
@@ -332,5 +345,5 @@ export function render(root, { state, update } = {}) {
   const coachLabel = el("label", "aj-check");
   coachLabel.append(coachCheck, el("span", null, "Activar explicaciones del coach en la demo"));
   coach.append(coachLabel);
-  grid.append(coach);
+  coachGroup.append(coach);
 }

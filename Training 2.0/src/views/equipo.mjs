@@ -15,6 +15,27 @@ const GEAR_NAMES = {
   "leg-extension": "Extensión de piernas",
 };
 
+const GEAR_VISUALS = {
+  dumbbells: { category: "pesas" },
+  "pull-up-bar": { category: "accesorios" },
+  "dip-bars": { category: "accesorios" },
+  "jump-rope": { category: "accesorios" },
+  barbell: { category: "pesas", gym: true },
+  plates: { category: "pesas", gym: true },
+  bench: { category: "maquinas", gym: true },
+  rack: { category: "maquinas", gym: true },
+  cables: { category: "maquinas", gym: true, priority: true },
+  "leg-press": { category: "maquinas", gym: true, priority: true },
+  "lat-pulldown": { category: "maquinas", gym: true, priority: true },
+  "leg-extension": { category: "maquinas", gym: true, priority: true },
+};
+
+const CATEGORY_LABELS = {
+  pesas: "Pesas",
+  maquinas: "Máquinas",
+  accesorios: "Accesorios",
+};
+
 const GEAR_GLYPHS = {
   dumbbells:
     '<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12" />',
@@ -33,6 +54,7 @@ export function ui1(state) {
     state.ui1 = {
       evolutionIndex: 0,
       routineOrigin: "Plantilla",
+      gearCategory: "maquinas",
       profile: {
         birthDate: "",
         sex: "",
@@ -58,6 +80,7 @@ export function ui1(state) {
   current.profileText ??= { heightCm: "", weightKg: "" };
   current.evolutionIndex ??= 0;
   current.routineOrigin ??= "Plantilla";
+  current.gearCategory ??= "maquinas";
   current.ajustesMessage ??= "";
   current.recordSessionId ??= null;
   return current;
@@ -71,6 +94,16 @@ export function gearName(id) {
 export function gearIcon(id, className = "org-gear__icon") {
   const glyph = GEAR_GLYPHS[id] ?? GENERIC_GLYPH;
   return `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${glyph}</svg>`;
+}
+
+export function gearCategory(id) {
+  return GEAR_VISUALS[id]?.category ?? "accesorios";
+}
+
+export function gearImage(id, className = "org-gear__image") {
+  const name = gearName(id);
+  const src = `./assets/equipment/${encodeURIComponent(id)}.svg`;
+  return `<img class="${className}" src="${esc(src)}" alt="${esc(name)}" width="24" height="24" loading="lazy" decoding="async" data-gear-image="${esc(id)}">`;
 }
 
 export function equipmentChanges(state) {
@@ -390,11 +423,19 @@ function statusTag(status) {
   return '<span class="org-tag org-tag--none">Sin sustituto</span>';
 }
 
-function gearButton(state, id, editable) {
+function gearButton(state, id, editable, { stateLabel = "base", gym = false } = {}) {
+  const selected = (state.inventoryDraft ?? baseGear(state)).includes(id);
   const available = effectiveGear(state, state.today).includes(id);
+  const flagged = editable ? selected : available;
   const name = gearName(id);
-  return `<button type="button" class="org-gear${available ? "" : " org-gear--off"}" data-gear="${esc(id)}" data-action="${editable ? "edit-gear" : "toggle-gear"}" aria-pressed="${available}" aria-label="${esc(name)} · ${available ? "disponible hoy" : "marcado como no disponible hoy"}">
-    ${gearIcon(id)}<span class="org-gear__name">${esc(name)}</span><span class="org-gear__state">${available ? "Hoy sí" : "Hoy no"}</span>
+  const visual = GEAR_VISUALS[id] ?? {};
+  const stateText =
+    stateLabel === "today" ? (flagged ? "Hoy sí" : "Hoy no") : selected ? "En la base" : "Fuera";
+  const priority = visual.priority
+    ? '<span class="org-gear__priority" aria-hidden="true">Clave</span>'
+    : "";
+  return `<button type="button" class="org-gear${flagged ? "" : " org-gear--off"}${visual.priority ? " org-gear--priority" : ""}" data-gear="${esc(id)}" data-action="${editable ? "edit-gear" : "toggle-gear"}" data-state-label="${stateLabel}" data-category="${esc(gearCategory(id))}" data-gym="${gym ? "true" : "false"}" aria-pressed="${flagged}" aria-label="${esc(name)} · ${esc(stateText)}">
+    ${gearImage(id)}<span class="org-gear__name">${esc(name)}</span>${priority}<span class="org-gear__state">${esc(stateText)}</span>
   </button>`;
 }
 
@@ -412,6 +453,7 @@ export function gearTip(state) {
 }
 
 export function render(root, { state, navigate, update } = {}) {
+  const ui = ui1(state);
   const draft = Array.isArray(state.inventoryDraft) ? state.inventoryDraft : null;
   const todayProfileId = effectiveProfileId(state);
   const friday = state.week[state.week.length - 1].day;
@@ -438,7 +480,7 @@ export function render(root, { state, navigate, update } = {}) {
         </div>
         <p class="org-note">Toca un material para editar el inventario. Base: ${esc(state.profiles[baseProfileId(state)]?.name ?? baseProfileId(state))}.</p>
         <div class="org-inventory" data-role="inventory">
-          ${inventory.filter((id) => !gym.includes(id) || baseGear(state).includes(id)).map((id) => gearButton(state, id, true)).join("")}
+          ${inventory.filter((id) => !gym.includes(id) || baseGear(state).includes(id)).map((id) => gearButton(state, id, true, { stateLabel: "today" })).join("")}
         </div>
         <p class="org-tip" data-role="gear-tip">${esc(gearTip(state))}</p>
       </section>
@@ -461,8 +503,30 @@ export function render(root, { state, navigate, update } = {}) {
     </div>
 
     <section class="org-card org-gym-catalog" aria-labelledby="org-gym-title">
-      <h2 id="org-gym-title" class="org-card-title">Catálogo de gimnasio</h2>
-      <div class="org-inventory">${gym.filter((id) => !baseGear(state).includes(id)).map((id) => gearButton(state, id, true)).join("")}</div>
+      <div class="org-section-head">
+        <h2 id="org-gym-title" class="org-card-title">Catálogo de gimnasio</h2>
+        <span class="org-chip">${gym.length} entradas de gimnasio</span>
+      </div>
+      <div class="org-categories" role="group" aria-label="Categorías del catálogo">
+        ${Object.entries(CATEGORY_LABELS)
+          .map(
+            ([id, label]) =>
+              `<button type="button" class="org-category${ui.gearCategory === id ? " org-category--active" : ""}" data-action="gear-category" data-category="${id}" aria-pressed="${ui.gearCategory === id}">${esc(label)}</button>`,
+          )
+          .join("")}
+      </div>
+      <div class="org-inventory org-inventory--catalog">
+        ${inventory
+          .filter((id) => GEAR_VISUALS[id]?.category === ui.gearCategory)
+          .sort(
+            (a, b) =>
+              Number(Boolean(GEAR_VISUALS[b]?.priority)) - Number(Boolean(GEAR_VISUALS[a]?.priority)) ||
+              gearName(a).localeCompare(gearName(b), "es"),
+          )
+          .map((id) => gearButton(state, id, true, { gym: Boolean(GEAR_VISUALS[id]?.gym) }))
+          .join("")}
+      </div>
+      <p class="org-note" data-role="catalog-note">Los IDs son los canónicos del prototipo. La ficha compartida de Freebuff debe reutilizarlos, no duplicarlos.</p>
     </section>
 
     ${Array.isArray(state.gearToday)
@@ -486,8 +550,18 @@ export function render(root, { state, navigate, update } = {}) {
       const id = button.dataset.gear;
       const selected = (state.inventoryDraft ?? baseGear(state)).includes(id);
       button.setAttribute("aria-pressed", String(selected));
+      button.classList.toggle("org-gear--off", !selected);
       const label = button.querySelector(".org-gear__state");
-      if (label) label.textContent = selected ? "En la base" : "Fuera";
+      if (label) {
+        label.textContent =
+          button.dataset.stateLabel === "today"
+            ? selected
+              ? "Hoy sí"
+              : "Hoy no"
+            : selected
+              ? "En la base"
+              : "Fuera";
+      }
     }
     const tip = root.querySelector('[data-role="gear-tip"]');
     if (tip) tip.textContent = gearTip(state);
@@ -503,7 +577,11 @@ export function render(root, { state, navigate, update } = {}) {
     const button = event.target.closest("[data-action]");
     if (!button || !root.contains(button)) return;
     const action = button.dataset.action;
-    if (action === "edit-gear" && update) {
+    if (action === "gear-category" && update) {
+      update((draftState) => {
+        ui1(draftState).gearCategory = button.dataset.category;
+      });
+    } else if (action === "edit-gear" && update) {
       update((draftState) => {
         editInventoryDraft(draftState, button.dataset.gear);
       }, { redraw: false });

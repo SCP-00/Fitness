@@ -2,7 +2,7 @@ import {
   baseGear,
   effectiveGear,
   formatLongDate,
-  gearIcon,
+  gearImage,
   gearName,
   resolveExercise,
   toggleGearForToday,
@@ -78,7 +78,7 @@ function gearChips(state) {
       const available = today.includes(id);
       const name = gearName(id);
       return `<button type="button" class="org-gear org-gear--chip${available ? "" : " org-gear--off"}" data-action="toggle-gear" data-gear="${esc(id)}" aria-pressed="${available}" aria-label="${esc(name)} · ${available ? "disponible hoy; pulsar para marcar que hoy no está" : "marcado como no disponible hoy; pulsar para volver a marcar"}">
-        ${gearIcon(id, "org-gear__icon")}<span class="org-gear__name">${esc(name)}</span>
+        ${gearImage(id)}<span class="org-gear__name">${esc(name)}</span><span class="org-gear__state">${available ? "Sí" : "No"}</span>
       </button>`;
     })
     .join("");
@@ -330,6 +330,8 @@ export function render(root, { state, navigate, update } = {}) {
       const available = effectiveGear(state).includes(button.dataset.gear);
       button.setAttribute("aria-pressed", String(available));
       button.classList.toggle("org-gear--off", !available);
+      const stateLabel = button.querySelector(".org-gear__state");
+      if (stateLabel) stateLabel.textContent = available ? "Sí" : "No";
       button.setAttribute(
         "aria-label",
         `${gearName(button.dataset.gear)} · ${available ? "disponible hoy; pulsar para marcar que hoy no está" : "marcado como no disponible hoy; pulsar para volver a marcar"}`,

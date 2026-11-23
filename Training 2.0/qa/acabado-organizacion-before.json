@@ -1,0 +1,392 @@
+{
+  "mode": "before",
+  "base": "http://127.0.0.1:5301/",
+  "generatedAt": "2026-11-23T19:34:45.897Z",
+  "viewports": {
+    "1440x900": {
+      "inicio": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 5,
+        "ctaBottom": 491,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": "load",
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      },
+      "rutinas": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      },
+      "equipo": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      },
+      "ajustes": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 974,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    },
+    "390x844": {
+      "inicio": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 406,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": "load",
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      },
+      "rutinas": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1197,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      },
+      "equipo": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 936,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      },
+      "ajustes": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1247,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    },
+    "320x844": {
+      "inicio": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 419,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": "load",
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      },
+      "rutinas": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1248,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      },
+      "equipo": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 854,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      },
+      "ajustes": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1261,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    }
+  },
+  "checks": [
+    {
+      "label": "sin desborde horizontal · inicio · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 5,
+        "ctaBottom": 491,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": "load",
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · rutinas · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · equipo · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · ajustes · 1440x900",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 974,
+        "innerHeight": 900,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · inicio · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 406,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": "load",
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · rutinas · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1197,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · equipo · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 936,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · ajustes · 390x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1247,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · inicio · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "blocks": 5,
+        "ctaBottom": 419,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": "load",
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · rutinas · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1248,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · equipo · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 854,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "label": "sin desborde horizontal · ajustes · 320x844",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1261,
+        "innerHeight": 844,
+        "blocks": 0,
+        "ctaBottom": null,
+        "gearImages": 0,
+        "catalogImages": 0,
+        "metric": null,
+        "smallestFont": 11,
+        "noHorizontalOverflow": true
+      }
+    }
+  ],
+  "errors": [
+    "inicio: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "screenshots": [
+    "qa/acabado-organizacion/before-inicio-1440x900.png",
+    "qa/acabado-organizacion/before-rutinas-1440x900.png",
+    "qa/acabado-organizacion/before-equipo-1440x900.png",
+    "qa/acabado-organizacion/before-ajustes-1440x900.png",
+    "qa/acabado-organizacion/before-inicio-390x844.png",
+    "qa/acabado-organizacion/before-rutinas-390x844.png",
+    "qa/acabado-organizacion/before-equipo-390x844.png",
+    "qa/acabado-organizacion/before-ajustes-390x844.png",
+    "qa/acabado-organizacion/before-inicio-320x844.png",
+    "qa/acabado-organizacion/before-rutinas-320x844.png",
+    "qa/acabado-organizacion/before-equipo-320x844.png",
+    "qa/acabado-organizacion/before-ajustes-320x844.png"
+  ]
+}
