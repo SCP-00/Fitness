@@ -18,6 +18,17 @@
  * The next suggestion reads the history of the side being trained, never the
  * other one. It reports the last record as evidence and prescribes nothing.
  *
+ * A comparison of the two sides also only observes:
+ *
+ *   · with the same reps, it compares load; with the same load, it compares
+ *     reps; a timed hold compares duration and labels it resistance;
+ *   · if load and reps change at once, one side is missing or omitted, or the
+ *     technique/equipment differs, it is not comparable and says why while
+ *     keeping both readings;
+ *   · a single round is one observed difference. `assessAsymmetry` only calls
+ *     an asymmetry *possible and persistent* after repeated comparable rounds
+ *     in the same direction, and never prescribes a correction.
+ *
  * Time is modelled with an injected clock (`now: () => epochMs`), so the domain
  * never reads the system clock. Work, the short side change and the round rest
  * are separate controls: starting one stops the other instead of running two
@@ -469,6 +480,245 @@ export function roundPair(session, round) {
  */
 export function roundRows(session) {
   return session.rounds.flatMap((entry) => [entry.sides.left, entry.sides.right]);
+}
+
+// ── Comparing the two sides (evidence only) ─────────────────────────────────
+
+/**
+ * @param {SideRecord | undefined} record
+ * @param {Side} side
+ */
+function readingOf(record, side) {
+  return {
+    side,
+    status: record?.status ?? "pending",
+    weightKg: record?.weightKg ?? null,
+    reps: record?.reps ?? null,
+    seconds: record?.seconds ?? null,
+    effort: record?.effort ?? null,
+    technique: record?.technique ?? null,
+    equipment: record?.equipment ?? null,
+  };
+}
+
+/** @param {ReturnType<typeof readingOf>} reading */
+function readingText(reading) {
+  const load = reading.weightKg === null ? "" : `${reading.weightKg} kg`;
+  if (reading.seconds !== null) {
+    return `${load ? `${load}, ` : ""}${reading.seconds} s`;
+  }
+  return `${load ? `${load} × ` : ""}${reading.reps} reps`;
+}
+
+/**
+ * @param {string} criterion
+ * @param {string} label
+ * @param {string} unit
+ * @param {number} value signed left − right
+ * @param {string} basis
+ * @param {ReturnType<typeof comparisonBase>} base
+ */
+function comparableResult(base, { criterion, label, unit, value, basis }) {
+  const largerSide = value === 0 ? null : value > 0 ? "left" : "right";
+  const magnitude = Math.abs(value);
+  const [left, right] = base.readings;
+  const outcome =
+    magnitude === 0
+      ? "sin diferencia"
+      : `${magnitude} ${unit} de diferencia a favor del lado ${SIDE_LABELS[largerSide]}`;
+  return {
+    ...base,
+    comparable: true,
+    criterion,
+    label,
+    difference: { value: magnitude, unit, largerSide, criterion, label },
+    basis,
+    evidence: base.readings.filter((entry) => entry.status === "recorded"),
+    summary: `${readingText(left)} izquierda frente a ${readingText(right)} derecha: ${outcome}, ${basis}. Es una observación, no una prescripción.`,
+    reason: null,
+  };
+}
+
+/**
+ * @param {{ exercise: Exercise, round: Round | null | undefined }} input
+ */
+function comparisonBase({ exercise, round }) {
+  return {
+    round: round?.round ?? null,
+    measure: exercise.measure,
+    comparable: false,
+    criterion: null,
+    label: null,
+    difference: null,
+    readings: [
+      readingOf(round?.sides?.left, "left"),
+      readingOf(round?.sides?.right, "right"),
+    ],
+    evidence: [],
+    basis: null,
+    summary: null,
+    reason: null,
+    prescribesChange: false,
+  };
+}
+
+/**
+ * Compare one round's two sides as evidence. Purely descriptive: it never
+ * prescribes a load, a rep or a side.
+ * @param {{ exercise: Exercise, round: Round | null | undefined }} input
+ */
+export function compareSides({ exercise, round }) {
+  const registration = registrationOf(exercise);
+  if (registration.mode !== "per-side") {
+    throw new TypeError(
+      `${exercise.name} se registra en una sola fila; no hay dos lados que comparar.`,
+    );
+  }
+
+  const base = comparisonBase({ exercise, round });
+  const [left, right] = base.readings;
+
+  const missing = base.readings
+    .filter((reading) => reading.status !== "recorded")
+    .map((reading) =>
+      reading.status === "omitted"
+        ? `${SIDE_LABELS[reading.side]} omitido`
+        : `${SIDE_LABELS[reading.side]} sin registrar`,
+    );
+  if (missing.length > 0) {
+    return {
+      ...base,
+      summary: `No hay par comparable: ${missing.join(" y ")}.`,
+      reason: `No hay par comparable: ${missing.join(" y ")}.`,
+    };
+  }
+
+  if (left.technique !== right.technique) {
+    const reason = `Cambia la técnica entre lados (${left.technique ?? "sin declarar"} frente a ${right.technique ?? "sin declarar"}); no se comparan.`;
+    return { ...base, summary: reason, reason };
+  }
+  if (left.equipment !== right.equipment) {
+    const reason = `Cambia el equipo entre lados (${left.equipment ?? "sin declarar"} frente a ${right.equipment ?? "sin declarar"}); no se comparan.`;
+    return { ...base, summary: reason, reason };
+  }
+
+  const sameLoad = left.weightKg === right.weightKg;
+  const loadedOnlyOneSide =
+    !sameLoad && (left.weightKg === null || right.weightKg === null);
+  if (loadedOnlyOneSide) {
+    const reason =
+      "Un lado lleva carga externa y el otro no; la diferencia en kg no es comparable.";
+    return { ...base, summary: reason, reason };
+  }
+
+  if (base.measure === "seconds") {
+    if (!sameLoad) {
+      const reason = `Cambia la carga externa entre lados (${left.weightKg} kg frente a ${right.weightKg} kg) en un ejercicio cronometrado; no se comparan.`;
+      return { ...base, summary: reason, reason };
+    }
+    return comparableResult(base, {
+      criterion: "duration",
+      label: "resistencia",
+      unit: "s",
+      value: /** @type {number} */ (left.seconds) -
+        /** @type {number} */ (right.seconds),
+      basis: "bajo las mismas condiciones",
+    });
+  }
+
+  const sameReps = left.reps === right.reps;
+  if (sameReps && sameLoad) {
+    return comparableResult(base, {
+      criterion: "reps",
+      label: "repeticiones",
+      unit: "reps",
+      value: 0,
+      basis:
+        left.weightKg === null
+          ? "sin carga externa"
+          : `a la misma carga (${left.weightKg} kg)`,
+    });
+  }
+  if (sameReps) {
+    return comparableResult(base, {
+      criterion: "load",
+      label: "carga",
+      unit: "kg",
+      value: /** @type {number} */ (left.weightKg) -
+        /** @type {number} */ (right.weightKg),
+      basis: `a las mismas repeticiones (${left.reps})`,
+    });
+  }
+  if (sameLoad) {
+    return comparableResult(base, {
+      criterion: "reps",
+      label: "repeticiones",
+      unit: "reps",
+      value: /** @type {number} */ (left.reps) -
+        /** @type {number} */ (right.reps),
+      basis:
+        left.weightKg === null
+          ? "sin carga externa"
+          : `a la misma carga (${left.weightKg} kg)`,
+    });
+  }
+
+  const reason = `Cambian a la vez la carga y las repeticiones (${readingText(left)} frente a ${readingText(right)}); no se puede aislar la causa.`;
+  return { ...base, summary: reason, reason };
+}
+
+/**
+ * Whether repeated comparable rounds point at one side. It never prescribes a
+ * correction, and one observation is never called persistent.
+ * @param {{ exercise: Exercise, rounds: readonly Round[],
+ *   minimumObservations?: number }} input
+ */
+export function assessAsymmetry({
+  exercise,
+  rounds,
+  minimumObservations = 3,
+}) {
+  const comparisons = rounds.map((round) => compareSides({ exercise, round }));
+  const comparable = comparisons.filter((entry) => entry.comparable);
+  const observations = comparable.filter(
+    (entry) => entry.difference !== null && entry.difference.value > 0,
+  );
+  const counts = { left: 0, right: 0 };
+  for (const observation of observations) {
+    const side = observation.difference.largerSide;
+    if (side === "left" || side === "right") counts[side] += 1;
+  }
+
+  let status;
+  if (observations.length < minimumObservations) status = "insufficient";
+  else if (counts.left === observations.length || counts.right === observations.length)
+    status = "possible-persistent";
+  else status = "mixed";
+
+  const side =
+    counts.left === counts.right
+      ? null
+      : counts.left > counts.right
+        ? "left"
+        : "right";
+  const note =
+    status === "insufficient"
+      ? `Hay ${observations.length} observación(es) comparable(s); una asimetría persistente necesita al menos ${minimumObservations} en la misma dirección.`
+      : status === "possible-persistent"
+        ? `${observations.length} observaciones comparables favorecen al lado ${SIDE_LABELS[side]}. Es una observación: no ajusta cargas ni series.`
+        : "Las observaciones no coinciden en el lado; no se describe una asimetría persistente.";
+
+  return {
+    status,
+    side,
+    minimumObservations,
+    comparableRounds: comparable.length,
+    observations: observations.length,
+    counts,
+    comparisons,
+    note,
+    prescribesChange: false,
+  };
 }
 
 // ── Transitions and the injected clock ──────────────────────────────────────

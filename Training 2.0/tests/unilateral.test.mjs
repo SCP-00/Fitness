@@ -19,6 +19,8 @@ import {
   DEMO_UNILATERAL_EXERCISES,
   DEMO_UNILATERAL_TIMING,
   SIDES,
+  assessAsymmetry,
+  compareSides,
   createSession,
   createTimers,
   lastRecordFor,
@@ -47,6 +49,20 @@ function curlSession(overrides = {}) {
 
 /** @param {number} value */
 const kg = (value) => ({ weightKg: value });
+
+/**
+ * One session with both sides of a round recorded.
+ * @param {import("../src/domain/unilateral.mjs").Exercise} exercise
+ * @param {number} round
+ * @param {object} left
+ * @param {object} right
+ */
+function pair(exercise, round, left, right) {
+  let session = createSession({ exercise, roundCount: Math.max(1, round) });
+  session = recordSide(session, { round, side: "left", ...left });
+  session = recordSide(session, { round, side: "right", ...right });
+  return { session, entry: session.rounds[round - 1] };
+}
 
 test("the catalog declares the registration mode instead of the name", () => {
   assert.deepEqual(registrationOf(curl), {
@@ -396,4 +412,272 @@ test("a phase needs a positive duration and an injected clock", () => {
     () => startWork({ seconds: 35, now: undefined }),
     { name: "TypeError", message: /now/ },
   );
+});
+
+// ── Entrega 2: comparison with evidence ─────────────────────────────────────
+
+test("same reps and different load compares load in kilograms", () => {
+  const { entry } = pair(
+    curl,
+    1,
+    { ...kg(12), reps: 8 },
+    { ...kg(10), reps: 8 },
+  );
+  const comparison = compareSides({ exercise: curl, round: entry });
+
+  assert.equal(comparison.comparable, true);
+  assert.equal(comparison.criterion, "load");
+  assert.equal(comparison.label, "carga");
+  assert.deepEqual(comparison.difference, {
+    value: 2,
+    unit: "kg",
+    largerSide: "left",
+    criterion: "load",
+    label: "carga",
+  });
+  assert.match(comparison.basis, /mismas repeticiones \(8\)/);
+  assert.deepEqual(
+    comparison.evidence.map((reading) => [
+      reading.side,
+      reading.weightKg,
+      reading.reps,
+    ]),
+    [
+      ["left", 12, 8],
+      ["right", 10, 8],
+    ],
+  );
+  assert.equal(comparison.prescribesChange, false);
+  assert.match(comparison.summary, /2 kg de diferencia/);
+  assert.match(comparison.summary, /no una prescripción/);
+});
+
+test("same load and different reps compares reps in original units", () => {
+  const { entry } = pair(
+    curl,
+    1,
+    { ...kg(12), reps: 8 },
+    { ...kg(12), reps: 10 },
+  );
+  const comparison = compareSides({ exercise: curl, round: entry });
+
+  assert.equal(comparison.criterion, "reps");
+  assert.equal(comparison.label, "repeticiones");
+  assert.equal(comparison.difference.value, 2);
+  assert.equal(comparison.difference.unit, "reps");
+  assert.equal(comparison.difference.largerSide, "right");
+  assert.match(comparison.basis, /misma carga \(12 kg\)/);
+});
+
+test("bodyweight reps compare without inventing a load", () => {
+  const { entry } = pair(curl, 1, { reps: 8 }, { reps: 10 });
+  const comparison = compareSides({ exercise: curl, round: entry });
+
+  assert.equal(comparison.comparable, true);
+  assert.equal(comparison.criterion, "reps");
+  assert.equal(comparison.difference.value, 2);
+  assert.equal(comparison.basis, "sin carga externa");
+  assert.deepEqual(
+    comparison.readings.map((reading) => reading.weightKg),
+    [null, null],
+  );
+});
+
+test("a load on one side only is not comparable in kilograms", () => {
+  const { entry } = pair(curl, 1, { ...kg(12), reps: 8 }, { reps: 8 });
+  const comparison = compareSides({ exercise: curl, round: entry });
+
+  assert.equal(comparison.comparable, false);
+  assert.equal(comparison.difference, null);
+  assert.match(comparison.reason, /carga externa y el otro no/);
+  assert.equal(comparison.readings[0].weightKg, 12);
+  assert.equal(comparison.readings[1].weightKg, null);
+});
+
+test("changing load and reps at once shows both readings and why", () => {
+  const { entry } = pair(
+    curl,
+    1,
+    { ...kg(12), reps: 8 },
+    { ...kg(10), reps: 10 },
+  );
+  const comparison = compareSides({ exercise: curl, round: entry });
+
+  assert.equal(comparison.comparable, false);
+  assert.equal(comparison.criterion, null);
+  assert.equal(comparison.difference, null);
+  assert.match(comparison.reason, /la carga y las repeticiones/);
+  assert.match(comparison.reason, /no se puede aislar/);
+  assert.deepEqual(
+    comparison.readings.map((reading) => [reading.weightKg, reading.reps]),
+    [
+      [12, 8],
+      [10, 10],
+    ],
+  );
+});
+
+test("a different technique or equipment makes the pair non-comparable", () => {
+  const technique = pair(
+    curl,
+    1,
+    { ...kg(12), reps: 8, technique: "pronada" },
+    { ...kg(12), reps: 8, technique: "supina" },
+  );
+  const byTechnique = compareSides({ exercise: curl, round: technique.entry });
+  assert.equal(byTechnique.comparable, false);
+  assert.match(byTechnique.reason, /Cambia la técnica/);
+  assert.match(byTechnique.reason, /pronada frente a supina/);
+
+  const equipment = pair(
+    curl,
+    1,
+    { ...kg(12), reps: 8, equipment: "mancuerna" },
+    { ...kg(12), reps: 8, equipment: "banda" },
+  );
+  const byEquipment = compareSides({ exercise: curl, round: equipment.entry });
+  assert.equal(byEquipment.comparable, false);
+  assert.match(byEquipment.reason, /Cambia el equipo/);
+});
+
+test("a timed hold compares seconds and labels the result resistance", () => {
+  const { entry } = pair(plank, 1, { seconds: 35 }, { seconds: 25 });
+  const comparison = compareSides({ exercise: plank, round: entry });
+
+  assert.equal(comparison.comparable, true);
+  assert.equal(comparison.criterion, "duration");
+  assert.equal(comparison.label, "resistencia");
+  assert.equal(comparison.difference.value, 10);
+  assert.equal(comparison.difference.unit, "s");
+  assert.equal(comparison.difference.largerSide, "left");
+  assert.equal(comparison.basis, "bajo las mismas condiciones");
+  assert.match(comparison.summary, /10 s de diferencia/);
+  assert.match(comparison.summary, /resistencia|condiciones/);
+});
+
+test("equal sides are comparable with no difference", () => {
+  const { entry } = pair(
+    curl,
+    1,
+    { ...kg(12), reps: 8 },
+    { ...kg(12), reps: 8 },
+  );
+  const comparison = compareSides({ exercise: curl, round: entry });
+
+  assert.equal(comparison.comparable, true);
+  assert.equal(comparison.difference.value, 0);
+  assert.equal(comparison.difference.largerSide, null);
+  assert.match(comparison.summary, /sin diferencia/);
+});
+
+test("a missing side keeps the present reading and says what is missing", () => {
+  let session = curlSession();
+  session = recordSide(session, { round: 1, side: "left", ...kg(12), reps: 8 });
+  const comparison = compareSides({ exercise: curl, round: session.rounds[0] });
+
+  assert.equal(comparison.comparable, false);
+  assert.match(comparison.reason, /derecho sin registrar/);
+  assert.equal(comparison.readings[0].weightKg, 12);
+  assert.equal(comparison.readings[1].status, "pending");
+  assert.deepEqual(comparison.evidence, []);
+});
+
+test("an omitted side is never a comparable pair", () => {
+  let session = curlSession();
+  session = recordSide(session, { round: 1, side: "left", ...kg(12), reps: 8 });
+  session = recordSide(session, { round: 1, side: "right", ...kg(10), reps: 8 });
+  session = omitSide(session, { round: 1, side: "right" });
+
+  const comparison = compareSides({ exercise: curl, round: session.rounds[0] });
+  assert.equal(comparison.comparable, false);
+  assert.match(comparison.reason, /derecho omitido/);
+  assert.equal(comparison.difference, null);
+});
+
+test("a bilateral exercise has no sides to compare", () => {
+  assert.throws(
+    () => compareSides({ exercise: press, round: { round: 1, sides: {} } }),
+    { name: "TypeError", message: /una sola fila/ },
+  );
+});
+
+function asymmetrySession(count, weights) {
+  let session = createSession({ exercise: curl, roundCount: count });
+  for (let round = 1; round <= count; round += 1) {
+    const [leftWeight, rightWeight] = weights[round - 1];
+    session = recordSide(session, {
+      round,
+      side: "left",
+      ...kg(leftWeight),
+      reps: 8,
+    });
+    session = recordSide(session, {
+      round,
+      side: "right",
+      ...kg(rightWeight),
+      reps: 8,
+    });
+  }
+  return session;
+}
+
+test("three comparable rounds in the same direction are only possible", () => {
+  const session = asymmetrySession(3, [
+    [12, 10],
+    [13, 11],
+    [12, 10],
+  ]);
+  const assessment = assessAsymmetry({ exercise: curl, rounds: session.rounds });
+
+  assert.equal(assessment.status, "possible-persistent");
+  assert.equal(assessment.side, "left");
+  assert.equal(assessment.comparableRounds, 3);
+  assert.equal(assessment.observations, 3);
+  assert.deepEqual(assessment.counts, { left: 3, right: 0 });
+  assert.equal(assessment.prescribesChange, false);
+  assert.match(assessment.note, /no ajusta cargas ni series/);
+});
+
+test("two observations are not enough for a persistent asymmetry", () => {
+  const session = asymmetrySession(2, [
+    [12, 10],
+    [12, 10],
+  ]);
+  const assessment = assessAsymmetry({ exercise: curl, rounds: session.rounds });
+
+  assert.equal(assessment.status, "insufficient");
+  assert.equal(assessment.observations, 2);
+  assert.equal(assessment.minimumObservations, 3);
+  assert.match(assessment.note, /al menos 3/);
+  assert.equal(assessment.prescribesChange, false);
+});
+
+test("observations that change direction are mixed, not persistent", () => {
+  const session = asymmetrySession(3, [
+    [12, 10],
+    [13, 11],
+    [10, 12],
+  ]);
+  const assessment = assessAsymmetry({ exercise: curl, rounds: session.rounds });
+
+  assert.equal(assessment.status, "mixed");
+  assert.equal(assessment.observations, 3);
+  assert.equal(assessment.prescribesChange, false);
+  assert.match(assessment.note, /no coinciden/);
+});
+
+test("incomplete rounds count as evidence but never as observations", () => {
+  let session = asymmetrySession(3, [
+    [12, 10],
+    [13, 11],
+    [12, 10],
+  ]);
+  session = omitSide(session, { round: 2, side: "right" });
+  const assessment = assessAsymmetry({ exercise: curl, rounds: session.rounds });
+
+  assert.equal(assessment.comparableRounds, 2);
+  assert.equal(assessment.observations, 2);
+  assert.equal(assessment.status, "insufficient");
+  assert.equal(assessment.comparisons[1].comparable, false);
+  assert.match(assessment.comparisons[1].reason, /omitido/);
 });
