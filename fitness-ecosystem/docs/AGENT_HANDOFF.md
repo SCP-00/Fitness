@@ -4750,3 +4750,8 @@ Se usaron capturas reales de ZEN, Hoy y Progreso para diseñar tres láminas alt
 
 - Integrados los tres carriles de OpenCode y los dos módulos de Codebuff en codex/training-2-prototipo. Entrenar recalcula la vista previa al guardar y Equipo utiliza la proyección por fecha. Repeticiones y descanso editables; los controles de descanso de ejemplo siguen etiquetados como demo. Estado en memoria.
 - Verificación local: 18 pruebas Node. Chromium: ocho rutas, Inicio sin scroll y guardado de una serie a 1280 × 720 y 390 × 844, sin errores de página. La revisión visual se abre en Work en 127.0.0.1:5270. Sin push ni instaladores.
+
+## Training 2.0 — clasificación de las 25 anotaciones de Work
+
+- Base visual 0bb1843. La revisión 02 contiene las decisiones y pruebas numeradas de las 25 anotaciones, con tres carriles visuales de OpenCode y dos tareas de lógica para Codebuff. No se modificó la UI que el dueño está anotando.
+- Referencias locales verificadas: carpeta Symmetry y paquete Antropometría con índice y revisión visual. La aceptación exige comparación visual y prueba funcional del recorrido integrado en desktop y móvil.

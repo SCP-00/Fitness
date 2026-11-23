@@ -1,5 +1,7 @@
 # Training 2.0 · Prototipo navegable
 
+> **Orden vigente:** la [revisión visual 02](REVISION_VISUAL_02.md) reemplaza las instrucciones del primer prototipo cuando difieren.
+
 ## Decisiones de producto
 
 Objetivo de la demo de portafolio. La app usa lo que se registra para ayudar a decidir la siguiente serie y adaptar la semana al equipo disponible. Escritorio Windows y móvil Android son los destinos del producto. Esta entrega se prueba en navegador de escritorio y con tamaños móviles. Los datos de demostración viven en memoria. El proyecto parte con historial vacío para uso real.
