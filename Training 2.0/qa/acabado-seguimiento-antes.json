@@ -1,0 +1,134 @@
+{
+  "phase": "antes",
+  "baseUrl": "http://127.0.0.1:5303/",
+  "browser": "C:/Users/andyh/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe",
+  "command": "node qa/acabado-seguimiento.mjs antes",
+  "viewports": [
+    {
+      "viewport": "1440x900",
+      "checks": [
+        {
+          "name": "antes 1440x900 historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "antes 1440x900 historial sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "antes 1440x900 progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "antes 1440x900 progreso sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "antes 1440x900 medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "antes 1440x900 medidas sin desborde",
+          "ok": true,
+          "detail": 0
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-antes-historial-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-antes-progreso-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-antes-medidas-1440x900.png"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "antes 390x844 historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "antes 390x844 historial sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "antes 390x844 progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "antes 390x844 progreso sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "antes 390x844 medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "antes 390x844 medidas sin desborde",
+          "ok": true,
+          "detail": 0
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-antes-historial-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-antes-progreso-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-antes-medidas-390x844.png"
+      ]
+    },
+    {
+      "viewport": "320x844",
+      "checks": [
+        {
+          "name": "antes 320x844 historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "antes 320x844 historial sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "antes 320x844 progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "antes 320x844 progreso sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "antes 320x844 medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "antes 320x844 medidas sin desborde",
+          "ok": true,
+          "detail": 0
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-antes-historial-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-antes-progreso-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-antes-medidas-320x844.png"
+      ]
+    }
+  ],
+  "consoleErrors": [],
+  "visualReview": "pendiente: el modelo no puede leer imágenes; se entregan rutas de captura",
+  "consoleErrorsOk": true
+}

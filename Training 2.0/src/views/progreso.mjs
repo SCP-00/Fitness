@@ -45,6 +45,7 @@ function openSource(ctx, row) {
     ui.history.exercise = row.exerciseId;
     ui.history.period = "all";
     ui.history.selectedDay = localDay(row.day);
+    ui.history.returnTo = "progreso";
     ui.history.unilateralFocusId = row.id ?? null;
   }, { redraw: false });
   ctx.navigate("historial");
@@ -490,8 +491,8 @@ function plotRadar(state, ctx) {
         "dd",
         null,
         knownValue
-          ? `Referencia: ${fmt(value)} ${target.unit} (${fmt(Math.round((value / target.target) * 100))} % de la meta) · origen ${values.sources[target.id]}`
-          : "Sin dato: no se dibuja un cero.",
+          ? `Referencia: ${fmt(value)} ${target.unit} (${fmt(Math.round((value / target.target) * 100))} % de la meta). Escala 0–100 % de esta meta. Procedencia: registro ${values.sources[target.id]}.`
+          : `Sin dato: no se dibuja un cero. Escala 0–100 % de esta meta. Procedencia: sin registro.`,
       ),
     );
   });
@@ -527,6 +528,7 @@ export function render(root, ctx) {
       trackingUI(draft).progress.metric = metricSelect.value;
     }),
   );
+  metricSelect.dataset.progressMetric = "true";
   metricField.append(metricSelect);
   bar.append(metricField, unilateralCaseControl(state, ctx));
   root.append(bar, unilateralCard(state, ctx));
@@ -573,6 +575,13 @@ export function render(root, ctx) {
   const last = points.at(-1);
   const deltaKg = (last.load ?? 0) - (first.load ?? 0);
   const deltaText = `${deltaKg >= 0 ? "+" : "−"}${fmt(Math.abs(loadValue(state, deltaKg)))} ${loadUnit(state)}`;
+  const range = el(
+    "p",
+    "st-note st-range-summary",
+    `Rango visible: ${shortDate(first.day)} → ${shortDate(last.day)} · ${points.length} ${points.length === 1 ? "fecha" : "fechas"} · carga en ${loadUnit(state)}`,
+  );
+  range.dataset.rangeSummary = "true";
+  root.append(range);
   root.append(
     el(
       "p",

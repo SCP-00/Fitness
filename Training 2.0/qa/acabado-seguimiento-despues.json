@@ -1,0 +1,755 @@
+{
+  "phase": "despues",
+  "baseUrl": "http://127.0.0.1:5303/",
+  "browser": "C:/Users/andyh/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe",
+  "command": "node qa/acabado-seguimiento.mjs despues",
+  "viewports": [
+    {
+      "viewport": "1440x900",
+      "checks": [
+        {
+          "name": "despues 1440x900 historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "despues 1440x900 historial sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "despues 1440x900 progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "despues 1440x900 progreso sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "despues 1440x900 medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "despues 1440x900 medidas sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "1440x900 historial sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "1440x900 tarjetas por día",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "1440x900 historial resumen y detalle en dos columnas",
+          "ok": true,
+          "detail": {
+            "layout": {
+              "columns": "482.422px 685.578px",
+              "detailOpen": "false"
+            },
+            "list": {
+              "left": 224,
+              "right": 706,
+              "top": 132,
+              "bottom": 788,
+              "width": 482,
+              "height": 656,
+              "display": "block"
+            },
+            "detail": {
+              "left": 722,
+              "right": 1408,
+              "top": 132,
+              "bottom": 223,
+              "width": 686,
+              "height": 91,
+              "display": "block"
+            }
+          }
+        },
+        {
+          "name": "1440x900 detalle conserva filtros",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\nEjercicio\nTodos los ejercici"
+        },
+        {
+          "name": "1440x900 detalle sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "1440x900 retorno con foco",
+          "ok": true,
+          "detail": "foco perdido"
+        },
+        {
+          "name": "1440x900 rango visible",
+          "ok": true,
+          "detail": "Rango visible: 09 nov 2026 → 16 nov 2026 · 2 fechas · carga en kg"
+        },
+        {
+          "name": "1440x900 ejes y fechas",
+          "ok": true,
+          "detail": {
+            "markers": 2,
+            "axisLoad": "Carga (kg por mancuerna)",
+            "axisReps": "Repeticiones (rep) · eje derecho",
+            "xLabels": "09 nov|16 nov",
+            "rows": 2,
+            "range": "Rango visible: 09 nov 2026 → 16 nov 2026 · 2 fechas · carga en kg"
+          }
+        },
+        {
+          "name": "1440x900 tabla equivalente",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "1440x900 progreso sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "1440x900 radar con escala y procedencia por eje",
+          "ok": true,
+          "detail": {
+            "text": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta). Escala 0–100 % de esta meta. Procedencia: registro demo-session-2.\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero. Escala 0–100 % de esta meta. Procedencia: sin registro.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero. Escala 0–100 % de esta meta. Procedencia: sin registro.\nCargar caso de metas",
+            "axes": 3,
+            "rings": 4,
+            "missing": 2
+          }
+        },
+        {
+          "name": "1440x900 dato ausente explicado",
+          "ok": true,
+          "detail": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta). Escala 0–100 % de esta meta. Procedencia: registro demo-session-2.\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero. Escala 0–100 % de esta meta. Procedencia: sin registro.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero. Escala 0–100 % de esta meta. Procedencia: sin registro.\nCargar caso de metas"
+        },
+        {
+          "name": "1440x900 origen abre historial",
+          "ok": true,
+          "detail": "← Volver a Progreso"
+        },
+        {
+          "name": "1440x900 retorno al origen sin perder contexto",
+          "ok": true,
+          "detail": {
+            "exercise": "all",
+            "period": "all",
+            "metric": "both"
+          }
+        },
+        {
+          "name": "1440x900 cuatro familias",
+          "ok": true,
+          "detail": "Perímetros|Pliegues|Anchuras|Composición"
+        },
+        {
+          "name": "1440x900 cuatro medidas prioritarias",
+          "ok": true,
+          "detail": "weight|waist|hips|arm"
+        },
+        {
+          "name": "1440x900 buscador filtra zonas",
+          "ok": true,
+          "detail": "Cintura no visible tras buscar"
+        },
+        {
+          "name": "1440x900 antropometría sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "1440x900 guía desde assets/measurements",
+          "ok": true,
+          "detail": {
+            "src": "./assets/measurements/cintura-hombres.webp",
+            "overlay": "./assets/measurements/cintura-hombres-marcas.svg",
+            "complete": true,
+            "width": 501,
+            "overlayComplete": true,
+            "overlayWidth": 175
+          }
+        },
+        {
+          "name": "1440x900 marcas de cintura cargadas",
+          "ok": true,
+          "detail": {
+            "src": "./assets/measurements/cintura-hombres.webp",
+            "overlay": "./assets/measurements/cintura-hombres-marcas.svg",
+            "complete": true,
+            "width": 501,
+            "overlayComplete": true,
+            "overlayWidth": 175
+          }
+        },
+        {
+          "name": "1440x900 fecha base y unidad visibles",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPeso, cintura, cadera y brazo relajado. Cad"
+        },
+        {
+          "name": "1440x900 coma decimal corrige sin duplicar",
+          "ok": true,
+          "detail": {
+            "rowsBefore": 2,
+            "rowsAfter": 2,
+            "text": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPeso, cintura, cadera y brazo relajado. Cad"
+          }
+        },
+        {
+          "name": "1440x900 segunda medida respaldada",
+          "ok": true
+        },
+        {
+          "name": "1440x900 cadera queda pendiente",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPeso, cintura, cadera y brazo relajado. Cad"
+        },
+        {
+          "name": "1440x900 hombro perímetro separado de biacromial",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPeso, cintura, cadera y brazo relajado. Cada ficha declara si su guía está revisada"
+        },
+        {
+          "name": "1440x900 biacromial declarada como anchura",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido"
+        },
+        {
+          "name": "1440x900 controles táctiles >=44 px",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "1440x900 escala 16/14 px",
+          "ok": true,
+          "detail": {
+            "note": 14,
+            "primary": 16
+          }
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-historial-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-progreso-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-medidas-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-historial-detalle-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-progreso-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-medidas-cintura-1440x900.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-medidas-tendencia-1440x900.png"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "despues 390x844 historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "despues 390x844 historial sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "despues 390x844 progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "despues 390x844 progreso sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "despues 390x844 medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "despues 390x844 medidas sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "390x844 historial sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "390x844 tarjetas por día",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "390x844 detalle conserva filtros",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión "
+        },
+        {
+          "name": "390x844 detalle sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "390x844 detalle en una pantalla",
+          "ok": true,
+          "detail": {
+            "list": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": 0,
+              "width": 0,
+              "height": 0,
+              "display": "none"
+            },
+            "detail": {
+              "left": 12,
+              "right": 378,
+              "top": 297,
+              "bottom": 780,
+              "width": 366,
+              "height": 484,
+              "display": "block"
+            }
+          }
+        },
+        {
+          "name": "390x844 retorno con foco",
+          "ok": true,
+          "detail": "foco perdido"
+        },
+        {
+          "name": "390x844 rango visible",
+          "ok": true,
+          "detail": "Rango visible: 09 nov 2026 → 16 nov 2026 · 2 fechas · carga en kg"
+        },
+        {
+          "name": "390x844 ejes y fechas",
+          "ok": true,
+          "detail": {
+            "markers": 2,
+            "axisLoad": "Carga (kg por mancuerna)",
+            "axisReps": "Repeticiones (rep) · eje derecho",
+            "xLabels": "09 nov|16 nov",
+            "rows": 2,
+            "range": "Rango visible: 09 nov 2026 → 16 nov 2026 · 2 fechas · carga en kg"
+          }
+        },
+        {
+          "name": "390x844 tabla equivalente",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "390x844 progreso sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "390x844 radar con escala y procedencia por eje",
+          "ok": true,
+          "detail": {
+            "text": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta). Escala 0–100 % de esta meta. Procedencia: registro demo-session-2.\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero. Escala 0–100 % de esta meta. Procedencia: sin registro.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero. Escala 0–100 % de esta meta. Procedencia: sin registro.\nCargar caso de metas",
+            "axes": 3,
+            "rings": 4,
+            "missing": 2
+          }
+        },
+        {
+          "name": "390x844 dato ausente explicado",
+          "ok": true,
+          "detail": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta). Escala 0–100 % de esta meta. Procedencia: registro demo-session-2.\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero. Escala 0–100 % de esta meta. Procedencia: sin registro.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero. Escala 0–100 % de esta meta. Procedencia: sin registro.\nCargar caso de metas"
+        },
+        {
+          "name": "390x844 origen abre historial",
+          "ok": true,
+          "detail": "← Volver a Progreso"
+        },
+        {
+          "name": "390x844 retorno al origen sin perder contexto",
+          "ok": true,
+          "detail": {
+            "exercise": "all",
+            "period": "all",
+            "metric": "both"
+          }
+        },
+        {
+          "name": "390x844 cuatro familias",
+          "ok": true,
+          "detail": "Perímetros|Pliegues|Anchuras|Composición"
+        },
+        {
+          "name": "390x844 cuatro medidas prioritarias",
+          "ok": true,
+          "detail": "weight|waist|hips|arm"
+        },
+        {
+          "name": "390x844 buscador filtra zonas",
+          "ok": true,
+          "detail": "Cintura no visible tras buscar"
+        },
+        {
+          "name": "390x844 antropometría sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "390x844 guía desde assets/measurements",
+          "ok": true,
+          "detail": {
+            "src": "./assets/measurements/cintura-hombres.webp",
+            "overlay": "./assets/measurements/cintura-hombres-marcas.svg",
+            "complete": true,
+            "width": 501,
+            "overlayComplete": true,
+            "overlayWidth": 175
+          }
+        },
+        {
+          "name": "390x844 marcas de cintura cargadas",
+          "ok": true,
+          "detail": {
+            "src": "./assets/measurements/cintura-hombres.webp",
+            "overlay": "./assets/measurements/cintura-hombres-marcas.svg",
+            "complete": true,
+            "width": 501,
+            "overlayComplete": true,
+            "overlayWidth": 175
+          }
+        },
+        {
+          "name": "390x844 fecha base y unidad visibles",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPeso, cintura, cadera y brazo relajado. Cada ficha declara si su guía está revisad"
+        },
+        {
+          "name": "390x844 guía desplegable junto al campo",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "390x844 guía se puede ocultar",
+          "ok": true,
+          "detail": "false"
+        },
+        {
+          "name": "390x844 coma decimal corrige sin duplicar",
+          "ok": true,
+          "detail": {
+            "rowsBefore": 2,
+            "rowsAfter": 2,
+            "text": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPeso, cintura, cadera y brazo relajado. Cada ficha declara si su guía está revisad"
+          }
+        },
+        {
+          "name": "390x844 segunda medida respaldada",
+          "ok": true
+        },
+        {
+          "name": "390x844 cadera queda pendiente",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPeso, cintura, cadera y brazo relajado. Cada ficha declara si su guía está revisad"
+        },
+        {
+          "name": "390x844 hombro perímetro separado de biacromial",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPeso, cintura, cadera y brazo relajado. Cada ficha declara si su guía está revisada o pendiente.\n\nPeso corporal\nMedida bás"
+        },
+        {
+          "name": "390x844 biacromial declarada como anchura",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPe"
+        },
+        {
+          "name": "390x844 controles táctiles >=44 px",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "390x844 escala 16/14 px",
+          "ok": true,
+          "detail": {
+            "note": 14,
+            "primary": 16
+          }
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-historial-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-progreso-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-medidas-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-historial-detalle-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-progreso-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-medidas-cintura-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-medidas-tendencia-390x844.png"
+      ]
+    },
+    {
+      "viewport": "320x844",
+      "checks": [
+        {
+          "name": "despues 320x844 historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "despues 320x844 historial sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "despues 320x844 progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "despues 320x844 progreso sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "despues 320x844 medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "despues 320x844 medidas sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "320x844 historial sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "320x844 tarjetas por día",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "320x844 detalle conserva filtros",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión "
+        },
+        {
+          "name": "320x844 detalle sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "320x844 detalle en una pantalla",
+          "ok": true,
+          "detail": {
+            "list": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": 0,
+              "width": 0,
+              "height": 0,
+              "display": "none"
+            },
+            "detail": {
+              "left": 12,
+              "right": 308,
+              "top": 269,
+              "bottom": 903,
+              "width": 296,
+              "height": 634,
+              "display": "block"
+            }
+          }
+        },
+        {
+          "name": "320x844 retorno con foco",
+          "ok": true,
+          "detail": "foco perdido"
+        },
+        {
+          "name": "320x844 rango visible",
+          "ok": true,
+          "detail": "Rango visible: 09 nov 2026 → 16 nov 2026 · 2 fechas · carga en kg"
+        },
+        {
+          "name": "320x844 ejes y fechas",
+          "ok": true,
+          "detail": {
+            "markers": 2,
+            "axisLoad": "Carga (kg por mancuerna)",
+            "axisReps": "Repeticiones (rep) · eje derecho",
+            "xLabels": "09 nov|16 nov",
+            "rows": 2,
+            "range": "Rango visible: 09 nov 2026 → 16 nov 2026 · 2 fechas · carga en kg"
+          }
+        },
+        {
+          "name": "320x844 tabla equivalente",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "320x844 progreso sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "320x844 radar con escala y procedencia por eje",
+          "ok": true,
+          "detail": {
+            "text": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta). Escala 0–100 % de esta meta. Procedencia: registro demo-session-2.\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero. Escala 0–100 % de esta meta. Procedencia: sin registro.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero. Escala 0–100 % de esta meta. Procedencia: sin registro.\nCargar caso de metas",
+            "axes": 3,
+            "rings": 4,
+            "missing": 2
+          }
+        },
+        {
+          "name": "320x844 dato ausente explicado",
+          "ok": true,
+          "detail": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n1 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta). Escala 0–100 % de esta meta. Procedencia: registro demo-session-2.\nFlexiones · meta 12 repeticiones\nSin dato: no se dibuja un cero. Escala 0–100 % de esta meta. Procedencia: sin registro.\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero. Escala 0–100 % de esta meta. Procedencia: sin registro.\nCargar caso de metas"
+        },
+        {
+          "name": "320x844 origen abre historial",
+          "ok": true,
+          "detail": "← Volver a Progreso"
+        },
+        {
+          "name": "320x844 retorno al origen sin perder contexto",
+          "ok": true,
+          "detail": {
+            "exercise": "all",
+            "period": "all",
+            "metric": "both"
+          }
+        },
+        {
+          "name": "320x844 cuatro familias",
+          "ok": true,
+          "detail": "Perímetros|Pliegues|Anchuras|Composición"
+        },
+        {
+          "name": "320x844 cuatro medidas prioritarias",
+          "ok": true,
+          "detail": "weight|waist|hips|arm"
+        },
+        {
+          "name": "320x844 buscador filtra zonas",
+          "ok": true,
+          "detail": "Cintura no visible tras buscar"
+        },
+        {
+          "name": "320x844 antropometría sin desborde",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "320x844 guía desde assets/measurements",
+          "ok": true,
+          "detail": {
+            "src": "./assets/measurements/cintura-hombres.webp",
+            "overlay": "./assets/measurements/cintura-hombres-marcas.svg",
+            "complete": true,
+            "width": 501,
+            "overlayComplete": true,
+            "overlayWidth": 175
+          }
+        },
+        {
+          "name": "320x844 marcas de cintura cargadas",
+          "ok": true,
+          "detail": {
+            "src": "./assets/measurements/cintura-hombres.webp",
+            "overlay": "./assets/measurements/cintura-hombres-marcas.svg",
+            "complete": true,
+            "width": 501,
+            "overlayComplete": true,
+            "overlayWidth": 175
+          }
+        },
+        {
+          "name": "320x844 fecha base y unidad visibles",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPeso, cintura, cadera y brazo relajado. Cada ficha declara si su guía está revisad"
+        },
+        {
+          "name": "320x844 guía desplegable junto al campo",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "320x844 guía se puede ocultar",
+          "ok": true,
+          "detail": "false"
+        },
+        {
+          "name": "320x844 coma decimal corrige sin duplicar",
+          "ok": true,
+          "detail": {
+            "rowsBefore": 2,
+            "rowsAfter": 2,
+            "text": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPeso, cintura, cadera y brazo relajado. Cada ficha declara si su guía está revisad"
+          }
+        },
+        {
+          "name": "320x844 segunda medida respaldada",
+          "ok": true
+        },
+        {
+          "name": "320x844 cadera queda pendiente",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPeso, cintura, cadera y brazo relajado. Cada ficha declara si su guía está revisad"
+        },
+        {
+          "name": "320x844 hombro perímetro separado de biacromial",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPeso, cintura, cadera y brazo relajado. Cada ficha declara si su guía está revisada o pendiente.\n\nPeso corporal\nMedida bás"
+        },
+        {
+          "name": "320x844 biacromial declarada como anchura",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nEmpieza por estas cuatro medidas\n\nPe"
+        },
+        {
+          "name": "320x844 controles táctiles >=44 px",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "320x844 escala 16/14 px",
+          "ok": true,
+          "detail": {
+            "note": 14,
+            "primary": 16
+          }
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-historial-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-progreso-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-medidas-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-historial-detalle-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-progreso-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-medidas-cintura-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-acabado-seguimiento\\Training 2.0\\qa\\acabado-despues-medidas-tendencia-320x844.png"
+      ]
+    }
+  ],
+  "consoleErrors": [],
+  "visualReview": "pendiente: el modelo no puede leer imágenes; se entregan rutas de captura",
+  "consoleErrorsOk": true
+}

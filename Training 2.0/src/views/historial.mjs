@@ -101,12 +101,13 @@ export function trackingUI(state) {
         period: "all",
         selectedDay: null,
         returnFocusDay: null,
+        returnTo: null,
         demoPair: false,
         unilateralFocusId: null,
       },
       unilateral: { caseId: "off" },
       progress: { exercise: "all", period: "all", metric: "both", demoGoals: false },
-      measures: { tab: "perimeters", openId: "waist", sex: "male", message: "", drafts: {}, revealGuide: false },
+      measures: { tab: "perimeters", openId: "waist", sex: "male", message: "", drafts: {}, revealGuide: false, search: "", guideOpen: true },
       units: "metric",
       coachOptIn: false,
     };
@@ -115,14 +116,17 @@ export function trackingUI(state) {
   if (!ui.history) {
     ui.history = {
       exercise: "all", period: "all", selectedDay: null,
-      returnFocusDay: null, demoPair: false, unilateralFocusId: null,
+      returnFocusDay: null, returnTo: null, demoPair: false, unilateralFocusId: null,
     };
   }
   if (ui.history.unilateralFocusId === undefined) ui.history.unilateralFocusId = null;
-  if (!ui.progress) ui.progress = { exercise: "all", period: "all", metric: "both" };
-  if (!ui.measures) ui.measures = { tab: "perimeters", openId: "waist", drafts: {}, revealGuide: false };
+  if (ui.history.returnTo === undefined) ui.history.returnTo = null;
+  if (!ui.progress) ui.progress = { exercise: "all", period: "all", metric: "both", demoGoals: false };
+  if (!ui.measures) ui.measures = { tab: "perimeters", openId: "waist", drafts: {}, revealGuide: false, search: "", guideOpen: true };
   if (!ui.measures.drafts) ui.measures.drafts = {};
   if (ui.measures.revealGuide === undefined) ui.measures.revealGuide = false;
+  if (ui.measures.search === undefined) ui.measures.search = "";
+  if (ui.measures.guideOpen === undefined) ui.measures.guideOpen = true;
   if (!ui.unilateral) ui.unilateral = { caseId: "off" };
   if (typeof ui.unilateral.caseId !== "string") ui.unilateral.caseId = "off";
   return ui;
@@ -356,18 +360,25 @@ export function filterBar(state, ctx, kind) {
     { id: "all", label: "Todos los ejercicios" },
     ...exerciseIds.map((id) => ({ id, label: exerciseLabel(state, id) })),
   ];
-  const select = (label, options, key) =>
-    selectControl(
+  const select = (label, options, key) => {
+    const field = selectControl(
       options,
       filter[key],
       (value) =>
         ctx.update((draft) => {
           const ui = trackingUI(draft);
           ui[kind][key] = value;
-          if (kind === "history") ui.history.selectedDay = null;
+          if (kind === "history") {
+            ui.history.selectedDay = null;
+            ui.history.returnTo = null;
+          }
         }),
       label,
     );
+    const suffix = key.charAt(0).toUpperCase() + key.slice(1);
+    field.querySelector("select").dataset[`${kind}${suffix}`] = "true";
+    return field;
+  };
   return el(
     "div",
     "st-controls",
@@ -452,9 +463,10 @@ function sessionCard(state, ctx, group) {
   const open = button("Abrir sesión", () =>
     ctx.update((draft) => {
       const ui = trackingUI(draft);
-      ui.history.selectedDay = group.day;
-      ui.history.returnFocusDay = group.day;
-    }), "st-btn st-btn-primary",
+       ui.history.selectedDay = group.day;
+       ui.history.returnFocusDay = group.day;
+       ui.history.returnTo = null;
+     }), "st-btn st-btn-primary",
   );
   open.dataset.sessionOpen = group.day;
   head.append(title, open);
@@ -562,16 +574,20 @@ function renderDetail(root, ctx, group) {
   const filter = trackingUI(state).history;
   const focusId = filter.unilateralFocusId;
   filter.unilateralFocusId = null;
-  const back = button("← Volver al historial", () =>
+  const returnToProgreso = filter.returnTo === "progreso";
+  const back = button(returnToProgreso ? "← Volver a Progreso" : "← Volver al historial", () => {
     ctx.update((draft) => {
       const ui = trackingUI(draft);
       ui.history.selectedDay = null;
       ui.history.returnFocusDay = group.day;
-    }), "st-btn st-btn-primary",
-  );
+      ui.history.returnTo = null;
+    }, { redraw: !returnToProgreso });
+    if (returnToProgreso) ctx.navigate("progreso");
+  }, "st-btn st-btn-primary");
   back.dataset.backHistory = "true";
   root.append(back);
   const card = el("article", "st-card st-detail");
+  card.dataset.sessionDetail = group.day;
   card.append(
     el("span", "st-pill st-pill-source", "Sesión agrupada · registro compartido"),
     el("h2", "st-card-title", `Sesión del ${shortDate(group.day)}`),
@@ -658,16 +674,19 @@ export function render(root, ctx) {
 
   const groups = groupByDay(rows);
   const selected = groups.find((group) => group.day === ui.history.selectedDay);
-  if (ui.history.selectedDay && selected) {
-    renderDetail(root, ctx, selected);
-    return;
-  }
-  if (ui.history.selectedDay) ui.history.selectedDay = null;
+  if (ui.history.selectedDay && !selected) ui.history.selectedDay = null;
+
+  const layout = el("div", "st-historial-layout");
+  layout.dataset.detailOpen = String(Boolean(selected));
+  const listPane = el("div", "st-historial-list");
+  const detailPane = el("div", "st-historial-detail");
+  layout.append(listPane, detailPane);
+  root.append(layout);
 
   const controls = filterBar(state, ctx, "history");
   controls.append(unilateralCaseControl(state, ctx));
-  root.append(controls);
-  root.append(
+  listPane.append(controls);
+  listPane.append(
     el(
       "p",
       "st-note",
@@ -676,7 +695,7 @@ export function render(root, ctx) {
   );
 
   if (groups.length === 0) {
-    root.append(
+    listPane.append(
       emptyCard(
         "Sin sesiones en este periodo",
         "No se dibuja una tarjeta vacía ni una curva de ceros: sin registros no hay nada que mostrar.",
@@ -686,18 +705,31 @@ export function render(root, ctx) {
             trackingUI(draft).history.period = "all";
           }),
       ),
+      pairControl(state, ctx),
     );
-    root.append(pairControl(state, ctx));
-    return;
+  } else {
+    const list = el("ul", "st-list");
+    for (const group of groups) {
+      const item = el("li");
+      item.append(sessionCard(state, ctx, group));
+      list.append(item);
+    }
+    listPane.append(list, pairControl(state, ctx));
   }
 
-  const list = el("ul", "st-list");
-  for (const group of groups) {
-    const item = el("li");
-    item.append(sessionCard(state, ctx, group));
-    list.append(item);
+  if (selected) {
+    renderDetail(detailPane, ctx, selected);
+  } else {
+    detailPane.append(
+      el(
+        "div",
+        "st-card st-detail-placeholder",
+        el("h2", "st-card-title", "Detalle de la sesión"),
+        el("p", "st-note", "Selecciona un día para ver sus ejercicios y series aquí."),
+      ),
+    );
   }
-  root.append(list, pairControl(state, ctx));
+
   const focusDay = ui.history.returnFocusDay;
   if (focusDay) {
     ui.history.returnFocusDay = null;
