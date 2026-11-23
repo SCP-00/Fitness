@@ -1,0 +1,451 @@
+{
+  "base": "http://127.0.0.1:5281/",
+  "viewports": {
+    "1868x939": {
+      "inicio": {
+        "scrollWidth": 1868,
+        "innerWidth": 1868,
+        "scrollHeight": 939,
+        "innerHeight": 939,
+        "homeBlocks": 5,
+        "minis": 4,
+        "gearButtons": 3,
+        "recordLinks": 1,
+        "evoMetric": "load",
+        "routineCards": 0,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": true
+      },
+      "rutinas": {
+        "scrollWidth": 1868,
+        "innerWidth": 1868,
+        "scrollHeight": 939,
+        "innerHeight": 939,
+        "homeBlocks": 0,
+        "minis": 0,
+        "gearButtons": 0,
+        "recordLinks": 0,
+        "evoMetric": null,
+        "routineCards": 6,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": true
+      },
+      "equipo": {
+        "scrollWidth": 1868,
+        "innerWidth": 1868,
+        "scrollHeight": 939,
+        "innerHeight": 939,
+        "homeBlocks": 0,
+        "minis": 0,
+        "gearButtons": 0,
+        "recordLinks": 0,
+        "evoMetric": null,
+        "routineCards": 0,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": true
+      },
+      "ajustes": {
+        "scrollWidth": 1868,
+        "innerWidth": 1868,
+        "scrollHeight": 974,
+        "innerHeight": 939,
+        "homeBlocks": 0,
+        "minis": 0,
+        "gearButtons": 0,
+        "recordLinks": 0,
+        "evoMetric": null,
+        "routineCards": 0,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": false
+      }
+    },
+    "1280x720": {
+      "inicio": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "scrollHeight": 720,
+        "innerHeight": 720,
+        "homeBlocks": 5,
+        "minis": 4,
+        "gearButtons": 3,
+        "recordLinks": 1,
+        "evoMetric": "load",
+        "routineCards": 0,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": true
+      },
+      "rutinas": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "scrollHeight": 725,
+        "innerHeight": 720,
+        "homeBlocks": 0,
+        "minis": 0,
+        "gearButtons": 0,
+        "recordLinks": 0,
+        "evoMetric": null,
+        "routineCards": 6,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": false
+      },
+      "equipo": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "scrollHeight": 720,
+        "innerHeight": 720,
+        "homeBlocks": 0,
+        "minis": 0,
+        "gearButtons": 0,
+        "recordLinks": 0,
+        "evoMetric": null,
+        "routineCards": 0,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": true
+      },
+      "ajustes": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "scrollHeight": 1001,
+        "innerHeight": 720,
+        "homeBlocks": 0,
+        "minis": 0,
+        "gearButtons": 0,
+        "recordLinks": 0,
+        "evoMetric": null,
+        "routineCards": 0,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": false
+      }
+    },
+    "390x844": {
+      "inicio": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "homeBlocks": 5,
+        "minis": 4,
+        "gearButtons": 3,
+        "recordLinks": 1,
+        "evoMetric": "load",
+        "routineCards": 0,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": true
+      },
+      "rutinas": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1116,
+        "innerHeight": 844,
+        "homeBlocks": 0,
+        "minis": 0,
+        "gearButtons": 0,
+        "recordLinks": 0,
+        "evoMetric": null,
+        "routineCards": 6,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": false
+      },
+      "equipo": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "homeBlocks": 0,
+        "minis": 0,
+        "gearButtons": 0,
+        "recordLinks": 0,
+        "evoMetric": null,
+        "routineCards": 0,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": true
+      },
+      "ajustes": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 1247,
+        "innerHeight": 844,
+        "homeBlocks": 0,
+        "minis": 0,
+        "gearButtons": 0,
+        "recordLinks": 0,
+        "evoMetric": null,
+        "routineCards": 0,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": false
+      }
+    },
+    "320x844": {
+      "inicio": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 857,
+        "innerHeight": 844,
+        "homeBlocks": 5,
+        "minis": 4,
+        "gearButtons": 3,
+        "recordLinks": 1,
+        "evoMetric": "load",
+        "routineCards": 0,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": false
+      },
+      "rutinas": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1168,
+        "innerHeight": 844,
+        "homeBlocks": 0,
+        "minis": 0,
+        "gearButtons": 0,
+        "recordLinks": 0,
+        "evoMetric": null,
+        "routineCards": 6,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": false
+      },
+      "equipo": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "homeBlocks": 0,
+        "minis": 0,
+        "gearButtons": 0,
+        "recordLinks": 0,
+        "evoMetric": null,
+        "routineCards": 0,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": true
+      },
+      "ajustes": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "scrollHeight": 1261,
+        "innerHeight": 844,
+        "homeBlocks": 0,
+        "minis": 0,
+        "gearButtons": 0,
+        "recordLinks": 0,
+        "evoMetric": null,
+        "routineCards": 0,
+        "sessionCards": 0,
+        "smallestFontPx": 11,
+        "permissionCalls": 0,
+        "noHorizontalOverflow": true,
+        "noVerticalScroll": false
+      }
+    }
+  },
+  "functional": {
+    "barOff": {
+      "pressed": "false",
+      "hero": "1Press de suelo con mancuernasListo2DominadasSin sustituto3Fondos en paralelasListo",
+      "count": "2 disponibles hoy",
+      "event": {
+        "revision": 1,
+        "today": "2026-11-23",
+        "source": "inicio",
+        "scope": "today",
+        "gearId": "pull-up-bar",
+        "gear": [
+          "dumbbells",
+          "dip-bars"
+        ],
+        "baseGear": [
+          "dumbbells",
+          "dip-bars",
+          "pull-up-bar"
+        ],
+        "profileId": "home"
+      }
+    },
+    "weekAfterToday": {
+      "today": "\n      \n        lun 23\n        Solo hoy\n      \n      Tren superior\n      Equipo efectivo: mancuernas · paralelas\n      Press de suelo con mancuernasListoDominadasSin sustitutoFondos en paralelasListo\n    ",
+      "friday": "\n      \n        vie 27\n        Perfil base\n      \n      Cuerpo completo\n      Equipo efectivo: mancuernas · paralelas · barra de dominadas\n      Press de suelo con mancuernasListoDominadasListoSentadilla dividida con mancuernasListo\n    ",
+      "template": "\n      \n        Tren superior\n        1×/semana\n      \n      lun 23 · 3 ejercicios · plantilla intacta\n      Ver detalle\n        Press de suelo con mancuernasmancuernasDominadasbarra de dominadasFondos en paralelasparalelas\n      \n    "
+    },
+    "barRestored": "true",
+    "evolution": {
+      "before": "load",
+      "after": "weight",
+      "selected": "measure"
+    },
+    "ajustesInitial": {
+      "email": "",
+      "notifications": false,
+      "coachOpen": false,
+      "permissionCalls": 0
+    },
+    "nameFocusKept": "aj-name",
+    "weightMessage": "Peso guardado en Medidas: 70,5 kg.",
+    "greeting": "Hola, Ana",
+    "weightInEvolution": {
+      "metric": "weight",
+      "value": "70,5 kg"
+    },
+    "equipoLayout": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "scrollHeight": 720,
+      "innerHeight": 720,
+      "homeBlocks": 0,
+      "minis": 0,
+      "gearButtons": 0,
+      "recordLinks": 0,
+      "evoMetric": null,
+      "routineCards": 0,
+      "sessionCards": 0,
+      "smallestFontPx": 11,
+      "permissionCalls": 0
+    },
+    "scopeInitiallyHidden": true,
+    "scopeAfterEdit": false,
+    "gearTip": "Material de hoy: mancuernas · paralelas · barra de dominadas. Cubre los ejercicios pendientes de hoy.",
+    "soloHoy": {
+      "revision": 3,
+      "today": "2026-11-23",
+      "source": "equipo",
+      "scope": "today",
+      "gearId": null,
+      "gear": [
+        "dumbbells",
+        "dip-bars",
+        "pull-up-bar",
+        "jump-rope"
+      ],
+      "baseGear": [
+        "dumbbells",
+        "dip-bars",
+        "pull-up-bar"
+      ],
+      "profileId": "home"
+    },
+    "desdeHoy": {
+      "revision": 4,
+      "today": "2026-11-23",
+      "source": "equipo",
+      "scope": "from-today",
+      "gearId": null,
+      "gear": [
+        "dip-bars",
+        "pull-up-bar"
+      ],
+      "baseGear": [
+        "dip-bars",
+        "pull-up-bar"
+      ],
+      "profileId": "home"
+    },
+    "cancelar": {
+      "revision": 5,
+      "today": "2026-11-23",
+      "source": "equipo",
+      "scope": "cancel",
+      "gearId": null,
+      "gear": [
+        "dip-bars",
+        "pull-up-bar"
+      ],
+      "baseGear": [
+        "dip-bars",
+        "pull-up-bar"
+      ],
+      "profileId": "home"
+    },
+    "origin": "Propia",
+    "events": [
+      {
+        "revision": 1,
+        "scope": "today",
+        "source": "inicio"
+      },
+      {
+        "revision": 2,
+        "scope": "today",
+        "source": "inicio"
+      },
+      {
+        "revision": 3,
+        "scope": "today",
+        "source": "equipo"
+      },
+      {
+        "revision": 4,
+        "scope": "from-today",
+        "source": "equipo"
+      },
+      {
+        "revision": 5,
+        "scope": "cancel",
+        "source": "equipo"
+      }
+    ]
+  },
+  "errors": [],
+  "screenshots": [
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-inicio-1868x939.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-rutinas-1868x939.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-equipo-1868x939.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-ajustes-1868x939.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-inicio-1280x720.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-rutinas-1280x720.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-equipo-1280x720.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-ajustes-1280x720.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-inicio-390x844.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-rutinas-390x844.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-equipo-390x844.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-ajustes-390x844.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-inicio-320x844.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-rutinas-320x844.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-equipo-320x844.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-ajustes-320x844.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-inicio-barra-hoy-1280x720.png",
+    "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-organizacion\\Training 2.0\\qa\\r2-equipo-draft-1280x720.png"
+  ]
+}

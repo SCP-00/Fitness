@@ -1,10 +1,11 @@
 import {
-  effectiveProfileId,
+  effectiveGear,
   formatShortDay,
   formatWeekRange,
   gearName,
   resolveExercise,
   scopeLabel,
+  ui1,
 } from "./equipo.mjs";
 
 function esc(value) {
@@ -17,12 +18,28 @@ function esc(value) {
   })[char]);
 }
 
-function gearList(state, profileId) {
-  const gear = state.profiles[profileId]?.gear ?? [];
-  return gear.length ? gear.map(gearName).join(" · ") : "sin equipo";
+function templateCard(state, day, frequency) {
+  const exercises = day.exerciseIds
+    .map((id) => state.exercises?.[id])
+    .filter(Boolean)
+    .map((exercise) => {
+      const gear = (exercise.gear ?? []).map(gearName).join(" + ") || "sin equipo";
+      return `<li><strong>${esc(exercise.name)}</strong><small>${esc(gear)}</small></li>`;
+    })
+    .join("");
+  return `<article class="org-routine org-routine--template" data-day="${esc(day.day)}">
+      <header class="org-routine__head">
+        <span class="org-routine__label">${esc(day.title)}</span>
+        <span class="org-tag">${esc(frequency)}×/semana</span>
+      </header>
+      <p class="org-routine__meta">${esc(formatShortDay(day.day))} · ${esc(day.exerciseIds.length)} ejercicios · plantilla intacta</p>
+      <details class="org-routine__detail"><summary>Ver detalle</summary>
+        <ul class="org-exercise-list">${exercises}</ul>
+      </details>
+    </article>`;
 }
 
-function exerciseLine(state, id, day) {
+function effectiveLine(state, id, day) {
   const item = resolveExercise(state, id, day);
   const display = item.status === "substitute" ? item.substitute.name : item.name;
   const tag =
@@ -34,30 +51,28 @@ function exerciseLine(state, id, day) {
   return `<li class="org-exercise"><span><strong>${esc(display)}</strong>${item.status === "substitute" ? `<small>antes: ${esc(item.name)}</small>` : ""}</span>${tag}</li>`;
 }
 
-export function render(root, { state, navigate } = {}) {
-  const templateDays = state.week
-    .map(
-      (day) => `<article class="org-day" data-day="${esc(day.day)}">
-        <header class="org-day__head"><span class="org-day__name">${esc(formatShortDay(day.day))}</span><span class="org-tag">${esc(day.exerciseIds.length)} ejercicios</span></header>
-        <h3>${esc(day.title)}</h3>
-        <ul class="org-exercise-list">${day.exerciseIds.map((id) => exerciseLine(state, id, day.day)).join("")}</ul>
-      </article>`,
-    )
-    .join("");
+function effectiveCard(state, day) {
+  const gear = effectiveGear(state, day.day).map(gearName).join(" · ") || "sin equipo";
+  return `<article class="org-routine org-routine--effective" data-day="${esc(day.day)}">
+      <header class="org-routine__head">
+        <span class="org-routine__label">${esc(formatShortDay(day.day))}</span>
+        <span class="org-chip">${esc(scopeLabel(state, day.day))}</span>
+      </header>
+      <h3>${esc(day.title)}</h3>
+      <p class="org-routine__meta">Equipo efectivo: ${esc(gear)}</p>
+      <ul class="org-exercise-list">${day.exerciseIds.map((id) => effectiveLine(state, id, day.day)).join("")}</ul>
+    </article>`;
+}
 
-  const effectiveDays = state.week
-    .map((day) => {
-      const profileId = effectiveProfileId(state, day.day);
-      const profile = state.profiles[profileId];
-      const isFriday = day.day === state.week[state.week.length - 1].day;
-      return `<article class="org-day org-day--effective ${isFriday ? "org-day--friday" : ""}" data-day="${esc(day.day)}">
-        <header class="org-day__head"><span class="org-day__name">${esc(formatShortDay(day.day))}</span><span class="org-tag org-tag--swap">${esc(scopeLabel(state, day.day))}</span></header>
-        <h3>${esc(day.title)}</h3>
-        <p class="org-day__gear"><span class="org-chip">${esc(profile?.name ?? profileId)}</span>${esc(gearList(state, profileId))}</p>
-        <ul class="org-exercise-list">${day.exerciseIds.map((id) => exerciseLine(state, id, day.day)).join("")}</ul>
-      </article>`;
-    })
+export function render(root, { state, navigate, update } = {}) {
+  const ui = ui1(state);
+  const origin = ui.routineOrigin ?? "Plantilla";
+  const counts = new Map();
+  for (const day of state.week) counts.set(day.title, (counts.get(day.title) ?? 0) + 1);
+  const templateDays = state.week
+    .map((day) => templateCard(state, day, counts.get(day.title) ?? 1))
     .join("");
+  const effectiveDays = state.week.map((day) => effectiveCard(state, day)).join("");
 
   root.innerHTML = `<div class="org-view org-rutinas">
     <header class="org-page-head">
@@ -67,25 +82,46 @@ export function render(root, { state, navigate } = {}) {
 
     <div class="org-week-layout">
       <section class="org-card" aria-labelledby="org-template-title">
-        <h2 id="org-template-title" class="org-card-title">Plantilla semanal</h2>
-        <p class="org-note">Los tres días prescritos. No se modifica al cambiar de equipo.</p>
-        <div class="org-day-list">${templateDays}</div>
+        <h2 id="org-template-title" class="org-card-title">Plantillas de la app</h2>
+        <p class="org-note">Etiqueta, frecuencia y detalle. No cambian con el equipo.</p>
+        <div class="org-routine-list">${templateDays}</div>
       </section>
 
-      <section class="org-card" aria-labelledby="org-effective-title">
+      <section class="org-card" aria-labelledby="org-active-title">
         <div class="org-section-head">
-          <h2 id="org-effective-title" class="org-card-title">Vista efectiva</h2>
+          <h2 id="org-active-title" class="org-card-title">Rutina activa</h2>
           ${navigate ? '<button type="button" class="org-link" data-action="equipment">Cambiar equipo</button>' : ""}
         </div>
-        <p class="org-note" role="status">Hoy: ${esc(state.profiles[effectiveProfileId(state)]?.name)} · viernes: ${esc(state.profiles[effectiveProfileId(state, state.week[state.week.length - 1].day)]?.name)}. Las series registradas no se reescriben.</p>
-        <div class="org-day-list">${effectiveDays}</div>
-        <p class="org-note">«Sin sustituto» significa que el catálogo de demo no ofrece una alternativa compatible: no se inventa una.</p>
+        <div class="org-origin">
+          <label for="org-origin-select">Origen</label>
+          <select id="org-origin-select" data-action="origin">
+            ${["Propia", "Plantilla", "Recomendada"]
+              .map(
+                (option) =>
+                  `<option value="${option}"${option === origin ? " selected" : ""}>${option}</option>`,
+              )
+              .join("")}
+          </select>
+          <span class="org-chip" data-role="origin-chip">${esc(origin)}</span>
+        </div>
+        <p class="org-note" role="status">Semana efectiva ${esc(formatWeekRange(state))}. Solo se adapta lo pendiente de la rutina activa; las plantillas y las series registradas no se reescriben.</p>
+        <div class="org-routine-list">${effectiveDays}</div>
       </section>
     </div>
   </div>`;
 
-  root.addEventListener("click", (event) => {
+  root.onclick = (event) => {
     const button = event.target.closest('[data-action="equipment"]');
     if (button && root.contains(button) && navigate) navigate("equipo");
-  });
+  };
+
+  root.onchange = (event) => {
+    const select = event.target.closest('[data-action="origin"]');
+    if (!select || !root.contains(select) || !update) return;
+    update((draftState) => {
+      ui1(draftState).routineOrigin = select.value;
+    }, { redraw: false });
+    const chip = root.querySelector('[data-role="origin-chip"]');
+    if (chip) chip.textContent = select.value;
+  };
 }

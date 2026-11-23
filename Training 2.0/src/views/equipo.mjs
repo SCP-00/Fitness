@@ -1,4 +1,4 @@
-import { DEMO_SUBSTITUTES, effectiveProfileId as profileForDay, planWeek } from "../domain/plan-equipment.mjs";
+import { DEMO_SUBSTITUTES } from "../domain/plan-equipment.mjs";
 
 const GEAR_NAMES = {
   dumbbells: "mancuernas",
@@ -7,50 +7,169 @@ const GEAR_NAMES = {
   "jump-rope": "cuerda",
 };
 
-export function gearName(id) {
-  return GEAR_NAMES[id] ?? id;
+const GEAR_GLYPHS = {
+  dumbbells:
+    '<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12" />',
+  "pull-up-bar":
+    '<path d="M3 4v16M21 4v16M3 5h18M8 5v4M16 5v4" />',
+  "dip-bars":
+    '<path d="M5 20V9h3v11M16 20V9h3v11M5 9h3M16 9h3" />',
+  "jump-rope":
+    '<path d="M6 4v4M18 4v4M6 8c0 6 12 2 12 8M6 16v4M18 16v4M6 8c0 6-2 8-2 8M18 16c0 0 2 2 2 2" />',
+};
+const GENERIC_GLYPH = '<circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" />';
+
+/** UI1's lazily-created fields. demo.mjs is never edited. */
+export function ui1(state) {
+  if (!state.ui1) {
+    state.ui1 = {
+      evolutionIndex: 0,
+      routineOrigin: "Plantilla",
+      profile: {
+        birthDate: "",
+        sex: "",
+        heightCm: null,
+        email: "",
+        notifications: false,
+        notificationStatus: "",
+      },
+      profileText: { heightCm: "", weightKg: "" },
+      ajustesMessage: "",
+      recordSessionId: null,
+    };
+  }
+  const current = state.ui1;
+  current.profile ??= {
+    birthDate: "",
+    sex: "",
+    heightCm: null,
+    email: "",
+    notifications: false,
+    notificationStatus: "",
+  };
+  current.profileText ??= { heightCm: "", weightKg: "" };
+  current.evolutionIndex ??= 0;
+  current.routineOrigin ??= "Plantilla";
+  current.ajustesMessage ??= "";
+  current.recordSessionId ??= null;
+  return current;
 }
 
-function equipmentContext(state) {
-  return {
-    today: state.today,
-    baseProfileId: "home",
-    changes: state.equipmentChanges ?? [],
+export function gearName(id) {
+  return GEAR_NAMES[id] ?? String(id ?? "");
+}
+
+/** Own line icons: no external assets, no third-party icon font. */
+export function gearIcon(id, className = "org-gear__icon") {
+  const glyph = GEAR_GLYPHS[id] ?? GENERIC_GLYPH;
+  return `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${glyph}</svg>`;
+}
+
+export function equipmentChanges(state) {
+  if (!Array.isArray(state.equipmentChanges)) state.equipmentChanges = [];
+  return state.equipmentChanges;
+}
+
+export function baseProfileId(state) {
+  const candidate = state.baseProfileId ?? state.profileId ?? "home";
+  return state.profiles?.[candidate] ? candidate : "home";
+}
+
+export function baseGear(state) {
+  return [...(state.profiles?.[baseProfileId(state)]?.gear ?? [])];
+}
+
+/**
+ * Stable declared catalog. It is captured once from the shared state so an
+ * edit cannot make an item vanish from the editor before it can be cancelled.
+ */
+export function declaredInventory(state) {
+  if (!Array.isArray(state.inventoryCatalog) || state.inventoryCatalog.length === 0) {
+    const initial = [...baseGear(state)];
+    const addInitial = (value) => {
+      const id = typeof value === "string" ? value : value?.id;
+      if (typeof id === "string" && id && !initial.includes(id)) initial.push(id);
+    };
+    for (const profile of Object.values(state.profiles ?? {})) {
+      for (const item of profile?.gear ?? []) addInitial(item);
+    }
+    for (const item of Array.isArray(state.inventory) ? state.inventory : []) addInitial(item);
+    if (state.gearCatalog && typeof state.gearCatalog === "object") {
+      for (const id of Object.keys(state.gearCatalog)) addInitial(id);
+    }
+    state.inventoryCatalog = initial;
+  }
+  const ids = [...state.inventoryCatalog];
+  const add = (value) => {
+    const id = typeof value === "string" ? value : value?.id;
+    if (typeof id === "string" && id && !ids.includes(id)) ids.push(id);
   };
+  for (const profile of Object.values(state.profiles ?? {})) {
+    for (const item of profile?.gear ?? []) add(item);
+  }
+  for (const item of Array.isArray(state.inventory) ? state.inventory : []) add(item);
+  if (state.gearCatalog && typeof state.gearCatalog === "object") {
+    for (const id of Object.keys(state.gearCatalog)) add(id);
+  }
+  return ids;
 }
 
 export function effectiveProfileId(state, day = state.today) {
-  return profileForDay({ ...equipmentContext(state), day });
+  const changes = [...equipmentChanges(state)]
+    .map((change, index) => ({ change, index }))
+    .sort(
+      (a, b) =>
+        String(a.change.appliedOn).localeCompare(String(b.change.appliedOn)) || a.index - b.index,
+    )
+    .map((entry) => entry.change);
+  let profileId = baseProfileId(state);
+  let temporaryId = null;
+  for (const change of changes) {
+    if (String(change.appliedOn) > String(day)) continue;
+    if (change.scope === "today") {
+      if (change.appliedOn === day && day === state.today) temporaryId = change.profileId;
+    } else if (change.scope === "from-today") {
+      profileId = change.profileId;
+    }
+  }
+  if (!changes.length && state.temporaryProfile && day === state.today) {
+    temporaryId = state.temporaryProfile;
+  }
+  return temporaryId && state.profiles?.[temporaryId] ? temporaryId : profileId;
+}
+
+/** Gear actually usable on a civil day. `gearToday` never touches the base. */
+export function effectiveGear(state, day = state.today) {
+  if (day === state.today && Array.isArray(state.gearToday)) return [...state.gearToday];
+  const profileId = effectiveProfileId(state, day);
+  return [...(state.profiles?.[profileId]?.gear ?? [])];
 }
 
 export function scopeLabel(state, day = state.today) {
+  if (Array.isArray(state.gearToday) && day === state.today) return "Solo hoy";
   if (state.temporaryProfile && day === state.today) return "Solo hoy";
-  if (state.profileId !== "home") return "Desde hoy";
+  if (baseProfileId(state) !== "home") return "Desde hoy";
   return "Perfil base";
 }
 
 export function resolveExercise(state, exerciseId, day = state.today) {
-  const exercise = state.exercises[exerciseId];
+  const exercise = state.exercises?.[exerciseId];
   if (!exercise) {
-    return { id: exerciseId, name: exerciseId, status: "unavailable", detail: "Ejercicio no disponible en la demo." };
+    return {
+      id: exerciseId,
+      name: exerciseId,
+      status: "unavailable",
+      requiredGear: [],
+      missingGear: [],
+      gearLabel: "sin dato",
+      substitute: null,
+      detail: "Ejercicio no disponible en la demo.",
+    };
   }
 
-  const requiredGear = exercise.gear ?? [];
-  const recordedSets = day === state.today
-    ? Object.fromEntries([[exerciseId, state.session.recorded.filter((row) => row.exerciseId === exerciseId).length]])
-    : {};
-  const projection = planWeek({
-    ...equipmentContext(state),
-    exercises: state.exercises,
-    profiles: state.profiles,
-    week: [{ day, exerciseIds: [exerciseId], recordedSets }],
-    substitutes: DEMO_SUBSTITUTES,
-  }).days[0].exercises[0];
-  const missingGear = projection.status === "substitute"
-    ? requiredGear.filter((item) => !state.profiles[effectiveProfileId(state, day)]?.gear.includes(item))
-    : projection.missingGear;
-  const substitute = projection.status === "substitute" ? projection : null;
-
+  const gear = effectiveGear(state, day);
+  const requiredGear = [...(exercise.gear ?? [])];
+  const missingGear = requiredGear.filter((id) => !gear.includes(id));
   if (missingGear.length === 0) {
     return {
       id: exerciseId,
@@ -64,7 +183,13 @@ export function resolveExercise(state, exerciseId, day = state.today) {
     };
   }
 
-  if (substitute) {
+  const alternates = DEMO_SUBSTITUTES[exerciseId] ?? state.substitutes?.[exerciseId] ?? [];
+  const alternateId = alternates.find((id) => {
+    const candidate = state.exercises?.[id];
+    return candidate && (candidate.gear ?? []).every((item) => gear.includes(item));
+  });
+  if (alternateId) {
+    const alternate = state.exercises[alternateId];
     return {
       id: exerciseId,
       name: exercise.name,
@@ -72,8 +197,8 @@ export function resolveExercise(state, exerciseId, day = state.today) {
       requiredGear,
       missingGear,
       gearLabel: missingGear.map(gearName).join(" + "),
-      substitute,
-      detail: `Falta ${missingGear.map(gearName).join(" + ")}. Alternativa de demo: ${substitute.name}.`,
+      substitute: { id: alternateId, name: alternate.name, gear: alternate.gear ?? [] },
+      detail: `Falta ${missingGear.map(gearName).join(" + ")}. Alternativa de demo: ${alternate.name}.`,
     };
   }
 
@@ -89,30 +214,124 @@ export function resolveExercise(state, exerciseId, day = state.today) {
   };
 }
 
+/** Custom event for UI2. No session/week card is duplicated here. */
+export function announceGearChange(state, change) {
+  const revision = (state.equipmentRevision ?? 0) + 1;
+  state.equipmentRevision = revision;
+  const detail = {
+    revision,
+    today: state.today,
+    source: change.source,
+    scope: change.scope,
+    gearId: change.gearId ?? null,
+    gear: effectiveGear(state, state.today),
+    baseGear: baseGear(state),
+    profileId: baseProfileId(state),
+  };
+  state.lastEquipmentChange = detail;
+  if (typeof window !== "undefined" && typeof window.CustomEvent === "function") {
+    window.dispatchEvent(new window.CustomEvent("training2:equipmentchange", { detail }));
+  }
+  return detail;
+}
+
+/** Inicio: one touch changes today only, never the inventory base. */
+export function toggleGearForToday(state, id) {
+  if (!declaredInventory(state).includes(id)) return null;
+  const before = Array.isArray(state.gearToday) ? [...state.gearToday] : effectiveGear(state, state.today);
+  const enabled = !before.includes(id);
+  const gear = enabled ? [...before, id] : before.filter((item) => item !== id);
+  state.gearToday = gear;
+  return announceGearChange(state, { source: "inicio", scope: "today", gearId: id });
+}
+
+const sameGear = (a, b) => a.length === b.length && a.every((id) => b.includes(id));
+
+/** Equipo: the contextual scope bar appears only after a real edit. */
+export function beginInventoryDraft(state, gear) {
+  const proposed = [...new Set(gear.filter((id) => declaredInventory(state).includes(id)))];
+  if (sameGear(proposed, baseGear(state))) {
+    state.inventoryDraft = null;
+    state.inventoryDraftBefore = null;
+    return false;
+  }
+  state.inventoryDraftBefore = {
+    gearToday: Array.isArray(state.gearToday) ? [...state.gearToday] : null,
+    baseGear: baseGear(state),
+    temporaryProfile: state.temporaryProfile ?? null,
+  };
+  state.inventoryDraft = proposed;
+  return true;
+}
+
+export function editInventoryDraft(state, id) {
+  if (!declaredInventory(state).includes(id)) return null;
+  const before = Array.isArray(state.inventoryDraft) ? state.inventoryDraft : baseGear(state);
+  const proposed = before.includes(id) ? before.filter((item) => item !== id) : [...before, id];
+  if (sameGear(proposed, baseGear(state)) && !Array.isArray(state.gearToday)) {
+    state.inventoryDraft = null;
+    state.inventoryDraftBefore = null;
+    return null;
+  }
+  return beginInventoryDraft(state, proposed) ? { gear: proposed } : null;
+}
+
+export function commitInventoryDraft(state, scope) {
+  const draft = state.inventoryDraft;
+  if (!draft) return null;
+  const previous = state.inventoryDraftBefore;
+  if (scope === "today") {
+    state.gearToday = [...draft];
+  } else if (scope === "from-today") {
+    const profile = state.profiles[baseProfileId(state)];
+    if (!profile) return null;
+    profile.gear = [...draft];
+    state.gearToday = null;
+  } else if (scope === "cancel") {
+    if (previous) {
+      state.gearToday = previous.gearToday ? [...previous.gearToday] : null;
+      state.temporaryProfile = previous.temporaryProfile;
+      const profile = state.profiles[baseProfileId(state)];
+      if (profile) profile.gear = [...previous.baseGear];
+    }
+    state.inventoryDraft = null;
+    state.inventoryDraftBefore = null;
+    return announceGearChange(state, { source: "equipo", scope: "cancel" });
+  } else {
+    return null;
+  }
+  state.inventoryDraft = null;
+  state.inventoryDraftBefore = null;
+  return announceGearChange(state, { source: "equipo", scope });
+}
+
+/** Legacy profile-level choice, kept compatible with the existing QA suite. */
 export function applyEquipmentChoice(state, scope) {
   const draft = state.pendingEquipment;
   if (!draft || !state.profiles[draft]) return false;
-
   if (scope === "today") {
     state.temporaryProfile = draft;
+    state.gearToday = [...(state.profiles[draft].gear ?? [])];
   } else if (scope === "from-today") {
     state.profileId = draft;
     state.temporaryProfile = null;
+    state.gearToday = null;
   } else {
     return false;
   }
-
-  const changes = state.equipmentChanges ?? [];
+  const changes = equipmentChanges(state);
   state.equipmentChanges = changes.filter(
     (change) => change.appliedOn !== state.today || (scope === "today" && change.scope !== "today"),
   );
   state.equipmentChanges.push({ scope, profileId: draft, appliedOn: state.today });
   state.pendingEquipment = null;
+  announceGearChange(state, { source: "equipo", scope: scope === "from-today" ? "from-today" : "today" });
   return true;
 }
 
 export function cancelEquipmentDraft(state) {
-  if (!state.pendingEquipment) return false;
+  if (!state.pendingEquipment && !state.inventoryDraft) return false;
+  if (state.inventoryDraft) commitInventoryDraft(state, "cancel");
   state.pendingEquipment = null;
   return true;
 }
@@ -124,7 +343,9 @@ export function formatLongDate(day) {
 }
 
 export function formatShortDay(day) {
-  return new Intl.DateTimeFormat("es-ES", { weekday: "short", day: "numeric" }).format(new Date(`${day}T12:00:00`));
+  return new Intl.DateTimeFormat("es-ES", { weekday: "short", day: "numeric" }).format(
+    new Date(`${day}T12:00:00`),
+  );
 }
 
 export function formatWeekRange(state) {
@@ -147,68 +368,44 @@ function esc(value) {
   })[char]);
 }
 
-function profileGear(state, profileId) {
-  return (state.profiles[profileId]?.gear ?? []).map(gearName).join(", ") || "sin equipo";
-}
-
 function statusTag(status) {
   if (status === "ready") return '<span class="org-tag org-tag--ok">Listo</span>';
   if (status === "substitute") return '<span class="org-tag org-tag--swap">Alternativa</span>';
   return '<span class="org-tag org-tag--none">Sin sustituto</span>';
 }
 
+function gearButton(state, id, editable) {
+  const available = effectiveGear(state, state.today).includes(id);
+  const name = gearName(id);
+  return `<button type="button" class="org-gear${available ? "" : " org-gear--off"}" data-gear="${esc(id)}" data-action="${editable ? "edit-gear" : "toggle-gear"}" aria-pressed="${available}" aria-label="${esc(name)} · ${available ? "disponible hoy" : "marcado como no disponible hoy"}">
+    ${gearIcon(id)}<span class="org-gear__name">${esc(name)}</span><span class="org-gear__state">${available ? "Hoy sí" : "Hoy no"}</span>
+  </button>`;
+}
+
+/** Brief only: the substitution detail belongs to Entrenar. */
+export function gearTip(state) {
+  const gear = effectiveGear(state, state.today).map(gearName);
+  const missing = (state.week[0]?.exerciseIds ?? [])
+    .map((id) => resolveExercise(state, id))
+    .filter((item) => item.status === "unavailable")
+    .map((item) => item.name);
+  const hint = missing.length
+    ? ` ${missing.join(", ")}: sin sustituto compatible; detalle en Entrenar.`
+    : " Cubre los ejercicios pendientes de hoy.";
+  return `Material de hoy: ${gear.join(" · ") || "sin equipo"}.${hint}`;
+}
+
 export function render(root, { state, navigate, update } = {}) {
-  const draft = state.pendingEquipment;
-  const baseId = state.profileId;
+  const draft = Array.isArray(state.inventoryDraft) ? state.inventoryDraft : null;
   const todayProfileId = effectiveProfileId(state);
   const friday = state.week[state.week.length - 1].day;
   const fridayProfileId = effectiveProfileId(state, friday);
-  const draftName = draft ? state.profiles[draft]?.name : null;
-
-  const rows = state.week.map((day) => {
-    const profileId = effectiveProfileId(state, day.day);
-    const profile = state.profiles[profileId];
-    const resolved = day.exerciseIds.map((id) => resolveExercise(state, id, day.day));
-    const exercises = resolved
-      .map((item) => {
-        const display = item.status === "substitute" ? item.substitute.name : item.name;
-        return `<li class="org-preview-line"><span>${esc(display)}</span>${statusTag(item.status)}</li>`;
-      })
-      .join("");
-    return `<tr data-day="${esc(day.day)}">
-      <th scope="row"><strong>${esc(formatShortDay(day.day))}</strong><small>${esc(day.title)}</small></th>
-      <td><span class="org-chip">${esc(profile?.name ?? profileId)}</span><small>${esc(profileGear(state, profileId))}</small></td>
-      <td><ul class="org-preview-list">${exercises}</ul></td>
-    </tr>`;
-  }).join("");
-
-  const recorded = state.session.recorded ?? [];
-  const recordedRows = recorded.length
-    ? recorded
-        .map((set) => {
-          const name = set.exerciseId ? state.exercises[set.exerciseId]?.name ?? "Serie registrada" : "Serie registrada";
-          const load = set.weightKg == null ? "Peso corporal" : `${set.weightKg} kg`;
-          return `<li><strong>${esc(name)}</strong><small>${esc(load)} × ${esc(set.reps)} rep · tal como se registró</small></li>`;
-        })
-        .join("")
-    : '<li class="org-muted">Sin series registradas en esta demo.</li>';
-
-  const recordedIds = new Set(recorded.map((set) => set.exerciseId).filter(Boolean));
-  const pending = state.week[0].exerciseIds
-    .filter((id) => !recordedIds.has(id))
-    .map((id) => {
-      const item = resolveExercise(state, id);
-      const display = item.status === "substitute" ? item.substitute.name : item.name;
-      return `<li><strong>${esc(display)}</strong><small>${esc(item.detail)}</small></li>`;
-    })
-    .join("");
-
-  let statusText = `Perfil base: ${state.profiles[baseId]?.name ?? baseId}. Sin cambios temporales.`;
-  if (state.temporaryProfile) {
-    statusText = `Solo hoy: ${state.profiles[state.temporaryProfile]?.name}. El ${esc(formatShortDay(friday))} sigue con ${state.profiles[fridayProfileId]?.name}.`;
-  } else if (state.profileId !== "home") {
-    statusText = `Desde hoy: ${state.profiles[state.profileId]?.name} en los tres días pendientes.`;
-  }
+  const inventory = declaredInventory(state);
+  const scopeText = Array.isArray(state.gearToday)
+    ? `Solo hoy: ${effectiveGear(state).map(gearName).join(" · ") || "sin equipo"}. El ${formatShortDay(friday)} sigue con ${state.profiles[fridayProfileId]?.name ?? fridayProfileId}.`
+    : baseProfileId(state) !== "home"
+      ? `Desde hoy: base ${state.profiles[baseProfileId(state)]?.name}.`
+      : `Inventario base: ${state.profiles[baseProfileId(state)]?.name ?? baseProfileId(state)}. Sin cambios temporales.`;
 
   root.innerHTML = `<div class="org-view org-equipo">
     <header class="org-page-head">
@@ -217,80 +414,86 @@ export function render(root, { state, navigate, update } = {}) {
     </header>
 
     <div class="org-equip-layout">
-      <section class="org-card" aria-labelledby="org-profiles-title">
-        <h2 id="org-profiles-title" class="org-card-title">Perfiles</h2>
-        <p class="org-note">Base actual: <strong>${esc(state.profiles[baseId]?.name ?? baseId)}</strong> · hoy: <strong>${esc(state.profiles[todayProfileId]?.name ?? todayProfileId)}</strong></p>
-        <div class="org-profile-options">
-          ${Object.entries(state.profiles)
-            .map(([id, profile]) => {
-              const selected = draft === id || (!draft && todayProfileId === id);
-              return `<button type="button" class="org-profile" data-action="draft" data-profile="${esc(id)}" aria-pressed="${selected}">
-                <strong>${esc(profile.name)}</strong>
-                <small>${esc(profileGear(state, id))}</small>
-                <span class="org-tag ${selected ? "org-tag--ok" : ""}">${selected ? "Seleccionado" : "Elegir"}</span>
-              </button>`;
-            })
-            .join("")}
+      <section class="org-card" aria-labelledby="org-current-title">
+        <div class="org-section-head">
+          <h2 id="org-current-title" class="org-card-title">Equipo actual</h2>
+          <span class="org-chip">${esc(state.profiles[todayProfileId]?.name ?? todayProfileId)}</span>
         </div>
+        <p class="org-note">Toca un material para editar el inventario. Base: ${esc(state.profiles[baseProfileId(state)]?.name ?? baseProfileId(state))}.</p>
+        <div class="org-inventory" data-role="inventory">
+          ${inventory.map((id) => gearButton(state, id, true)).join("")}
+        </div>
+        <p class="org-tip" data-role="gear-tip">${esc(gearTip(state))}</p>
       </section>
 
       <section class="org-card" aria-labelledby="org-scope-title">
         <h2 id="org-scope-title" class="org-card-title">Alcance del cambio</h2>
-        ${draft
-          ? `<p class="org-draft">Borrador: <strong>${esc(draftName)}</strong></p>
-             <div class="org-scope-buttons">
-               <button type="button" class="org-cta org-cta--small" data-action="scope-today">Solo hoy</button>
-               <button type="button" class="org-cta org-cta--small" data-action="scope-from">Desde hoy</button>
-               <button type="button" class="org-pill" data-action="cancel">Cancelar</button>
-             </div>
-             <p class="org-note">Solo hoy afecta al ${esc(state.today)}. Desde hoy afecta a los tres días pendientes. Cancelar no toca nada.</p>`
-          : `<p class="org-note org-empty">Elige Casa o Fuera de casa para ver «Solo hoy», «Desde hoy» y «Cancelar».</p>`}
-        <p class="org-status" role="status">${statusText}</p>
-        ${state.temporaryProfile
-          ? `<button type="button" class="org-link" data-action="review-friday">Revisar el viernes →</button>`
-          : ""}
+        <div data-role="scope-bar" ${draft ? "" : "hidden"}>
+          <p class="org-draft" data-role="draft-summary">Borrador: <strong>${esc((draft ?? []).map(gearName).join(" · ") || "sin equipo")}</strong></p>
+          <div class="org-scope-buttons">
+            <button type="button" class="org-cta org-cta--small" data-action="scope-today">Solo hoy</button>
+            <button type="button" class="org-cta org-cta--small" data-action="scope-from">Desde hoy</button>
+            <button type="button" class="org-pill" data-action="cancel">Cancelar</button>
+          </div>
+          <p class="org-note">Solo hoy no toca la base. Desde hoy la actualiza. Cancelar vuelve al estado previo.</p>
+        </div>
+        <p class="org-note org-empty" data-role="scope-empty" ${draft ? "hidden" : ""}>El desplegable aparece solo después de un cambio real.</p>
+        <p class="org-status" role="status" data-role="scope-status">${esc(scopeText)}</p>
+        ${Array.isArray(state.gearToday) ? '<p class="org-note">Equipamiento temporal activo: solo afecta a hoy. Las sustituciones se detallan en Entrenar.</p>' : ""}
       </section>
     </div>
 
-    <section class="org-card org-week-preview" aria-labelledby="org-week-title">
-      <div class="org-section-head">
-        <div><h2 id="org-week-title" class="org-card-title">Semana efectiva</h2><p class="org-note">Plantilla intacta a la izquierda; resultado según el equipo disponible a la derecha.</p></div>
-      </div>
-      <div class="org-table-wrap">
-        <table class="org-table">
-          <thead><tr><th scope="col">Día</th><th scope="col">Equipo efectivo</th><th scope="col">Ejercicios y sustitutos</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
-      <p class="org-note">Press de suelo con mancuernas → flexiones (alternativa de demo). Dominadas sin barra → sin sustituto compatible.</p>
-    </section>
-
-    <section class="org-card org-session-preview" aria-labelledby="org-session-title">
-      <h2 id="org-session-title" class="org-card-title">Sesión de hoy · ${esc(state.session.status === "planned" ? "planificada" : "en curso")}</h2>
-      <div class="org-session-cols">
-        <div><h3>Registrado</h3><ul>${recordedRows}</ul></div>
-        <div><h3>Pendiente</h3><ul>${pending || '<li class="org-muted">Nada pendiente.</li>'}</ul></div>
-      </div>
-      <p class="org-note">Cambiar de equipo no reescribe las series registradas: solo altera la vista previa de lo pendiente.</p>
-    </section>
+    ${Array.isArray(state.gearToday)
+      ? `<section class="org-card org-temporary" aria-labelledby="org-temporary-title">
+          <h2 id="org-temporary-title" class="org-card-title">Equipamiento temporal</h2>
+          <p class="org-note">Hoy: ${esc(effectiveGear(state).map(gearName).join(" · ") || "sin equipo")} · Base: ${esc(baseGear(state).map(gearName).join(" · ") || "sin equipo")}.</p>
+          ${navigate ? '<button type="button" class="org-link" data-action="review-friday">Revisar el viernes →</button>' : ""}
+        </section>`
+      : ""}
   </div>`;
 
-  root.addEventListener("click", (event) => {
+  const patch = () => {
+    const bar = root.querySelector('[data-role="scope-bar"]');
+    const empty = root.querySelector('[data-role="scope-empty"]');
+    const active = Array.isArray(state.inventoryDraft);
+    if (bar) bar.hidden = !active;
+    if (empty) empty.hidden = active;
+    const summary = root.querySelector('[data-role="draft-summary"]');
+    if (summary) summary.innerHTML = `Borrador: <strong>${esc((state.inventoryDraft ?? []).map(gearName).join(" · ") || "sin equipo")}</strong>`;
+    for (const button of root.querySelectorAll('[data-action="edit-gear"]')) {
+      const id = button.dataset.gear;
+      const selected = (state.inventoryDraft ?? baseGear(state)).includes(id);
+      button.setAttribute("aria-pressed", String(selected));
+      const label = button.querySelector(".org-gear__state");
+      if (label) label.textContent = selected ? "En la base" : "Fuera";
+    }
+    const tip = root.querySelector('[data-role="gear-tip"]');
+    if (tip) tip.textContent = gearTip(state);
+    const status = root.querySelector('[data-role="scope-status"]');
+    if (status) status.textContent = Array.isArray(state.gearToday)
+      ? `Solo hoy: ${effectiveGear(state).map(gearName).join(" · ") || "sin equipo"}. El ${formatShortDay(friday)} sigue con ${state.profiles[fridayProfileId]?.name ?? fridayProfileId}.`
+      : baseProfileId(state) !== "home"
+        ? `Desde hoy: base ${state.profiles[baseProfileId(state)]?.name}.`
+        : `Inventario base: ${state.profiles[baseProfileId(state)]?.name ?? baseProfileId(state)}. Sin cambios temporales.`;
+  };
+
+  root.onclick = (event) => {
     const button = event.target.closest("[data-action]");
     if (!button || !root.contains(button)) return;
     const action = button.dataset.action;
-
-    if (action === "draft" && update) {
-      const id = button.dataset.profile;
-      if (state.profiles[id]) update((draftState) => { draftState.pendingEquipment = id; });
+    if (action === "edit-gear" && update) {
+      update((draftState) => {
+        editInventoryDraft(draftState, button.dataset.gear);
+      }, { redraw: false });
+      patch();
     } else if (action === "scope-today" && update) {
-      update((draftState) => applyEquipmentChoice(draftState, "today"));
+      update((draftState) => commitInventoryDraft(draftState, "today"));
     } else if (action === "scope-from" && update) {
-      update((draftState) => applyEquipmentChoice(draftState, "from-today"));
+      update((draftState) => commitInventoryDraft(draftState, "from-today"));
     } else if (action === "cancel" && update) {
-      update((draftState) => cancelEquipmentDraft(draftState));
+      update((draftState) => commitInventoryDraft(draftState, "cancel"));
     } else if (action === "review-friday" && navigate) {
       navigate("rutinas");
     }
-  });
+  };
 }
