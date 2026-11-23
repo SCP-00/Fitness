@@ -390,3 +390,9 @@ El próximo prototipo debe demostrar primero la restauración del historial de m
 La unión se limita al historial de metas. El resto de Ajustes conserva la semántica actual de restauración. El prototipo debe comprobar idempotencia, el límite del día efectivo, copias antiguas y colisiones del mismo ID con distinto contenido o de distintas versiones con el mismo día. Una colisión debe quedar explícita para evitar que cambie en silencio la meta efectiva. Con este resultado se podrá decidir dónde persistir la colección y cómo actualizar la meta vigente.
 
 Cuatro días comparables por ventana y catorce días de frescura son parámetros provisionales de evaluación. La espera cercana a 55 días tras cambiar de meta es una consecuencia del criterio estricto del simulador y queda por comparar con alternativas antes de publicarla. Por ahora continúa la comparación observada por ejercicio y la actividad registrada. El 60/25/15 queda en el simulador.
+
+## Revisión del prototipo · 2026-11-23
+
+La unión conserva la versión local cuando la copia contradice su identificador y devuelve todas las variantes en el conflicto. Si el identificador existe solo en la copia y aparece con contenidos incompatibles, el prototipo lo deja fuera del historial reconciliado y devuelve las variantes para revisión. Un cambio de fecha bajo el mismo ID es una contradicción aunque las dos cifras sean iguales. Dos identificadores distintos con metas incompatibles desde el mismo día se conservan y la lectura queda en conflicto hasta que rija otra versión válida.
+
+Para el siguiente ensayo, el resultado de la restauración debe llevar los conflictos al llamador. Se probará la transacción con IndexedDB de prueba antes de activar el historial en Ajustes. Quedan por decidir la corrección intencional dentro del mismo día, la escritura desde onboarding, Ajustes y MCP, y el formato de persistencia. Las metas preexistentes sin fecha siguen sin vigencia conocida. El índice sigue en simulación.
