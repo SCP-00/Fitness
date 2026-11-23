@@ -1,0 +1,1028 @@
+{
+  "phase": "despues",
+  "baseUrl": "http://127.0.0.1:5283/",
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "viewports": [
+    {
+      "viewport": "1868x939",
+      "checks": [
+        {
+          "name": "despues historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "despues historial sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "despues progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "despues progreso sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "despues medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "despues medidas sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "22 una tarjeta por día local",
+          "ok": true,
+          "detail": "tarjetas=2"
+        },
+        {
+          "name": "22 botones Abrir sesión",
+          "ok": true,
+          "detail": "botones=2"
+        },
+        {
+          "name": "22 serie visible sin abrir",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series"
+        },
+        {
+          "name": "22 sin desborde historial",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "22 dos ejercicios comparten tarjeta",
+          "ok": true,
+          "detail": "{\"text\":\"Día local\\nSesión del 18 nov 2026\\n\\n2 ejercicios · 2 series\\n\\nAbrir sesión\\nDominadas\\n1 serie · Peso corporal · 8 repeticiones\\nFlexiones\\n1 serie · 0 kg por mancuerna · 12 repeticiones\",\"sets\":2,\"exercises\":2,\"cards\":3}"
+        },
+        {
+          "name": "22 sin perder series",
+          "ok": true,
+          "detail": "Día local\nSesión del 18 nov 2026\n\n2 ejercicios · 2 series\n\nAbrir sesión\nDominadas\n1 serie · Peso corporal · 8 repeticiones\nFlexiones\n1 serie · 0 kg por mancuerna · 12 repeticiones"
+        },
+        {
+          "name": "22 detalle con carga, reps y esfuerzo",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión d"
+        },
+        {
+          "name": "22 detalle conserva filtros",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión d"
+        },
+        {
+          "name": "22 detalle sin desborde",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "22 foco y filtros al volver",
+          "ok": true,
+          "detail": "{\"day\":\"2026-11-18\",\"tag\":\"BUTTON\",\"exercise\":\"all\",\"period\":\"all\"}"
+        },
+        {
+          "name": "23 gráfico con marcadores y fechas",
+          "ok": true,
+          "detail": "{\"markers\":2,\"axisLoad\":\"Carga (kg por mancuerna)\",\"axisReps\":\"Repeticiones (rep) · eje derecho\",\"xLabels\":\"09 nov|16 nov\",\"legend\":\"Carga · kg\\nRepeticiones · rep\",\"tableRows\":2,\"svgHidden\":\"true\"}"
+        },
+        {
+          "name": "23 dos ejes con unidad y leyenda",
+          "ok": true,
+          "detail": "{\"markers\":2,\"axisLoad\":\"Carga (kg por mancuerna)\",\"axisReps\":\"Repeticiones (rep) · eje derecho\",\"xLabels\":\"09 nov|16 nov\",\"legend\":\"Carga · kg\\nRepeticiones · rep\",\"tableRows\":2,\"svgHidden\":\"true\"}"
+        },
+        {
+          "name": "23 equivalente tabular",
+          "ok": true,
+          "detail": "{\"markers\":2,\"axisLoad\":\"Carga (kg por mancuerna)\",\"axisReps\":\"Repeticiones (rep) · eje derecho\",\"xLabels\":\"09 nov|16 nov\",\"legend\":\"Carga · kg\\nRepeticiones · rep\",\"tableRows\":2,\"svgHidden\":\"true\"}"
+        },
+        {
+          "name": "23 sin desborde progreso",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "23 métrica carga aísla la unidad",
+          "ok": true,
+          "detail": "ejes incorrectos"
+        },
+        {
+          "name": "23 métrica repeticiones aísla la unidad",
+          "ok": true,
+          "detail": "ejes incorrectos"
+        },
+        {
+          "name": "23 punto abre la sesión",
+          "ok": true,
+          "detail": "hash no cambió"
+        },
+        {
+          "name": "23 radar con ejes rotulados y escala común",
+          "ok": true,
+          "detail": "{\"text\":\"Metas explícitas · escala común 0–100 %\\nCumplimiento de metas\\n\\n2 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\\n\\nBanca\\nFlexiones\\nBrazo\\n\\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\\n\\nBanca · meta 25 kg\\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\\nFlexiones · meta 12 repeticiones\\nReferencia: 12 repeticiones (100 % de la meta) · origen r2-demo-pushups-18nov\\nBrazo · meta 36 cm\\nSin dato: no se dibuja un cero.\\nCargar caso de metas\",\"axes\":3,\"rings\":4,\"missing\":1}"
+        },
+        {
+          "name": "23 referencia de metas visible",
+          "ok": true,
+          "detail": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n2 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nReferencia: 12 repeticiones (100 % de la meta) · origen r2-demo-pushups-18nov\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas"
+        },
+        {
+          "name": "23 sin índice global de producto",
+          "ok": true,
+          "detail": "aparece un índice global"
+        },
+        {
+          "name": "23 radar con tres metas con dato",
+          "ok": true,
+          "detail": "sin dato=0"
+        },
+        {
+          "name": "23 estado sin datos",
+          "ok": true,
+          "detail": "plot=0, radar=0, overflow=0"
+        },
+        {
+          "name": "24 cuatro familias",
+          "ok": true,
+          "detail": "Perímetros|Pliegues|Anchuras|Composición"
+        },
+        {
+          "name": "24 guía propia visible al seleccionar",
+          "ok": true,
+          "detail": "{\"src\":\"./r2-medidas/r2-cintura-hombres.png\",\"overlay\":\"./r2-medidas/r2-cintura-hombres-marcas.png\",\"complete\":true,\"naturalWidth\":501,\"overlayComplete\":true,\"overlayWidth\":501,\"rectTop\":257,\"rectBottom\":682.421875,\"innerHeight\":939,\"openCount\":1,\"fields\":[\"value\",\"unit\",\"method\",\"day\"]}"
+        },
+        {
+          "name": "24 recursos r2 propios",
+          "ok": true,
+          "detail": "{\"src\":\"./r2-medidas/r2-cintura-hombres.png\",\"overlay\":\"./r2-medidas/r2-cintura-hombres-marcas.png\",\"complete\":true,\"naturalWidth\":501,\"overlayComplete\":true,\"overlayWidth\":501,\"rectTop\":257,\"rectBottom\":682.421875,\"innerHeight\":939,\"openCount\":1,\"fields\":[\"value\",\"unit\",\"method\",\"day\"]}"
+        },
+        {
+          "name": "24 una medida abierta a la vez",
+          "ok": true,
+          "detail": "abiertas=1"
+        },
+        {
+          "name": "24 valor, unidad, método y fecha editables",
+          "ok": true,
+          "detail": "[\"value\",\"unit\",\"method\",\"day\"]"
+        },
+        {
+          "name": "24 sin desborde antropometría",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "24 Enter guarda sin duplicar",
+          "ok": true,
+          "detail": "{\"beforeRows\":{\"count\":2,\"id\":\"demo-waist-1\",\"ids\":[\"demo-waist-1\",\"demo-waist-2\"]},\"afterRows\":[\"demo-waist-1\",\"demo-waist-2\"]}"
+        },
+        {
+          "name": "24 fecha y valor editables",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nPerímetros\nPliegu"
+        },
+        {
+          "name": "24 una sola medida abierta al cambiar",
+          "ok": true,
+          "detail": "abiertas=1"
+        },
+        {
+          "name": "24 brazo usa ilustración propia",
+          "ok": true,
+          "detail": "imagen incorrecta"
+        },
+        {
+          "name": "24 familia pendiente sin ilustración",
+          "ok": true,
+          "detail": "imagen pendiente mostrada"
+        },
+        {
+          "name": "navegación inicio sin desborde",
+          "ok": true,
+          "detail": "hash=#inicio, overflow=0px, clientWidth=1868"
+        },
+        {
+          "name": "navegación entrenar sin desborde",
+          "ok": true,
+          "detail": "hash=#entrenar, overflow=0px, clientWidth=1853"
+        },
+        {
+          "name": "navegación rutinas sin desborde",
+          "ok": true,
+          "detail": "hash=#rutinas, overflow=0px, clientWidth=1868"
+        },
+        {
+          "name": "navegación equipo sin desborde",
+          "ok": true,
+          "detail": "hash=#equipo, overflow=0px, clientWidth=1853"
+        },
+        {
+          "name": "navegación historial sin desborde",
+          "ok": true,
+          "detail": "hash=#historial, overflow=0px, clientWidth=1868"
+        },
+        {
+          "name": "navegación progreso sin desborde",
+          "ok": true,
+          "detail": "hash=#progreso, overflow=0px, clientWidth=1868"
+        },
+        {
+          "name": "navegación medidas sin desborde",
+          "ok": true,
+          "detail": "hash=#medidas, overflow=0px, clientWidth=1853"
+        },
+        {
+          "name": "navegación ajustes sin desborde",
+          "ok": true,
+          "detail": "hash=#ajustes, overflow=0px, clientWidth=1868"
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-base-historial-1868x939.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-base-progreso-1868x939.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-base-medidas-1868x939.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-historial-1868x939.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-historial-detalle-1868x939.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-progreso-1868x939.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-progreso-radar-1868x939.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-progreso-vacio-1868x939.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-medidas-cintura-1868x939.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-medidas-brazo-1868x939.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-medidas-pendiente-1868x939.png"
+      ]
+    },
+    {
+      "viewport": "1280x720",
+      "checks": [
+        {
+          "name": "despues historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "despues historial sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "despues progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "despues progreso sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "despues medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "despues medidas sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "22 una tarjeta por día local",
+          "ok": true,
+          "detail": "tarjetas=2"
+        },
+        {
+          "name": "22 botones Abrir sesión",
+          "ok": true,
+          "detail": "botones=2"
+        },
+        {
+          "name": "22 serie visible sin abrir",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series"
+        },
+        {
+          "name": "22 sin desborde historial",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "22 dos ejercicios comparten tarjeta",
+          "ok": true,
+          "detail": "{\"text\":\"Día local\\nSesión del 18 nov 2026\\n\\n2 ejercicios · 2 series\\n\\nAbrir sesión\\nDominadas\\n1 serie · Peso corporal · 8 repeticiones\\nFlexiones\\n1 serie · 0 kg por mancuerna · 12 repeticiones\",\"sets\":2,\"exercises\":2,\"cards\":3}"
+        },
+        {
+          "name": "22 sin perder series",
+          "ok": true,
+          "detail": "Día local\nSesión del 18 nov 2026\n\n2 ejercicios · 2 series\n\nAbrir sesión\nDominadas\n1 serie · Peso corporal · 8 repeticiones\nFlexiones\n1 serie · 0 kg por mancuerna · 12 repeticiones"
+        },
+        {
+          "name": "22 detalle con carga, reps y esfuerzo",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión d"
+        },
+        {
+          "name": "22 detalle conserva filtros",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión d"
+        },
+        {
+          "name": "22 detalle sin desborde",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "22 foco y filtros al volver",
+          "ok": true,
+          "detail": "{\"day\":\"2026-11-18\",\"tag\":\"BUTTON\",\"exercise\":\"all\",\"period\":\"all\"}"
+        },
+        {
+          "name": "23 gráfico con marcadores y fechas",
+          "ok": true,
+          "detail": "{\"markers\":2,\"axisLoad\":\"Carga (kg por mancuerna)\",\"axisReps\":\"Repeticiones (rep) · eje derecho\",\"xLabels\":\"09 nov|16 nov\",\"legend\":\"Carga · kg\\nRepeticiones · rep\",\"tableRows\":2,\"svgHidden\":\"true\"}"
+        },
+        {
+          "name": "23 dos ejes con unidad y leyenda",
+          "ok": true,
+          "detail": "{\"markers\":2,\"axisLoad\":\"Carga (kg por mancuerna)\",\"axisReps\":\"Repeticiones (rep) · eje derecho\",\"xLabels\":\"09 nov|16 nov\",\"legend\":\"Carga · kg\\nRepeticiones · rep\",\"tableRows\":2,\"svgHidden\":\"true\"}"
+        },
+        {
+          "name": "23 equivalente tabular",
+          "ok": true,
+          "detail": "{\"markers\":2,\"axisLoad\":\"Carga (kg por mancuerna)\",\"axisReps\":\"Repeticiones (rep) · eje derecho\",\"xLabels\":\"09 nov|16 nov\",\"legend\":\"Carga · kg\\nRepeticiones · rep\",\"tableRows\":2,\"svgHidden\":\"true\"}"
+        },
+        {
+          "name": "23 sin desborde progreso",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "23 métrica carga aísla la unidad",
+          "ok": true,
+          "detail": "ejes incorrectos"
+        },
+        {
+          "name": "23 métrica repeticiones aísla la unidad",
+          "ok": true,
+          "detail": "ejes incorrectos"
+        },
+        {
+          "name": "23 punto abre la sesión",
+          "ok": true,
+          "detail": "hash no cambió"
+        },
+        {
+          "name": "23 radar con ejes rotulados y escala común",
+          "ok": true,
+          "detail": "{\"text\":\"Metas explícitas · escala común 0–100 %\\nCumplimiento de metas\\n\\n2 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\\n\\nBanca\\nFlexiones\\nBrazo\\n\\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\\n\\nBanca · meta 25 kg\\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\\nFlexiones · meta 12 repeticiones\\nReferencia: 12 repeticiones (100 % de la meta) · origen r2-demo-pushups-18nov\\nBrazo · meta 36 cm\\nSin dato: no se dibuja un cero.\\nCargar caso de metas\",\"axes\":3,\"rings\":4,\"missing\":1}"
+        },
+        {
+          "name": "23 referencia de metas visible",
+          "ok": true,
+          "detail": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n2 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nReferencia: 12 repeticiones (100 % de la meta) · origen r2-demo-pushups-18nov\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas"
+        },
+        {
+          "name": "23 sin índice global de producto",
+          "ok": true,
+          "detail": "aparece un índice global"
+        },
+        {
+          "name": "23 radar con tres metas con dato",
+          "ok": true,
+          "detail": "sin dato=0"
+        },
+        {
+          "name": "23 estado sin datos",
+          "ok": true,
+          "detail": "plot=0, radar=0, overflow=0"
+        },
+        {
+          "name": "24 cuatro familias",
+          "ok": true,
+          "detail": "Perímetros|Pliegues|Anchuras|Composición"
+        },
+        {
+          "name": "24 guía propia visible al seleccionar",
+          "ok": true,
+          "detail": "{\"src\":\"./r2-medidas/r2-cintura-hombres.png\",\"overlay\":\"./r2-medidas/r2-cintura-hombres-marcas.png\",\"complete\":true,\"naturalWidth\":501,\"overlayComplete\":true,\"overlayWidth\":501,\"rectTop\":163,\"rectBottom\":556.390625,\"innerHeight\":720,\"openCount\":1,\"fields\":[\"value\",\"unit\",\"method\",\"day\"]}"
+        },
+        {
+          "name": "24 recursos r2 propios",
+          "ok": true,
+          "detail": "{\"src\":\"./r2-medidas/r2-cintura-hombres.png\",\"overlay\":\"./r2-medidas/r2-cintura-hombres-marcas.png\",\"complete\":true,\"naturalWidth\":501,\"overlayComplete\":true,\"overlayWidth\":501,\"rectTop\":163,\"rectBottom\":556.390625,\"innerHeight\":720,\"openCount\":1,\"fields\":[\"value\",\"unit\",\"method\",\"day\"]}"
+        },
+        {
+          "name": "24 una medida abierta a la vez",
+          "ok": true,
+          "detail": "abiertas=1"
+        },
+        {
+          "name": "24 valor, unidad, método y fecha editables",
+          "ok": true,
+          "detail": "[\"value\",\"unit\",\"method\",\"day\"]"
+        },
+        {
+          "name": "24 sin desborde antropometría",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "24 Enter guarda sin duplicar",
+          "ok": true,
+          "detail": "{\"beforeRows\":{\"count\":2,\"id\":\"demo-waist-1\",\"ids\":[\"demo-waist-1\",\"demo-waist-2\"]},\"afterRows\":[\"demo-waist-1\",\"demo-waist-2\"]}"
+        },
+        {
+          "name": "24 fecha y valor editables",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nRutinas\nEquipamiento\nHistorial\nProgreso\nAntropometría\nAjustes\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nPerímetros\nPliegu"
+        },
+        {
+          "name": "24 una sola medida abierta al cambiar",
+          "ok": true,
+          "detail": "abiertas=1"
+        },
+        {
+          "name": "24 brazo usa ilustración propia",
+          "ok": true,
+          "detail": "imagen incorrecta"
+        },
+        {
+          "name": "24 familia pendiente sin ilustración",
+          "ok": true,
+          "detail": "imagen pendiente mostrada"
+        },
+        {
+          "name": "navegación inicio sin desborde",
+          "ok": true,
+          "detail": "hash=#inicio, overflow=0px, clientWidth=1280"
+        },
+        {
+          "name": "navegación entrenar sin desborde",
+          "ok": true,
+          "detail": "hash=#entrenar, overflow=0px, clientWidth=1265"
+        },
+        {
+          "name": "navegación rutinas sin desborde",
+          "ok": true,
+          "detail": "hash=#rutinas, overflow=0px, clientWidth=1265"
+        },
+        {
+          "name": "navegación equipo sin desborde",
+          "ok": true,
+          "detail": "hash=#equipo, overflow=0px, clientWidth=1265"
+        },
+        {
+          "name": "navegación historial sin desborde",
+          "ok": true,
+          "detail": "hash=#historial, overflow=0px, clientWidth=1280"
+        },
+        {
+          "name": "navegación progreso sin desborde",
+          "ok": true,
+          "detail": "hash=#progreso, overflow=0px, clientWidth=1280"
+        },
+        {
+          "name": "navegación medidas sin desborde",
+          "ok": true,
+          "detail": "hash=#medidas, overflow=0px, clientWidth=1265"
+        },
+        {
+          "name": "navegación ajustes sin desborde",
+          "ok": true,
+          "detail": "hash=#ajustes, overflow=0px, clientWidth=1280"
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-base-historial-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-base-progreso-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-base-medidas-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-historial-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-historial-detalle-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-progreso-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-progreso-radar-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-progreso-vacio-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-medidas-cintura-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-medidas-brazo-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-medidas-pendiente-1280x720.png"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "despues historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "despues historial sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "despues progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "despues progreso sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "despues medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "despues medidas sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "22 una tarjeta por día local",
+          "ok": true,
+          "detail": "tarjetas=2"
+        },
+        {
+          "name": "22 botones Abrir sesión",
+          "ok": true,
+          "detail": "botones=2"
+        },
+        {
+          "name": "22 serie visible sin abrir",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cua"
+        },
+        {
+          "name": "22 sin desborde historial",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "22 dos ejercicios comparten tarjeta",
+          "ok": true,
+          "detail": "{\"text\":\"Día local\\nSesión del 18 nov 2026\\n\\n2 ejercicios · 2 series\\n\\nAbrir sesión\\nDominadas\\n1 serie · Peso corporal · 8 repeticiones\\nFlexiones\\n1 serie · 0 kg por mancuerna · 12 repeticiones\",\"sets\":2,\"exercises\":2,\"cards\":3}"
+        },
+        {
+          "name": "22 sin perder series",
+          "ok": true,
+          "detail": "Día local\nSesión del 18 nov 2026\n\n2 ejercicios · 2 series\n\nAbrir sesión\nDominadas\n1 serie · Peso corporal · 8 repeticiones\nFlexiones\n1 serie · 0 kg por mancuerna · 12 repeticiones"
+        },
+        {
+          "name": "22 detalle con carga, reps y esfuerzo",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión del 18 nov 2026\n\nDía local: 2026-11-18\n\n"
+        },
+        {
+          "name": "22 detalle conserva filtros",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión del 18 nov 2026\n\nDía local: 2026-11-18\n\n"
+        },
+        {
+          "name": "22 detalle sin desborde",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "22 foco y filtros al volver",
+          "ok": true,
+          "detail": "{\"day\":\"2026-11-18\",\"tag\":\"BUTTON\",\"exercise\":\"all\",\"period\":\"all\"}"
+        },
+        {
+          "name": "23 gráfico con marcadores y fechas",
+          "ok": true,
+          "detail": "{\"markers\":2,\"axisLoad\":\"Carga (kg por mancuerna)\",\"axisReps\":\"Repeticiones (rep) · eje derecho\",\"xLabels\":\"09 nov|16 nov\",\"legend\":\"Carga · kg\\nRepeticiones · rep\",\"tableRows\":2,\"svgHidden\":\"true\"}"
+        },
+        {
+          "name": "23 dos ejes con unidad y leyenda",
+          "ok": true,
+          "detail": "{\"markers\":2,\"axisLoad\":\"Carga (kg por mancuerna)\",\"axisReps\":\"Repeticiones (rep) · eje derecho\",\"xLabels\":\"09 nov|16 nov\",\"legend\":\"Carga · kg\\nRepeticiones · rep\",\"tableRows\":2,\"svgHidden\":\"true\"}"
+        },
+        {
+          "name": "23 equivalente tabular",
+          "ok": true,
+          "detail": "{\"markers\":2,\"axisLoad\":\"Carga (kg por mancuerna)\",\"axisReps\":\"Repeticiones (rep) · eje derecho\",\"xLabels\":\"09 nov|16 nov\",\"legend\":\"Carga · kg\\nRepeticiones · rep\",\"tableRows\":2,\"svgHidden\":\"true\"}"
+        },
+        {
+          "name": "23 sin desborde progreso",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "23 métrica carga aísla la unidad",
+          "ok": true,
+          "detail": "ejes incorrectos"
+        },
+        {
+          "name": "23 métrica repeticiones aísla la unidad",
+          "ok": true,
+          "detail": "ejes incorrectos"
+        },
+        {
+          "name": "23 punto abre la sesión",
+          "ok": true,
+          "detail": "hash no cambió"
+        },
+        {
+          "name": "23 radar con ejes rotulados y escala común",
+          "ok": true,
+          "detail": "{\"text\":\"Metas explícitas · escala común 0–100 %\\nCumplimiento de metas\\n\\n2 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\\n\\nBanca\\nFlexiones\\nBrazo\\n\\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\\n\\nBanca · meta 25 kg\\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\\nFlexiones · meta 12 repeticiones\\nReferencia: 12 repeticiones (100 % de la meta) · origen r2-demo-pushups-18nov\\nBrazo · meta 36 cm\\nSin dato: no se dibuja un cero.\\nCargar caso de metas\",\"axes\":3,\"rings\":4,\"missing\":1}"
+        },
+        {
+          "name": "23 referencia de metas visible",
+          "ok": true,
+          "detail": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n2 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nReferencia: 12 repeticiones (100 % de la meta) · origen r2-demo-pushups-18nov\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas"
+        },
+        {
+          "name": "23 sin índice global de producto",
+          "ok": true,
+          "detail": "aparece un índice global"
+        },
+        {
+          "name": "23 radar con tres metas con dato",
+          "ok": true,
+          "detail": "sin dato=0"
+        },
+        {
+          "name": "23 estado sin datos",
+          "ok": true,
+          "detail": "plot=0, radar=0, overflow=0"
+        },
+        {
+          "name": "24 cuatro familias",
+          "ok": true,
+          "detail": "Perímetros|Pliegues|Anchuras|Composición"
+        },
+        {
+          "name": "24 guía propia visible al seleccionar",
+          "ok": true,
+          "detail": "{\"src\":\"./r2-medidas/r2-cintura-hombres.png\",\"overlay\":\"./r2-medidas/r2-cintura-hombres-marcas.png\",\"complete\":true,\"naturalWidth\":501,\"overlayComplete\":true,\"overlayWidth\":501,\"rectTop\":286,\"rectBottom\":558.515625,\"innerHeight\":844,\"openCount\":1,\"fields\":[\"value\",\"unit\",\"method\",\"day\"]}"
+        },
+        {
+          "name": "24 recursos r2 propios",
+          "ok": true,
+          "detail": "{\"src\":\"./r2-medidas/r2-cintura-hombres.png\",\"overlay\":\"./r2-medidas/r2-cintura-hombres-marcas.png\",\"complete\":true,\"naturalWidth\":501,\"overlayComplete\":true,\"overlayWidth\":501,\"rectTop\":286,\"rectBottom\":558.515625,\"innerHeight\":844,\"openCount\":1,\"fields\":[\"value\",\"unit\",\"method\",\"day\"]}"
+        },
+        {
+          "name": "24 una medida abierta a la vez",
+          "ok": true,
+          "detail": "abiertas=1"
+        },
+        {
+          "name": "24 valor, unidad, método y fecha editables",
+          "ok": true,
+          "detail": "[\"value\",\"unit\",\"method\",\"day\"]"
+        },
+        {
+          "name": "24 sin desborde antropometría",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "24 Enter guarda sin duplicar",
+          "ok": true,
+          "detail": "{\"beforeRows\":{\"count\":2,\"id\":\"demo-waist-1\",\"ids\":[\"demo-waist-1\",\"demo-waist-2\"]},\"afterRows\":[\"demo-waist-1\",\"demo-waist-2\"]}"
+        },
+        {
+          "name": "24 fecha y valor editables",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nPerímetros\nPliegues\nAnchuras\nComposición\nMedida abierta\n"
+        },
+        {
+          "name": "24 una sola medida abierta al cambiar",
+          "ok": true,
+          "detail": "abiertas=1"
+        },
+        {
+          "name": "24 brazo usa ilustración propia",
+          "ok": true,
+          "detail": "imagen incorrecta"
+        },
+        {
+          "name": "24 familia pendiente sin ilustración",
+          "ok": true,
+          "detail": "imagen pendiente mostrada"
+        },
+        {
+          "name": "navegación inicio sin desborde",
+          "ok": true,
+          "detail": "hash=#inicio, overflow=0px, clientWidth=390"
+        },
+        {
+          "name": "navegación entrenar sin desborde",
+          "ok": true,
+          "detail": "hash=#entrenar, overflow=0px, clientWidth=375"
+        },
+        {
+          "name": "navegación rutinas sin desborde",
+          "ok": true,
+          "detail": "hash=#rutinas, overflow=0px, clientWidth=375"
+        },
+        {
+          "name": "navegación equipo sin desborde",
+          "ok": true,
+          "detail": "hash=#equipo, overflow=0px, clientWidth=375"
+        },
+        {
+          "name": "navegación historial sin desborde",
+          "ok": true,
+          "detail": "hash=#historial, overflow=0px, clientWidth=390"
+        },
+        {
+          "name": "navegación progreso sin desborde",
+          "ok": true,
+          "detail": "hash=#progreso, overflow=0px, clientWidth=390"
+        },
+        {
+          "name": "navegación medidas sin desborde",
+          "ok": true,
+          "detail": "hash=#medidas, overflow=0px, clientWidth=375"
+        },
+        {
+          "name": "navegación ajustes sin desborde",
+          "ok": true,
+          "detail": "hash=#ajustes, overflow=0px, clientWidth=390"
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-base-historial-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-base-progreso-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-base-medidas-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-historial-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-historial-detalle-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-progreso-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-progreso-radar-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-progreso-vacio-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-medidas-cintura-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-medidas-brazo-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-medidas-pendiente-390x844.png"
+      ]
+    },
+    {
+      "viewport": "320x844",
+      "checks": [
+        {
+          "name": "despues historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "despues historial sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "despues progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "despues progreso sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "despues medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "despues medidas sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "22 una tarjeta por día local",
+          "ok": true,
+          "detail": "tarjetas=2"
+        },
+        {
+          "name": "22 botones Abrir sesión",
+          "ok": true,
+          "detail": "botones=2"
+        },
+        {
+          "name": "22 serie visible sin abrir",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cua"
+        },
+        {
+          "name": "22 sin desborde historial",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "22 dos ejercicios comparten tarjeta",
+          "ok": true,
+          "detail": "{\"text\":\"Día local\\nSesión del 18 nov 2026\\n\\n2 ejercicios · 2 series\\n\\nAbrir sesión\\nDominadas\\n1 serie · Peso corporal · 8 repeticiones\\nFlexiones\\n1 serie · 0 kg por mancuerna · 12 repeticiones\",\"sets\":2,\"exercises\":2,\"cards\":3}"
+        },
+        {
+          "name": "22 sin perder series",
+          "ok": true,
+          "detail": "Día local\nSesión del 18 nov 2026\n\n2 ejercicios · 2 series\n\nAbrir sesión\nDominadas\n1 serie · Peso corporal · 8 repeticiones\nFlexiones\n1 serie · 0 kg por mancuerna · 12 repeticiones"
+        },
+        {
+          "name": "22 detalle con carga, reps y esfuerzo",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión del 18 nov 2026\n\nDía local: 2026-11-18\n\n"
+        },
+        {
+          "name": "22 detalle conserva filtros",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nHistorial\n\nUna tarjeta por día local. Abre la sesión para ver cada ejercicio y sus series con carga, repeticiones y esfuerzo cuando consta.\n\n← Volver al historial\nSesión agrupada · registro compartido\nSesión del 18 nov 2026\n\nDía local: 2026-11-18\n\n"
+        },
+        {
+          "name": "22 detalle sin desborde",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "22 foco y filtros al volver",
+          "ok": true,
+          "detail": "{\"day\":\"2026-11-18\",\"tag\":\"BUTTON\",\"exercise\":\"all\",\"period\":\"all\"}"
+        },
+        {
+          "name": "23 gráfico con marcadores y fechas",
+          "ok": true,
+          "detail": "{\"markers\":2,\"axisLoad\":\"Carga (kg por mancuerna)\",\"axisReps\":\"Repeticiones (rep) · eje derecho\",\"xLabels\":\"09 nov|16 nov\",\"legend\":\"Carga · kg\\nRepeticiones · rep\",\"tableRows\":2,\"svgHidden\":\"true\"}"
+        },
+        {
+          "name": "23 dos ejes con unidad y leyenda",
+          "ok": true,
+          "detail": "{\"markers\":2,\"axisLoad\":\"Carga (kg por mancuerna)\",\"axisReps\":\"Repeticiones (rep) · eje derecho\",\"xLabels\":\"09 nov|16 nov\",\"legend\":\"Carga · kg\\nRepeticiones · rep\",\"tableRows\":2,\"svgHidden\":\"true\"}"
+        },
+        {
+          "name": "23 equivalente tabular",
+          "ok": true,
+          "detail": "{\"markers\":2,\"axisLoad\":\"Carga (kg por mancuerna)\",\"axisReps\":\"Repeticiones (rep) · eje derecho\",\"xLabels\":\"09 nov|16 nov\",\"legend\":\"Carga · kg\\nRepeticiones · rep\",\"tableRows\":2,\"svgHidden\":\"true\"}"
+        },
+        {
+          "name": "23 sin desborde progreso",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "23 métrica carga aísla la unidad",
+          "ok": true,
+          "detail": "ejes incorrectos"
+        },
+        {
+          "name": "23 métrica repeticiones aísla la unidad",
+          "ok": true,
+          "detail": "ejes incorrectos"
+        },
+        {
+          "name": "23 punto abre la sesión",
+          "ok": true,
+          "detail": "hash no cambió"
+        },
+        {
+          "name": "23 radar con ejes rotulados y escala común",
+          "ok": true,
+          "detail": "{\"text\":\"Metas explícitas · escala común 0–100 %\\nCumplimiento de metas\\n\\n2 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\\n\\nBanca\\nFlexiones\\nBrazo\\n\\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\\n\\nBanca · meta 25 kg\\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\\nFlexiones · meta 12 repeticiones\\nReferencia: 12 repeticiones (100 % de la meta) · origen r2-demo-pushups-18nov\\nBrazo · meta 36 cm\\nSin dato: no se dibuja un cero.\\nCargar caso de metas\",\"axes\":3,\"rings\":4,\"missing\":1}"
+        },
+        {
+          "name": "23 referencia de metas visible",
+          "ok": true,
+          "detail": "Metas explícitas · escala común 0–100 %\nCumplimiento de metas\n\n2 de 3 metas con dato. Cada eje se mide contra su propia meta; ningún valor ausente cuenta como cero. Sin índice global.\n\nBanca\nFlexiones\nBrazo\n\nAnillos: 0 %, 25 %, 50 %, 75 % y 100 % de cada meta.\n\nBanca · meta 25 kg\nReferencia: 20 kg (80 % de la meta) · origen demo-session-2\nFlexiones · meta 12 repeticiones\nReferencia: 12 repeticiones (100 % de la meta) · origen r2-demo-pushups-18nov\nBrazo · meta 36 cm\nSin dato: no se dibuja un cero.\nCargar caso de metas"
+        },
+        {
+          "name": "23 sin índice global de producto",
+          "ok": true,
+          "detail": "aparece un índice global"
+        },
+        {
+          "name": "23 radar con tres metas con dato",
+          "ok": true,
+          "detail": "sin dato=0"
+        },
+        {
+          "name": "23 estado sin datos",
+          "ok": true,
+          "detail": "plot=0, radar=0, overflow=0"
+        },
+        {
+          "name": "24 cuatro familias",
+          "ok": true,
+          "detail": "Perímetros|Pliegues|Anchuras|Composición"
+        },
+        {
+          "name": "24 guía propia visible al seleccionar",
+          "ok": true,
+          "detail": "{\"src\":\"./r2-medidas/r2-cintura-hombres.png\",\"overlay\":\"./r2-medidas/r2-cintura-hombres-marcas.png\",\"complete\":true,\"naturalWidth\":501,\"overlayComplete\":true,\"overlayWidth\":501,\"rectTop\":316,\"rectBottom\":528.703125,\"innerHeight\":844,\"openCount\":1,\"fields\":[\"value\",\"unit\",\"method\",\"day\"]}"
+        },
+        {
+          "name": "24 recursos r2 propios",
+          "ok": true,
+          "detail": "{\"src\":\"./r2-medidas/r2-cintura-hombres.png\",\"overlay\":\"./r2-medidas/r2-cintura-hombres-marcas.png\",\"complete\":true,\"naturalWidth\":501,\"overlayComplete\":true,\"overlayWidth\":501,\"rectTop\":316,\"rectBottom\":528.703125,\"innerHeight\":844,\"openCount\":1,\"fields\":[\"value\",\"unit\",\"method\",\"day\"]}"
+        },
+        {
+          "name": "24 una medida abierta a la vez",
+          "ok": true,
+          "detail": "abiertas=1"
+        },
+        {
+          "name": "24 valor, unidad, método y fecha editables",
+          "ok": true,
+          "detail": "[\"value\",\"unit\",\"method\",\"day\"]"
+        },
+        {
+          "name": "24 sin desborde antropometría",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "24 Enter guarda sin duplicar",
+          "ok": true,
+          "detail": "{\"beforeRows\":{\"count\":2,\"id\":\"demo-waist-1\",\"ids\":[\"demo-waist-1\",\"demo-waist-2\"]},\"afterRows\":[\"demo-waist-1\",\"demo-waist-2\"]}"
+        },
+        {
+          "name": "24 fecha y valor editables",
+          "ok": true,
+          "detail": "Training 2.0\nInicio\nEntrenar\nHistorial\nProgreso\nMás\nAntropometría\n\nCuatro familias. En Perímetros, una sola medida abierta a la vez, con su guía visual, el registro y la evolución en el mismo recorrido.\n\nPerímetros\nPliegues\nAnchuras\nComposición\nMedida abierta\n"
+        },
+        {
+          "name": "24 una sola medida abierta al cambiar",
+          "ok": true,
+          "detail": "abiertas=1"
+        },
+        {
+          "name": "24 brazo usa ilustración propia",
+          "ok": true,
+          "detail": "imagen incorrecta"
+        },
+        {
+          "name": "24 familia pendiente sin ilustración",
+          "ok": true,
+          "detail": "imagen pendiente mostrada"
+        },
+        {
+          "name": "navegación inicio sin desborde",
+          "ok": true,
+          "detail": "hash=#inicio, overflow=0px, clientWidth=320"
+        },
+        {
+          "name": "navegación entrenar sin desborde",
+          "ok": true,
+          "detail": "hash=#entrenar, overflow=0px, clientWidth=305"
+        },
+        {
+          "name": "navegación rutinas sin desborde",
+          "ok": true,
+          "detail": "hash=#rutinas, overflow=0px, clientWidth=305"
+        },
+        {
+          "name": "navegación equipo sin desborde",
+          "ok": true,
+          "detail": "hash=#equipo, overflow=0px, clientWidth=305"
+        },
+        {
+          "name": "navegación historial sin desborde",
+          "ok": true,
+          "detail": "hash=#historial, overflow=0px, clientWidth=305"
+        },
+        {
+          "name": "navegación progreso sin desborde",
+          "ok": true,
+          "detail": "hash=#progreso, overflow=0px, clientWidth=320"
+        },
+        {
+          "name": "navegación medidas sin desborde",
+          "ok": true,
+          "detail": "hash=#medidas, overflow=0px, clientWidth=305"
+        },
+        {
+          "name": "navegación ajustes sin desborde",
+          "ok": true,
+          "detail": "hash=#ajustes, overflow=0px, clientWidth=320"
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-base-historial-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-base-progreso-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-base-medidas-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-historial-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-historial-detalle-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-progreso-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-progreso-radar-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-progreso-vacio-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-medidas-cintura-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-medidas-brazo-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-despues-medidas-pendiente-320x844.png"
+      ]
+    }
+  ],
+  "consoleErrors": [],
+  "ignoredConsoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:5283/favicon.ico)"
+  ],
+  "consoleErrorsOk": true
+}

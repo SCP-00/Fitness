@@ -1,0 +1,176 @@
+{
+  "phase": "antes",
+  "baseUrl": "http://127.0.0.1:5283/",
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "viewports": [
+    {
+      "viewport": "1868x939",
+      "checks": [
+        {
+          "name": "antes historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "antes historial sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "antes progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "antes progreso sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "antes medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "antes medidas sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-antes-historial-1868x939.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-antes-progreso-1868x939.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-antes-medidas-1868x939.png"
+      ]
+    },
+    {
+      "viewport": "1280x720",
+      "checks": [
+        {
+          "name": "antes historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "antes historial sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "antes progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "antes progreso sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "antes medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "antes medidas sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-antes-historial-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-antes-progreso-1280x720.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-antes-medidas-1280x720.png"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "antes historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "antes historial sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "antes progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "antes progreso sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "antes medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "antes medidas sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-antes-historial-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-antes-progreso-390x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-antes-medidas-390x844.png"
+      ]
+    },
+    {
+      "viewport": "320x844",
+      "checks": [
+        {
+          "name": "antes historial carga",
+          "ok": true,
+          "detail": "Historial"
+        },
+        {
+          "name": "antes historial sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "antes progreso carga",
+          "ok": true,
+          "detail": "Progreso"
+        },
+        {
+          "name": "antes progreso sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        },
+        {
+          "name": "antes medidas carga",
+          "ok": true,
+          "detail": "Antropometría"
+        },
+        {
+          "name": "antes medidas sin desborde horizontal",
+          "ok": true,
+          "detail": "overflow=0px"
+        }
+      ],
+      "failures": [],
+      "screenshots": [
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-antes-historial-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-antes-progreso-320x844.png",
+        "C:\\Users\\andyh\\Documents\\Projects\\FreeBody\\worktrees\\training-2-r2-seguimiento\\Training 2.0\\qa\\r2-antes-medidas-320x844.png"
+      ]
+    }
+  ],
+  "consoleErrors": [],
+  "ignoredConsoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:5283/favicon.ico)"
+  ],
+  "consoleErrorsOk": true
+}

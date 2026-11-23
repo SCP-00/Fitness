@@ -59,6 +59,62 @@
 .st-check { display: flex; gap: .625rem; align-items: center; min-height: 44px; margin-top: .5rem; }
 .st-check input { width: 20px; height: 20px; accent-color: var(--copper); }
 
+/* R2 · Historial: una tarjeta por día local, ejercicios antes que series. */
+.st-session-head { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; justify-content: space-between; min-width: 0; }
+.st-session-title { display: grid; gap: .25rem; min-width: 0; }
+.st-session-title .st-pill { justify-self: start; }
+.st-session-summary { display: grid; gap: .4rem; margin: .875rem 0 0; padding: .75rem 0 0; border-top: 1px solid var(--edge); list-style: none; }
+.st-session-summary-item { display: flex; flex-wrap: wrap; gap: .125rem .75rem; min-width: 0; }
+.st-session-summary-item .st-note { margin: 0; }
+.st-detail-exercise { margin-top: 1rem; padding-top: .875rem; border-top: 1px solid var(--edge); min-width: 0; }
+.st-detail-exercise h3 { margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.st-set-list { display: grid; gap: .375rem; margin: 0; padding-left: 1.25rem; }
+.st-set-row { display: flex; flex-wrap: wrap; gap: .125rem 1rem; min-width: 0; }
+.st-set-index { color: var(--copper); font-weight: 650; }
+.st-set-effort { color: var(--muted); }
+
+/* R2 · Progreso: ejes rotulados, leyenda y tabla equivalente. */
+.st-plot, .st-radar { min-width: 0; overflow-x: auto; }
+.st-plot-svg { display: block; width: 100%; min-width: 520px; height: auto; margin-top: .75rem; }
+.st-grid-line { stroke: var(--edge); stroke-width: 1; }
+.st-axis-line { stroke: var(--muted); stroke-width: 1.5; }
+.st-tick { fill: var(--muted); font-size: 16px; }
+.st-tick-reps { fill: var(--comparison); }
+.st-series-load { fill: none; stroke: var(--copper); stroke-width: 3; }
+.st-series-reps { fill: none; stroke: var(--comparison); stroke-width: 3; stroke-dasharray: 8 5; }
+.st-marker { cursor: pointer; stroke: var(--canvas); stroke-width: 2; }
+.st-marker-load { fill: var(--copper); }
+.st-marker-reps { fill: var(--comparison); }
+.st-plot-axes, .st-legend { display: flex; flex-wrap: wrap; gap: .375rem 1.25rem; margin-top: .5rem; color: var(--muted); font-size: .8125rem; }
+.st-axis-reps { color: var(--comparison); }
+.st-legend-item { display: inline-flex; align-items: center; gap: .375rem; }
+.st-swatch { display: inline-block; width: 1.25rem; height: .25rem; border-radius: 999px; }
+.st-swatch-load { background: var(--copper); }
+.st-swatch-reps { background: var(--comparison); }
+.st-radar-svg { display: block; width: 100%; min-width: 300px; max-width: 420px; height: auto; margin: .5rem auto; }
+.st-radar-ring { fill: none; stroke: var(--edge); stroke-width: 1; }
+.st-radar-spoke { stroke: var(--edge); stroke-width: 1; }
+.st-radar-area { fill: color-mix(in srgb, var(--copper) 32%, transparent); stroke: var(--copper); stroke-width: 2; }
+.st-radar-point { fill: var(--copper); stroke: var(--canvas); stroke-width: 2; }
+.st-radar-missing { fill: none; stroke: var(--comparison); stroke-width: 2; stroke-dasharray: 3 3; }
+.st-radar-label { fill: var(--ink); font-size: 15px; }
+.st-goal-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .125rem; margin: .75rem 0; }
+.st-goal-list dt { color: var(--copper); font-weight: 650; overflow-wrap: anywhere; }
+.st-goal-list dd { margin: 0 0 .5rem; color: var(--muted); font-size: .8125rem; overflow-wrap: anywhere; }
+
+/* R2 · Antropometría: ilustraciones propias revisadas junto al registro. */
+.r2-measure-open { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.r2-guide-figure { position: relative; max-width: 500px; min-width: 0; margin-top: .75rem; overflow: hidden; border: 1px solid var(--edge); border-radius: .5rem; background: #202124; }
+.r2-guide-image { display: block; width: 100%; height: auto; min-width: 0; }
+.r2-guide-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.r2-guide-tension { max-width: 420px; }
+.r2-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; margin-top: .75rem; }
+.r2-form-grid .st-field { flex: initial; }
+
+@media (max-width: 900px) {
+  .r2-measure-open { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 760px) {
   .st-compare { grid-template-columns: minmax(0, 1fr); }
   .st-arrow { justify-self: start; transform: rotate(90deg); }
@@ -66,4 +122,6 @@
   .st-guide dd { margin: 0 0 .5rem; }
   .st-card { padding: .875rem; }
   .st-panel { min-width: 0; }
+  .r2-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .st-set-row { gap: .125rem .625rem; }
 }
