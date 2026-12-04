@@ -45,8 +45,8 @@ export function createDemoState() {
       pendingSetChange: null,
     },
     history: [
-      { id: "demo-session-1", day: "2026-11-09", exerciseId: "dumbbell-floor-press", weightKg: 17.5, reps: 10 },
-      { id: "demo-session-2", day: "2026-11-16", exerciseId: "dumbbell-floor-press", weightKg: 20, reps: 10 },
+      { id: "demo-session-1", day: "2026-11-09", exerciseId: "dumbbell-floor-press", weightKg: 17.5, reps: 10, effort: "near" },
+      { id: "demo-session-2", day: "2026-11-16", exerciseId: "dumbbell-floor-press", weightKg: 20, reps: 10, effort: "failure" },
     ],
     measurements: [
       { id: "demo-waist-1", type: "waist", day: "2026-11-09", value: 86, unit: "cm", method: "F3/Navy" },

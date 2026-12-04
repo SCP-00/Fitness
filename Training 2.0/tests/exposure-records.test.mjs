@@ -26,6 +26,7 @@ import {
   performedDay,
 } from "../src/domain/exposure-records.mjs";
 import { muscleExposure } from "../src/domain/muscle-exposure.mjs";
+import { createDemoState } from "../src/state/demo.mjs";
 
 const PLANK = "isometric-side-plank";
 const PLANK_VARIANT = "demo-side-plank";
@@ -379,4 +380,26 @@ test("a state with no declared roles stays unmapped instead of invented", () => 
   });
   assert.ok(exposure.totals.setsWithoutMapping > 0);
   assert.match(exposure.limitations.join(" "), /isometric-side-plank/);
+});
+
+test("the demo's saved history reaches the exposure with its declared effort", () => {
+  const input = exposureSetsFromState(createDemoState());
+  const exposure = muscleExposure(input);
+
+  assert.deepEqual(
+    input.sets.map((set) => [set.id, set.day, set.effort]),
+    [
+      ["demo-session-1", "2026-11-09", "near"],
+      ["demo-session-2", "2026-11-16", "failure"],
+    ],
+  );
+  assert.deepEqual(input.period, { from: "2026-11-09", to: "2026-11-16" });
+  assert.equal(exposure.totals.recordedSets, 2);
+  assert.equal(exposure.totals.setsWithEffort, 2);
+  assert.equal(exposure.totals.setsWithoutEffort, 0);
+  assert.deepEqual(exposure.effort, { easy: 0, near: 1, failure: 1, unrecorded: 0 });
+  assert.equal(exposure.totals.setsWithoutMapping, 0);
+  assert.ok(
+    exposure.byMuscle.some((row) => row.muscle === "chest_upper" && row.role === "primary" && row.sets === 2),
+  );
 });
