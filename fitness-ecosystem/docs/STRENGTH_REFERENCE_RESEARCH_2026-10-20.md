@@ -10,6 +10,11 @@ Método: búsqueda de fuentes primarias/publicadas, con URL, y descarte explíci
 cumplen. La conclusión se escribe en negativo porque es lo que protege al dueño de una app que
 le diga «tu espalda es 62/100» sin base.
 
+**Actualización 2026-12-04:** ver `docs/STRENGTH_REFERENCE_UPDATE_2026-12-04.md`. Aparecen la
+norma de competición de van den Hoek (2024), el modelo antropométrico de Isenmann (2026) y los
+valores de Strength Level (2026); la conclusión no cambia: no hay percentiles poblacionales con
+estatura para ejercicios con carga.
+
 ---
 
 ## 1. Dictamen
