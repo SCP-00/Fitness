@@ -35,6 +35,8 @@ import {
 } from "../src/domain/measurement-catalog.mjs";
 import { createDemoState } from "../src/state/demo.mjs";
 import { DEMO_SUBSTITUTES, planWeek } from "../src/domain/plan-equipment.mjs";
+import { exposureSetsFromState } from "../src/domain/exposure-records.mjs";
+import { muscleExposure } from "../src/domain/muscle-exposure.mjs";
 
 test("the eight active gym IDs are the demo inventory, name by name", () => {
   const state = createDemoState();
@@ -181,6 +183,49 @@ test("a composition estimate is never a direct measurement", () => {
   const counted = catalogInventory().reduce((sum, family) => sum + family.count, 0);
   assert.equal(counted, MEASUREMENT_CATALOG.length);
   assert.ok(MEASUREMENT_CATALOG.every((entry) => entry.reading === "direct"));
+});
+
+test("the demo state fits the delivered catalogues, field by field", () => {
+  const state = createDemoState();
+
+  // Every exercise declares a usable participation card: a real muscle, an
+  // intensity the model knows, and no muscle counted twice.
+  for (const [id, exercise] of Object.entries(state.exercises)) {
+    assert.ok(Array.isArray(exercise.muscles) && exercise.muscles.length > 0, id);
+    const seen = new Set();
+    for (const item of exercise.muscles) {
+      assert.ok(typeof item.muscle === "string" && item.muscle.length > 0, id);
+      assert.ok([1, 2, 3].includes(item.intensity), `${id}: ${item.intensity}`);
+      assert.equal(seen.has(item.muscle), false, `${id}: ${item.muscle} repetido`);
+      seen.add(item.muscle);
+    }
+    for (const gear of exercise.gear ?? []) {
+      assert.ok(typeof gear === "string" && gear.length > 0, id);
+    }
+  }
+
+  // The week names only known exercises and each one is mapped.
+  for (const day of state.week) {
+    for (const id of day.exerciseIds) assert.ok(state.exercises[id], id);
+  }
+
+  // Every active gym piece is the same card the inventory names.
+  for (const id of ACTIVE_GYM_IDS) {
+    assert.equal(state.gearCatalog[id].name, equipmentOf(id).name, id);
+  }
+
+  // Every stored measurement points at a direct catalogue entry, same unit.
+  for (const row of state.measurements) {
+    const entry = measurementOf(row.type);
+    assert.ok(entry, row.type);
+    assert.equal(entry.reading, "direct");
+    assert.equal(entry.unit, row.unit);
+  }
+
+  // And the whole pipeline maps every demo set: no silent gap.
+  const exposure = muscleExposure(exposureSetsFromState(state));
+  assert.equal(exposure.totals.setsWithoutMapping, 0);
+  assert.ok(exposure.byMuscle.length > 0);
 });
 
 test("a pending guide never announces a ready image", () => {

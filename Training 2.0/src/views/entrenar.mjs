@@ -1,6 +1,8 @@
 import { EXERCISE_PARTICIPATION } from "../state/exercise-participation.mjs";
 import { rolesFromInvolvement, muscleExposure, EFFORT_LABELS } from "../domain/muscle-exposure.mjs";
 import { exposureSetsFromState } from "../domain/exposure-records.mjs";
+import { applySessionClose, sessionHistoryRows } from "../domain/session-history.mjs";
+import { restForEffort } from "../domain/rest-policy.mjs";
 /**
  * Training 2.0 — active session surface (table + shared ZEN logic).
  *
@@ -277,11 +279,6 @@ function ensureSideDraft(state, number, side, base = {}) {
   draft.manual ??= {};
   return draft;
 }
-
-const DEMO_REST = Object.freeze({
-  restAfterNearFailureSec: 105,
-  restAfterFailureSec: 120,
-});
 
 export const EFFORTS = Object.freeze([
   Object.freeze({ id: "easy", label: "Fácil", marker: null }),
@@ -683,7 +680,19 @@ export function proposalFor(session, state) {
   const last = lastRecordedSet(session);
   const gear = gearContext(state, session.exerciseId);
   const effort = normalizeEffort(last.effort);
-  const demo = effort === "near" || effort === "failure" ? DEMO_REST : undefined;
+  // The app's rest policy is relative to the session's baseline rest, not to
+  // the previous suggestion: otherwise marking two sets near failure would
+  // creep 75 → 105 → 135 s. The engine labels the change as a demo rule.
+  const baseRest = session.previous.restSec;
+  const nearRest = restForEffort(baseRest, "near");
+  const failureRest = restForEffort(baseRest, "failure");
+  const demo =
+    nearRest.restSec !== null
+      ? {
+          restAfterNearFailureSec: nearRest.restSec,
+          restAfterFailureSec: failureRest.restSec,
+        }
+      : undefined;
   const proposal = previewNextSet({
     previous: {
       weightKg: last.weightKg,
@@ -927,7 +936,11 @@ export function saveRow(number, context, values, { correction = false } = {}) {
     else list[index] = { ...list[index], ...record };
     draftState.session.skipped = draftState.session.skipped.filter((set) => set !== number);
     drafts.delete(number);
-    if (draftState.session.status === "planned") draftState.session.status = "in-progress";
+    // Saving after a close reopens the session: the closed sets are already in
+    // history, and the new one gets its own ID.
+    if (["planned", "finished"].includes(draftState.session.status)) {
+      draftState.session.status = "in-progress";
+    }
     recomputeSuggestion(draftState);
     const following = nextPendingNumber(draftState.session);
     ui.focusAfterRender = following === null ? `complete-${number}` : `weight-${following}`;
@@ -937,6 +950,33 @@ export function saveRow(number, context, values, { correction = false } = {}) {
   });
   setAnnouncement(root, ui.announce);
   startRest(values.restSec, context);
+}
+
+/** Close the session: its recorded sets move to history once, keeping effort. */
+export function closeSession(context) {
+  const { state, update, root } = context;
+  if (state.session.status === "finished") {
+    ui.announce = "La sesión ya está cerrada.";
+    setAnnouncement(root, ui.announce);
+    return 0;
+  }
+  let rows = [];
+  update((draftState) => {
+    rows = sessionHistoryRows(draftState);
+    applySessionClose(draftState, { finishedAt: new Date().toISOString() });
+    const sides = (draftState.session.unilateral?.records ?? []).filter(
+      (record) => !record.history && record.exerciseId === draftState.session.exerciseId,
+    ).length;
+    const moved = rows.length
+      ? `${rows.length} serie${rows.length === 1 ? " pasa" : "s pasan"} al historial con su esfuerzo`
+      : "no había series bilaterales que mover";
+    const kept = sides
+      ? ` ${sides} registro${sides === 1 ? "" : "s"} por lado siguen en Historial.`
+      : "";
+    ui.announce = `Sesión cerrada: ${moved}.${kept}`;
+  });
+  setAnnouncement(root, ui.announce);
+  return rows.length;
 }
 
 export function undoRow(number, context) {
@@ -1483,6 +1523,7 @@ export function saveSide(context, round, side, values, { correction = false } = 
     if (index === -1) list.push(record);
     else list[index] = { ...list[index], ...record };
     target.sides[side] = { status: "recorded", recordKey: key };
+    if (draftState.session.status === "finished") draftState.session.status = "in-progress";
     drafts.delete(sideDraftKey(draftState, round.round, side));
     recomputeSideSuggestion(draftState, round.round, side);
     recomputeSideSuggestion(draftState, round.round, other);
@@ -1529,6 +1570,7 @@ export function skipSide(context, round, side) {
     const du = ensureUnilateralState(draftState);
     const target = unilateralRound(draftState, round.round);
     target.sides[side] = { status: "skipped" };
+    if (draftState.session.status === "finished") draftState.session.status = "in-progress";
     drafts.delete(sideDraftKey(draftState, round.round, side));
     recomputeSideSuggestion(draftState, round.round, side);
     recomputeSideSuggestion(draftState, round.round, other);
@@ -2481,11 +2523,10 @@ export function buildEquipmentNotice(context) {
   finish.dataset.testid = "finish-with-gear";
   finish.addEventListener("click", () => {
     update((draftState) => {
-      draftState.session.status = "finished";
+      const rows = applySessionClose(draftState, { finishedAt: new Date().toISOString() });
       draftState.session.substitutionClosedFor = notice.revision;
       draftState.session.equipmentRevision = notice.revision;
-      draftState.session.finishedAt = new Date().toISOString();
-      ui.announce = `Sesión cerrada con la revisión ${notice.revision}. El aviso queda cerrado; las series no se han tocado.`;
+      ui.announce = `Sesión cerrada con la revisión ${notice.revision}: ${rows.length} serie${rows.length === 1 ? " pasa" : "s pasan"} al historial con su esfuerzo; el aviso queda cerrado.`;
     });
     setAnnouncement(root, ui.announce);
   });
@@ -2584,6 +2625,12 @@ export function buildHeader(context, { zen = false } = {}) {
   history.dataset.focus = "history-link";
   history.addEventListener("click", () => navigate("historial"));
   actions.append(history);
+  if (session.status !== "finished") {
+    const close = button("Finalizar sesión", "action action-quiet");
+    close.dataset.testid = "finish-session";
+    close.addEventListener("click", () => closeSession(context));
+    actions.append(close);
+  }
   header.append(actions);
 
   const live = element("p", "announcement");
