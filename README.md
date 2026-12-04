@@ -103,6 +103,7 @@ pnpm lan --shared   # sirve ambas apps para la LAN + historial compartido
 - **BodyLab**: `1.0.0-beta.6` — funcional y de uso diario; pulido de UI y accesibilidad en curso.
 - **TrainingLab**: `0.2.0` — cinco pantallas (Inicio · Ejercicios · Entrenamiento/ZEN · Progreso · Ajustes), mapa corporal 2D de doble lente, reps configurables, plan, registro, descansos, récords, sonidos, notificaciones e historial compartido.
 - **Calidad:** 847 pruebas del núcleo + 110 de la web + E2E de navegador y humo del binario. `pnpm check` corre la pirámide completa.
+- **Training 2.0 (prototipo):** `Training 2.0/` es la siguiente iteración de la sesión (registro unilateral, exposición y esfuerzo declarado, catálogos de equipo y medidas) servida sin dependencias. No sustituye a la app de `fitness-ecosystem/`: es un banco de pruebas local con Node 26 — `cd "Training 2.0" && node preview.mjs 5311` → <http://127.0.0.1:5311/#inicio>.
 
 Detalle de lo hecho y lo pendiente: [`ROADMAP.md`](ROADMAP.md) y [`fitness-ecosystem/CHANGELOG.md`](fitness-ecosystem/CHANGELOG.md).
 
