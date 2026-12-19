@@ -1,0 +1,271 @@
+body {
+  background-image: radial-gradient(
+    ellipse at 85% 0%,
+    color-mix(in srgb, var(--second) 9%, transparent),
+    transparent 54%
+  );
+  background-attachment: fixed;
+}
+.page section {
+  box-shadow: 0 10px 30px #08031e0a;
+}
+.page .hero {
+  background:
+    radial-gradient(
+      ellipse at 78% 42%,
+      #bfb3ff 0%,
+      #7755d5 26%,
+      transparent 58%
+    ),
+    linear-gradient(118deg, #261c52, #5339a7 54%, #805ccd);
+  box-shadow:
+    0 15px 30px #30158921,
+    inset 0 1px #ffffff45;
+  color: white;
+}
+.hero:has(.athlete)::before,
+.hero:has(.athlete)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  width: 57%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  left: 76%;
+  top: 50%;
+  translate: -50% -50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 10%,
+    #ede5ff36 10.2% 10.5%,
+    transparent 10.7% 15%
+  );
+}
+.hero:has(.athlete)::after {
+  width: 44%;
+  background: transparent;
+  border: 2px dashed #ece3ff54;
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+.hero > .athlete {
+  position: absolute;
+  right: 0;
+  top: 4%;
+  width: 47%;
+  height: 92%;
+  object-fit: contain;
+  filter: drop-shadow(0 15px 9px #20133770);
+  z-index: 1;
+  pointer-events: none;
+}
+.hero .front {
+  position: relative;
+  z-index: 2;
+}
+.hero .stats {
+  color: #f3f2ff;
+}
+.agenda .num {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  height: 54px;
+  width: 54px;
+  background: radial-gradient(ellipse at bottom, #a888fc59, var(--stage));
+  overflow: hidden;
+  border-radius: 14px;
+}
+.agenda .num :is(img, svg) {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+}
+.agenda summary {
+  border-radius: 14px;
+  cursor: pointer;
+}
+.agenda summary:hover {
+  background: color-mix(in srgb, var(--second) 8%, transparent);
+}
+.agenda summary > b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--purple);
+}
+.training > section:first-child,
+.route {
+  background:
+    radial-gradient(
+      ellipse 90% 225px at top right,
+      color-mix(in srgb, var(--second) 16%, transparent),
+      transparent
+    ),
+    var(--card);
+}
+.training > section:first-child h1 {
+  letter-spacing: -0.04em;
+}
+.milestone {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.milestone h2 {
+  margin: 4px 0 0;
+  font-size: 19px;
+}
+.dial {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background: conic-gradient(var(--lime) var(--progress), var(--grid) 0);
+  box-shadow: 0 0 20px #ab80fc22;
+}
+.dial strong {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--card);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.route .quick {
+  padding: 7px 11px;
+  gap: 9px;
+  margin-top: 7px;
+  min-height: 52px;
+}
+.route .quick :is(img, .zone-tile) {
+  flex: none;
+  margin: 0;
+  width: 42px;
+  height: 46px;
+  object-fit: contain;
+}
+.zone-tile {
+  pointer-events: none;
+}
+.route .quick b {
+  margin-left: auto;
+  flex: none;
+  font-size: 13px;
+}
+.route .quick.active {
+  background: linear-gradient(
+    108deg,
+    color-mix(in srgb, var(--lime) 16%, var(--card)),
+    var(--stage)
+  );
+  color: var(--lime);
+}
+#timer {
+  font-variant-numeric: tabular-nums;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--stage);
+}
+#timer.ticking {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--second) 25%, transparent) var(--rest),
+      transparent 0
+    ),
+    var(--stage);
+  color: var(--txt);
+}
+.recovery-note {
+  border-left: 3px solid var(--second);
+  background: var(--stage);
+  padding: 10px 14px;
+  font-size: 13px;
+  border-radius: 0 12px 12px 0;
+}
+.recovery-note strong {
+  color: var(--purple);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero > .athlete {
+    animation: arrive 0.55s ease-out both;
+  }
+  .hero:has(.athlete)::after {
+    animation: orbit 4.5s ease-out both;
+  }
+  .route .quick.active,
+  .dial,
+  .page > div.training > section {
+    animation: enter 0.3s ease-out;
+  }
+  .agenda summary:hover img {
+    transform: scale(1.09);
+  }
+  .agenda img,
+  button {
+    transition:
+      transform 0.18s,
+      box-shadow 0.18s,
+      background-color 0.18s;
+  }
+  button.primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px #96cc3f30;
+  }
+  button:active {
+    transform: scale(0.98);
+  }
+  [role="status"]:not(:empty) {
+    animation: enter 0.24s ease-out;
+  }
+  @keyframes orbit {
+    from {
+      rotate: -42deg;
+    }
+    to {
+      rotate: 0deg;
+    }
+  }
+  @keyframes arrive {
+    from {
+      transform: translate(15px, 8px) scale(0.94);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes enter {
+    from {
+      transform: translateY(5px);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+
+.hero .watch {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  z-index: 3;
+  color: white;
+  background: #211946de;
+  border: 1px solid #ffffff55;
+  border-radius: 24px;
+  font-size: 13px;
+  min-height: 38px;
+  gap: 5px;
+  padding: 6px 13px;
+  backdrop-filter: blur(7px);
+}
+.hero .watch:hover,
+.hero .watch:focus-visible {
+  background: #1b123c;
+  box-shadow: 0 0 0 3px #ffffff70;
+}

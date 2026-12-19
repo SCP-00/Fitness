@@ -1,0 +1,149 @@
+.rec-title,
+.rec-feature,
+.rec-bars,
+.rec-bars span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rec-title > svg {
+  color: var(--purple);
+}
+.rec-title small {
+  margin-left: auto;
+}
+.rec-feature {
+  justify-content: space-between;
+  gap: 24px;
+  margin: 16px 0;
+  padding: 19px 21px;
+  border-radius: 18px;
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--second) 16%, var(--card)),
+    var(--stage)
+  );
+}
+.rec-feature small,
+.rec-method summary {
+  color: var(--purple);
+}
+.rec-feature h3 {
+  margin-top: 6px;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.rec-feature p {
+  max-width: 62ch;
+}
+.rec-bars {
+  flex: 0 0 clamp(180px, 22vw, 290px);
+  justify-content: space-evenly;
+  align-items: flex-end;
+  min-height: 86px;
+  gap: 5px;
+  padding: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+.rec-bars span {
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  min-width: 0;
+}
+.rec-bars span i {
+  display: block;
+  width: min(100%, 31px);
+  background: var(--second);
+  border-radius: 7px 7px 2px 2px;
+}
+.rec-bars [data-pair="true"] i {
+  background: var(--third);
+}
+.rec-bars [data-pair="true"] {
+  color: var(--txt);
+}
+#personal-recovery .recovery-case summary {
+  min-height: 66px;
+  padding: 10px 0;
+}
+.recovery-case summary > span:first-child {
+  display: grid;
+  gap: 4px;
+  margin-right: auto;
+}
+#personal-recovery .recovery-case summary b {
+  margin-left: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.recovery-case summary span span,
+.rec-log span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.recovery-case .rec-label {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--field);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.recovery-case[data-review="true"] .rec-label {
+  background: color-mix(in srgb, var(--second) 13%, var(--card));
+  color: var(--purple);
+  font-weight: 700;
+}
+.recovery-case[open] summary svg {
+  transform: rotate(180deg);
+}
+.rec-point {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 77px 75px 1fr 1fr;
+  gap: 10px;
+  padding: 12px 15px;
+}
+.rec-point:nth-child(odd) {
+  background: var(--stage);
+  border-radius: 12px;
+}
+.rec-method summary {
+  min-height: 48px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.rec-method summary:before {
+  content: "+";
+  font-size: 18px;
+}
+.rec-method[open] summary:before {
+  content: "−";
+}
+#personal-recovery .rec-method p {
+  font-size: 14px;
+}
+#personal-recovery .rec-method p:last-child {
+  padding-bottom: 0;
+}
+#personal-recovery .rec-feature p,
+.recovery-case p {
+  font-size: 14px;
+}
+#personal-recovery .rec-log {
+  margin-bottom: 12px;
+}
+#personal-recovery .rec-title {
+  flex-wrap: wrap;
+}
+#personal-recovery .rec-title h2 {
+  margin: 0;
+}
+#set p.rec-cue {
+  color: var(--purple);
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 0;
+}

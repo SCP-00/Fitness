@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiGain · Copia portátil</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101115;color:#f5f6fb;font:16px/1.5 system-ui;display:grid;min-height:100vh;place-items:center;padding:16px}
+main{width:min(100%,530px);padding:clamp(18px,4vw,34px);background:#1b1d23;border-radius:24px;border:1px solid #373943}
+h1{font-size:28px;margin:12px 0 6px;line-height:1.15}small{color:#c1aaff;font-weight:700}p{color:#c3c6cf;margin:8px 0 18px}label{display:block;margin:12px 0}
+input,button{display:block;width:100%;padding:13px;border-radius:12px;border:1px solid #41424a;color:inherit;background:#272930;font:inherit;margin-top:6px}
+button{cursor:pointer;font-weight:700}button[type=submit]{background:#c2f85d;color:#192014;border:none}
+button:disabled{opacity:.5}output{display:block;margin-top:16px;overflow-wrap:anywhere;color:#e3d9ff}[hidden]{display:none}
+</style></head><body><main>
+<small>OptiGain · Herramienta local de Windows</small>
+<h1>Prepara tu copia para WhatsApp</h1>
+<p>Elige el archivo cifrado que descargaste desde Historial. Comprueba la contraseña aquí, sin enviar el archivo ni modificar tu perfil.</p>
+<form id="check">
+<label>1. Archivo FBB o ZIP creado por esta herramienta<input id="file" type="file" accept=".fbb,.zip" required></label>
+<label>2. Contraseña de la copia<input id="password" type="password" required minlength="12" maxlength="512" autocomplete="off"></label>
+<button type="submit">Verificar mi copia</button></form>
+<output id="status" aria-live="polite"></output>
+<button id="save" hidden>3. Elegir dónde guardar el ZIP</button>
+<p>El ZIP contiene solo el archivo cifrado. Guarda la contraseña aparte. Antes de formatear comprueba en OptiGain que el archivo extraído se abre.</p>
+<script>
+// ZIP32 STORE. One fixed entry containing the already encrypted FBB1 file.
+const entry = "OptiGain.fbb";
+function crc32(bytes) {
+  let c=0xffffffff;
+  for(const b of bytes){
+    c ^= b;
+    for(let j=0;j<8;j++) c=(c>>>1)^((c&1)?0xedb88320:0);
+  }
+  return (c^0xffffffff)>>>0;
+}
+function wrapBackup(bytes){
+  const n=entry.length, size=bytes.length, cd=30+n+size, end=cd+46+n;
+  const out=new Uint8Array(end+22), v=new DataView(out.buffer);
+  const u16=(i,x)=>v.setUint16(i,x,true);
+  const u32=(i,x)=>v.setUint32(i,x,true);
+  const crc=crc32(bytes);
+  u32(0,0x04034b50);u32(cd,0x02014b50);u16(cd+4,20);
+  for(const i of [4,cd+6]){
+    u16(i,20);u16(i+8,33);
+    u32(i+10,crc);u32(i+14,size);u32(i+18,size);u16(i+22,n);
+  }
+  for(let i=0;i<n;i++)out[30+i]=out[cd+46+i]=entry.charCodeAt(i);
+  out.set(bytes,30+n);
+  u32(end,0x06054b50);u16(end+8,1);u16(end+10,1);
+  u32(end+12,46+n);u32(end+16,cd);
+  return out;
+}
+function readBackup(buffer){
+  const bytes=new Uint8Array(buffer);
+  if(bytes[0]!==80||bytes[1]!==75)return buffer;
+  const content=bytes.slice(30+entry.length,bytes.length-68-entry.length);
+  const expected=wrapBackup(content);
+  if(expected.length!==bytes.length||!expected.every((x,i)=>bytes[i]===x))throw Error("zip");
+  return content.buffer;
+}
+
+// FBB1 fixes the KDF parameters, salt and nonce sizes. Authenticate the header.
+const encoder = new TextEncoder();
+const magic = encoder.encode("FBB1");
+const maxBytes = 64 * 1024 * 1024;
+async function key(password, salt) {
+  if (password.length < 12 || password.length > 512) throw Error("password");
+  const raw = encoder.encode(password);
+  try {
+    const base = await crypto.subtle.importKey("raw", raw, "PBKDF2", false, [
+      "deriveKey",
+    ]);
+    return await crypto.subtle.deriveKey(
+      { name: "PBKDF2", hash: "SHA-256", salt, iterations: 600000 },
+      base,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"],
+    );
+  } finally {
+    raw.fill(0);
+  }
+}
+async function unpack(data, password) {
+  const bytes = new Uint8Array(data);
+  if (
+    bytes.length < 49 ||
+    bytes.length > maxBytes ||
+    !magic.every((b, i) => b === bytes[i])
+  )
+    throw Error("format");
+  const plain = await crypto.subtle.decrypt(
+    {
+      name: "AES-GCM",
+      iv: bytes.slice(20, 32),
+      additionalData: bytes.slice(0, 32),
+    },
+    await key(password, bytes.slice(4, 20)),
+    bytes.slice(32),
+  );
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(plain));
+  } finally {
+    new Uint8Array(plain).fill(0);
+  }
+}
+
+
+const by=id=>document.getElementById(id);
+const form=by('check'),save=by('save'),file=by('file'),statusLine=by('status'),pass=by('password');
+let ready;
+if(!window.showSaveFilePicker)save.textContent='3. Descargar ZIP';
+file.onchange=()=>{ready=null;save.hidden=true;statusLine.textContent='';pass.value=''};
+form.onsubmit=async event=>{
+  event.preventDefault();
+  save.hidden=true;ready=null;
+  const source=file.files[0];
+  if(!source||source.size>maxBytes+122){statusLine.textContent='Elige una copia de hasta 64 MB.';return}
+  if(!crypto.subtle){statusLine.textContent='Abre el archivo HTML local con Edge o Chrome.';return}
+  const password=pass.value;pass.value='';
+  statusLine.textContent='Verificando en este dispositivo…';
+  file.disabled=pass.disabled=form.querySelector('button').disabled=true;
+  try{
+    const data=readBackup(await source.arrayBuffer());
+    const snap=await unpack(data,password);
+    const s=snap.state;
+    if(snap.version!==1||!Array.isArray(s?.history)||!Array.isArray(s.entries))throw Error('invalid');
+    const zipped=wrapBackup(new Uint8Array(data));
+    const original=new Uint8Array(data);if(!new Uint8Array(readBackup(zipped.buffer)).every((x,i)=>x===original[i]))throw Error('zip');
+    ready=zipped;
+    statusLine.textContent='Contraseña válida · '+s.history.length+' sesiones · '+s.entries.length+' medidas y actividades · '+(s.archive?.ledger?.length??0)+' de Symmetry. Comprueba los totales antes de guardar.';
+    save.hidden=false;
+  }catch{statusLine.textContent='No se pudo verificar. Comprueba la contraseña y usa el archivo original de OptiGain.'}
+  finally{file.disabled=pass.disabled=form.querySelector('button').disabled=false}
+};
+save.onclick=async()=>{
+  if(!ready)return;
+  const data=ready,name='OptiGain-Personal.zip';
+  save.disabled=file.disabled=form.querySelector('button').disabled=true;
+  try{
+    if(window.showSaveFilePicker){
+      const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'ZIP',accept:{'application/zip':['.zip']}}]});
+      if(!handle.name.toLowerCase().endsWith('.zip')||(await handle.getFile()).size>0){statusLine.textContent='Usa un nombre nuevo con extensión .zip.';return}
+      const writer=await handle.createWritable();
+      try{await writer.write(data);await writer.close()}catch(e){await writer.abort().catch(()=>{});throw e}
+      const read=new Uint8Array(await (await handle.getFile()).arrayBuffer());
+      if(data.length!==read.length||!read.every((x,i)=>data[i]===x))throw Error('check');
+      statusLine.textContent='Guardado y comprobado en la carpeta que elegiste · '+handle.name;
+    }else{
+      const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data],{type:'application/zip'}));link.download=name;link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+      statusLine.textContent='Descarga solicitada. Usa Ctrl+J para localizar el ZIP y vuelve a abrirlo aquí para verificarlo.';
+    }
+  }catch(e){statusLine.textContent=e.name==='AbortError'?'Cancelado. Tu original se conserva.':'Error al guardar o comprobar el ZIP. Conserva tu archivo original.'}
+  finally{save.disabled=file.disabled=form.querySelector('button').disabled=false}
+};
+</script></main></body></html>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+ <defs>
+  <linearGradient id="sky" x2=".25" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#142941"/><stop offset="1" stop-color="#080f20"/></linearGradient>
+  <linearGradient id="track" x1="0" y1="1" x2=".7" y2="0"><stop stop-color="#6095ff"/><stop offset=".55" stop-color="#36dbdb"/><stop offset="1" stop-color="#78fae5"/></linearGradient>
+ </defs>
+ <rect width="128" height="128" rx="28" fill="url(#sky)"/>
+ <rect x="1.5" y="1.5" width="125" height="125" rx="27" fill="none" stroke="#2b4963" stroke-width="3"/>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M84 43Q105 51 108 77M102 71l6 7 5-9M96 80h15" stroke="#6be4d4" stroke-width="3"/>
+  <path d="M13 28h102M22 20v16m8-20v24m68-24v24m8-20v16" stroke="#6cf5e1" stroke-width="5.5"/>
+  <path d="M39 29l9 20 13 10 16-10 12-20M61 59l-8 19-15 14-12 16h12m15-30 26 4 7 26h10" stroke="url(#track)" stroke-width="7.3"/>
+  <path d="M20 110h84" stroke="#61bce9" stroke-width="2.5"/>
+ </g>
+ <circle cx="63" cy="43" r="7.6" fill="#68f4df"/>
+ <circle cx="53" cy="78" r="4.1" fill="#b3ffec"/><circle cx="79" cy="82" r="4" fill="#b3ffec"/>
+</svg>

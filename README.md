@@ -2,7 +2,15 @@
 
 Entrenador local para planificar sesiones de fuerza, registrar series y revisar el progreso. El plan tiene en cuenta el equipo, el tiempo disponible y el historial de entrenamiento.
 
-**Estado del repositorio.** Esta revisión conserva el [prototipo web](Training%202.0/) y documenta la interfaz de Windows con datos simulados. Todavía falta incorporar el código de escritorio y Android de la versión 0.7.6, el ejecutable y los originales 3D con sus texturas y esqueletos. Las versiones anteriores de BodyLab y TrainingLab se retiraron de la rama principal. Sus instaladores históricos corresponden a otras aplicaciones.
+**Estado del repositorio.** [Código de escritorio y motor](OptiGain/) en recuperación parcial. La nueva interfaz de copias está en el código fuente, pendiente de compilación y prueba en Windows. Faltan recursos para reconstruir la aplicación completa, entre ellos los modelos 3D, sus texturas y esqueletos. También quedan pendientes Android y el ejecutable de Windows. El [prototipo web](Training%202.0/) es anterior.
+
+## Copia portátil antes de formatear
+
+1. En la versión 0.7.6 usa **Historial → Gestionar copias → Descargar copia cifrada**. Guarda la contraseña por separado. Busca `OptiGain-*.fbb` en Windows.
+2. Descarga [OptiGain-ZIP.html](tools/OptiGain-ZIP.html) con **Download raw file** y abre el archivo local en Edge o Chrome. Selecciona el FBB e introduce la contraseña localmente. Revisa los totales y guarda el ZIP.
+3. Conserva el ZIP fuera del equipo. Vuelve a descargarlo y compruébalo con la herramienta. Para restaurar en 0.7.6, extrae el FBB y usa **Verificar y previsualizar** antes de restaurar. El ZIP contiene un único FBB cifrado. Los puntos locales dependen de la cuenta de Windows.
+
+Nunca subas las copias personales ni las contraseñas al repositorio.
 
 ## Una sesión en OptiGain
 

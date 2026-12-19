@@ -1,0 +1,17 @@
+{
+  "name": "optigain-training",
+  "version": "0.7.6",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "test": "node scripts/test.mjs",
+    "desktop": "npm run build && cargo build --release --offline -p optigain"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "playwright-core": "1.62.1",
+    "prettier": "3.9.6"
+  }
+}

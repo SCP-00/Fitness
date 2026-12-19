@@ -1,0 +1,246 @@
+.mark-top,
+.mark-foot,
+.celebrate,
+.mark-lead small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mark-top,
+.mark-foot {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.mark-top select {
+  width: min(100%, 475px);
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.mark-grid {
+  display: grid;
+  grid-template-columns: minmax(255px, 35%) 1fr;
+  gap: 26px;
+  margin: 20px 0 14px;
+}
+.mark-lead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 22px;
+  background:
+    radial-gradient(ellipse 55% 92% at 82% 57%, #ad97ff 0%, transparent 85%),
+    linear-gradient(120deg, #28194f, #6339c6);
+  color: white;
+  font-weight: 600;
+}
+.mark-lead small,
+.celebrate small {
+  color: #e0d6ff;
+  letter-spacing: 1px;
+  gap: 7px;
+}
+.mark-lead small {
+  max-width: 70%;
+  text-shadow: 0 1px 4px #241743;
+}
+.mark-lead small svg {
+  flex: none;
+  color: #c3ff65;
+}
+.page .mark-lead strong {
+  display: inline;
+  color: #fff;
+  font-size: 58px;
+  letter-spacing: -3px;
+  line-height: 1.3;
+}
+.mark-lead p {
+  max-width: 59%;
+  font-weight: 500;
+  color: white;
+  font-size: 14px;
+  margin: 0;
+}
+.mark-lead img.athlete {
+  position: absolute;
+  right: 2%;
+  top: 7%;
+  width: 39%;
+  height: 86%;
+  object-fit: contain;
+  z-index: -1;
+  filter: drop-shadow(0 7px 8px #20114b66);
+}
+.mark-plot {
+  min-width: 0;
+  align-self: center;
+}
+.mark-plot span,
+.mark-foot {
+  color: var(--muted);
+  font-size: 13px;
+}
+.mark-bars {
+  display: flex;
+  align-items: end;
+  justify-content: space-evenly;
+  min-height: 163px;
+  gap: 2px;
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 32px,
+    var(--line) 32px 33px
+  );
+}
+.page .marks .mark-bars button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0 6px;
+  background: transparent;
+  color: var(--txt);
+  font-variant-numeric: tabular-nums;
+}
+.mark-bars button span {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+}
+.mark-bars button i {
+  display: block;
+  background: linear-gradient(var(--purple), var(--second));
+  width: min(62%, 44px);
+  min-height: 2px;
+  border-radius: 9px 9px 3px 3px;
+}
+.mark-bars button.last i {
+  background: var(--spot);
+}
+.mark-bars button.last b {
+  color: var(--lime);
+}
+.page .marks .mark-bars button:hover {
+  background: var(--field);
+  filter: none;
+}
+.marks details {
+  border-top: 1px solid var(--line);
+  margin-bottom: -10px;
+}
+.marks summary {
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--purple);
+  font-weight: 600;
+}
+.marks summary:before {
+  content: "+";
+  font-size: 20px;
+}
+.marks details[open] summary:before {
+  content: "−";
+}
+.mark-review {
+  margin-top: 16px;
+  border-radius: 15px;
+  padding: 15px 18px;
+  background: color-mix(in srgb, var(--second) 12%, var(--card));
+  font-size: 14px;
+}
+.mark-review b {
+  color: var(--purple);
+}
+.page .celebrate {
+  margin-bottom: 22px;
+  background:
+    radial-gradient(ellipse 42% 200% at 10% 30%, #553695, transparent),
+    linear-gradient(115deg, #32216b, #23193d);
+  color: white;
+  padding: 20px 22px;
+  gap: 18px;
+  border: 1px solid #8867db;
+}
+.celebrate:focus {
+  outline: none;
+}
+.celebrate div:nth-child(2) {
+  flex: 1;
+}
+.celebrate h2 {
+  margin-top: 4px;
+  font-size: 23px;
+}
+.celebrate p {
+  color: #efe9ff;
+  font-size: 14px;
+  margin-top: 3px;
+}
+.celebrate b {
+  color: #c3ff65;
+  white-space: nowrap;
+}
+.celebrate .award {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #c3ff65;
+  color: #241743;
+  box-shadow: 0 0 0 6px #ffffff16;
+}
+.award svg {
+  width: 34px;
+  height: 34px;
+}
+.page .celebrate button[data-dismiss-award] {
+  color: white;
+  background: #ffffff14;
+  padding: 10px;
+  min-width: 44px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .celebrate .award {
+    animation: award-pop 0.55s ease-out;
+  }
+  @keyframes award-pop {
+    0% {
+      transform: scale(0.6) rotate(-18deg);
+    }
+    65% {
+      transform: scale(1.1) rotate(6deg);
+    }
+  }
+}
+@media (max-width: 1120px) {
+  .mark-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .mark-lead {
+    padding: 15px 21px;
+  }
+  .page .mark-lead strong {
+    font-size: 46px;
+  }
+  .mark-lead img.athlete {
+    height: 92%;
+    top: 4%;
+  }
+  .page .celebrate {
+    gap: 12px;
+    padding: 17px;
+  }
+  .celebrate h2 {
+    font-size: 20px;
+  }
+  .celebrate .award {
+    width: 46px;
+    height: 46px;
+  }
+}

@@ -1,0 +1,460 @@
+/* A stable toolbar keeps the active room and the save action visible. */
+dialog:has(#gear) {
+  width: min(1120px, 95vw);
+  max-height: 96vh;
+  overflow: hidden;
+  border-radius: 24px;
+}
+#gear {
+  height: min(830px, 94vh);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  gap: 14px 18px;
+  padding: 20px 24px;
+}
+#gear > .spread,
+#gear > .gear-controls,
+#gear > .filters,
+#gear > .inventory-pane,
+#gear > output {
+  grid-column: 1/-1;
+}
+#gear > .spread {
+  position: static;
+  padding: 0;
+  border: 0;
+}
+#gear > .spread h2 {
+  font-size: 27px;
+}
+#gear > .spread [data-action="close"] {
+  border-radius: 50%;
+  padding: 10px;
+  min-width: 44px;
+}
+#gear .gear-controls,
+#gear .gear-locations,
+#gear .gear-find {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#gear .gear-controls {
+  justify-content: space-between;
+}
+#gear .gear-locations {
+  padding: 4px;
+  gap: 3px;
+  background: var(--stage);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  flex: 1;
+  max-width: 570px;
+}
+#gear .gear-locations button {
+  flex: 1;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  padding: 9px 12px;
+}
+#gear .gear-locations [aria-pressed="true"] {
+  background: linear-gradient(117deg, #7149de, #5634bb);
+  color: white;
+  box-shadow: 0 2px 9px #452d8e33;
+}
+#gear .gear-find {
+  flex: 1;
+  max-width: 310px;
+  min-width: 0;
+  position: relative;
+}
+#gear .gear-find svg {
+  position: absolute;
+  left: 14px;
+  color: var(--muted);
+}
+#gear .gear-find input {
+  background: var(--stage);
+  padding-left: 43px;
+  border-radius: 14px;
+  height: 48px;
+  font-size: 15px;
+  border: 1px solid var(--line);
+  color: var(--txt);
+}
+#gear input::placeholder {
+  color: var(--muted);
+  opacity: 0.92;
+}
+#gear .filters {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--line);
+}
+#gear .filters button {
+  font-size: 14px;
+  min-height: 38px;
+  background: var(--field);
+  color: var(--muted);
+  padding: 6px 14px;
+}
+#gear .filters button[aria-pressed="true"] {
+  background: var(--txt);
+  color: var(--card);
+}
+#gear .inventory-pane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(248px, 27%);
+  gap: 19px;
+  min-height: 0;
+}
+#gear .inventory-browser,
+#gear .gear-selected {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--grid) transparent;
+  scrollbar-width: thin;
+  min-height: 0;
+}
+#gear .inventory-browser {
+  padding: 2px 12px 8px 3px;
+  scroll-padding: 8px;
+}
+#gear .inventory-section {
+  margin-bottom: 20px;
+}
+#gear .inventory-section h3 {
+  font-size: 17px;
+  margin: 0 0 10px;
+  letter-spacing: -0.3px;
+}
+#gear .inventory-section > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+}
+#gear .item-tile {
+  background: var(--stage);
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#gear .item-tile:hover {
+  border-color: var(--purple);
+}
+#gear .item-tile:has(:checked) {
+  background: color-mix(in srgb, var(--spot) 6%, var(--stage));
+  border-color: color-mix(in srgb, var(--spot) 64%, var(--line));
+}
+#gear .item-tile label {
+  gap: 11px;
+  padding: 13px;
+  min-height: 81px;
+  font-size: 15px;
+  line-height: 1.24;
+}
+#gear .item-tile small {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+  margin-top: 4px;
+}
+#gear .item-drawing {
+  width: 49px;
+  height: 49px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--second) 13%, var(--card));
+  flex: none;
+}
+#gear .item-drawing svg {
+  width: 38px;
+  height: 38px;
+  color: var(--purple);
+}
+#gear .item-tile:has(:checked) .item-drawing {
+  background: color-mix(in srgb, var(--spot) 15%, var(--card));
+}
+#gear .item-tile:has(:checked) .item-drawing svg {
+  color: var(--lime);
+}
+#gear [name="tools"] {
+  width: 23px;
+  height: 23px;
+  accent-color: var(--spot);
+  margin-block: 0;
+}
+#gear .load-editor {
+  margin: 0 13px 13px;
+  border-top: 1px solid color-mix(in srgb, var(--spot) 22%, var(--line));
+}
+#gear .load-editor > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+#gear .load-editor > div:first-child > span {
+  font-size: 13px;
+  color: var(--muted);
+}
+#gear .load-editor [data-range] {
+  font-size: 13px;
+  background: transparent;
+  color: var(--purple);
+  padding: 4px 1px;
+  min-height: 38px;
+}
+#gear .load-editor input,
+#gear #kit input {
+  font-size: 15px;
+  color: var(--txt);
+  background: var(--card);
+  border: 1px solid var(--grid);
+  padding-inline: 10px;
+}
+#gear .load-editor [aria-invalid="true"] {
+  border-color: #d75c6d;
+}
+#gear .load-editor > span,
+#gear .gear-range span {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 7px;
+}
+#gear .load-editor i {
+  font-style: normal;
+  border-radius: 7px;
+  padding: 4px 7px;
+  background: color-mix(in srgb, var(--spot) 11%, var(--stage));
+  color: var(--lime);
+  font-size: 12px;
+  font-weight: 600;
+}
+#gear .gear-range {
+  margin-top: 10px;
+}
+#gear .gear-range > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+#gear .gear-range label {
+  display: grid;
+  padding: 0;
+  gap: 3px;
+  min-height: 0;
+  font-size: 12px;
+  min-width: 0;
+  color: var(--muted);
+}
+#gear .gear-range p {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--txt);
+  margin-bottom: 6px;
+}
+#gear .gear-range button {
+  width: 100%;
+  font-size: 14px;
+  min-height: 40px;
+  margin-top: 7px;
+}
+#gear #empty-kit {
+  padding: 32px;
+  text-align: center;
+}
+#gear #empty-kit button {
+  margin-top: 16px;
+}
+#gear .inventory-summary {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--stage);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 10px;
+  gap: 8px;
+}
+#gear .gear-overview {
+  background:
+    radial-gradient(ellipse at 96% 0%, #8b63eb, transparent 50%),
+    linear-gradient(125deg, #291953, #5732be);
+  color: white;
+  padding: 17px;
+  border-radius: 13px;
+}
+#gear .gear-overview small {
+  font-size: 11px;
+  color: #e9ddff;
+}
+#gear .gear-overview h3 {
+  font-size: 22px;
+  margin: 5px 0 9px;
+  letter-spacing: -0.6px;
+}
+#gear .gear-overview span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+#gear .gear-overview svg {
+  color: var(--accent);
+  width: 17px;
+  height: 17px;
+}
+#gear .gear-selected > p {
+  padding: 10px;
+  font-size: 14px;
+}
+#gear .gear-selected button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 11px 7px;
+  font-size: 14px;
+}
+#gear .gear-selected button:hover {
+  background: var(--field);
+}
+#gear .gear-selected small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-top: 4px;
+}
+#gear .gear-selected svg {
+  flex: none;
+  color: var(--purple);
+  width: 17px;
+}
+#gear [data-studio="rack"] {
+  font-size: 14px;
+  color: var(--purple);
+  background: color-mix(in srgb, var(--second) 11%, var(--card));
+}
+#gear #kit {
+  border: 1px solid var(--line);
+  margin: 0 0 18px;
+  padding: 9px 14px;
+  background: var(--stage);
+}
+#gear #kit summary {
+  justify-content: flex-start;
+  min-height: 43px;
+  gap: 10px;
+}
+#gear #kit summary::after {
+  margin-left: auto;
+  font-size: 20px;
+}
+#gear #kit summary b {
+  font-size: 15px;
+}
+#gear #kit summary span {
+  font-size: 13px;
+}
+#gear #kit button {
+  min-height: 44px;
+}
+#gear .gear-save-hint {
+  color: var(--muted);
+  font-size: 14px;
+  align-self: center;
+  grid-row: 6;
+}
+#gear > output {
+  grid-row: 5;
+  font-size: 14px;
+}
+#gear > output:empty {
+  display: block;
+  height: 0;
+  margin-block: -7px;
+}
+#gear > button.primary {
+  position: static;
+  grid-row: 6;
+  grid-column: 2;
+  min-width: 215px;
+  box-shadow: none;
+  margin: 0;
+  min-height: 48px;
+  background: var(--accent);
+  color: var(--on);
+}
+@media (max-width: 1040px) {
+  #gear {
+    padding: 16px;
+    gap: 12px;
+  }
+  #gear .inventory-pane {
+    gap: 9px;
+    grid-template-columns: minmax(0, 1fr) 227px;
+  }
+  #gear .item-tile label {
+    font-size: 14px;
+    gap: 8px;
+    padding: 10px;
+  }
+  #gear .item-tile small {
+    font-size: 12px;
+  }
+  #gear .item-drawing {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+  #gear .item-drawing svg {
+    width: 31px;
+    height: 31px;
+  }
+  #gear .gear-overview {
+    padding: 13px;
+  }
+  #gear .gear-overview h3 {
+    font-size: 20px;
+  }
+  #gear .gear-locations {
+    flex: 1.7;
+  }
+  #gear .gear-locations button {
+    font-size: 14px;
+    gap: 6px;
+    padding: 8px;
+  }
+  #gear .filters button {
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+  #gear .load-editor {
+    margin-inline: 9px;
+  }
+}
+@media (max-height: 725px) {
+  #gear {
+    gap: 9px;
+    padding-block: 11px;
+  }
+  #gear > .spread h2 {
+    font-size: 23px;
+  }
+  #gear .filters {
+    padding-bottom: 9px;
+  }
+}

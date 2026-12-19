@@ -1,0 +1,493 @@
+nav {
+  overflow-y: auto;
+}
+nav button:nth-of-type(5) {
+  margin-top: 0;
+}
+nav button:nth-of-type(6) {
+  margin-top: 18px;
+}
+@media (max-height: 790px) {
+  nav {
+    padding-block: 16px;
+    gap: 5px;
+  }
+  nav .brand {
+    margin-bottom: 10px;
+  }
+  nav button:nth-of-type(6) {
+    margin-top: 5px;
+  }
+  nav button {
+    padding-block: 9px;
+  }
+}
+@media (max-height: 685px) {
+  nav footer {
+    display: none;
+  }
+}
+.page button.calendar-open {
+  width: 100%;
+  margin-top: 16px;
+  color: var(--purple);
+  background: color-mix(in srgb, var(--second) 13%, var(--card));
+}
+.calendar-top,
+.week-step,
+.calendar-split,
+.calendar-key,
+.calendar-note,
+.calendar-note > div:last-child,
+.calendar-actions,
+.calendar-goal > div,
+.calendar-key span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.calendar-top,
+.calendar-note {
+  justify-content: space-between;
+}
+.calendar-top h2,
+.calendar-note h2 {
+  margin-top: 4px;
+}
+.week-step button[aria-label="Semana anterior"] svg {
+  transform: rotate(180deg);
+}
+.week-step button {
+  padding: 10px 13px;
+}
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  margin: 19px 0 15px;
+}
+.page .planner .calendar-days button {
+  flex-direction: column;
+  gap: 4px;
+  background: var(--stage);
+  border: 1px solid var(--line);
+  padding: 11px 0;
+  border-radius: 17px;
+  position: relative;
+  color: var(--txt);
+}
+.page .planner .calendar-days button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #6241c7, #45268f);
+  color: white;
+  border-color: #977bf2;
+  box-shadow: 0 6px 16px #30147022;
+}
+.calendar-days button[aria-current]::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  background: var(--spot);
+}
+.calendar-days button[aria-current][aria-pressed="true"]::after {
+  background: var(--accent);
+}
+.calendar-days button span {
+  font-size: 13px;
+}
+.calendar-days b {
+  font-size: 25px;
+  letter-spacing: -0.5px;
+}
+.calendar-days i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--muted);
+}
+.calendar-days svg {
+  width: 17px;
+  height: 17px;
+}
+.calendar-days .done,
+.calendar-key span:nth-child(4)::before {
+  background: #bdfa58;
+  color: #223211;
+}
+.calendar-days .strength,
+.calendar-key span:first-child::before {
+  background: #b9a3ff;
+  color: #24164c;
+}
+.calendar-days .rest,
+.calendar-key span:nth-child(3)::before {
+  background: #ffd4a3;
+  color: #4a2409;
+}
+.calendar-days .activity,
+.calendar-key span:nth-child(2)::before {
+  background: #68dbe1;
+  color: #143339;
+}
+.calendar-days .current {
+  background: var(--accent);
+  color: #1a2b04;
+}
+.calendar-key {
+  justify-content: center;
+  gap: 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.calendar-key span {
+  gap: 7px;
+}
+.calendar-key span::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.calendar-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(255px, 1fr);
+  gap: 18px;
+  margin: 18px 0;
+  align-items: stretch;
+}
+.calendar-split section {
+  margin: 0;
+  min-width: 0;
+}
+.calendar-note {
+  margin-bottom: 20px;
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--second) 12%, var(--card)),
+    var(--card)
+  );
+}
+.calendar-feature {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  background:
+    radial-gradient(ellipse 46% 100% at 83% 50%, #9d82ff 0%, transparent 80%),
+    linear-gradient(112deg, #29194f, #5635ba);
+  color: white;
+  border-color: #7255c0;
+}
+.calendar-feature small,
+.calendar-feature p {
+  color: #f1ecff;
+  max-width: 70%;
+  text-shadow: 0 1px 4px #2a1554;
+}
+.calendar-feature h2 {
+  font-size: clamp(24px, 2.25vw, 34px);
+  letter-spacing: -1px;
+  margin-top: 6px;
+  max-width: 70%;
+}
+.calendar-feature p {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.calendar-feature .calendar-fact {
+  color: #dbffa7;
+}
+.calendar-feature img.athlete,
+.calendar-emblem {
+  position: absolute;
+  z-index: -1;
+  width: 30%;
+  height: 78%;
+  right: 2%;
+  top: 5%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 9px #28135066);
+}
+.calendar-emblem {
+  display: grid;
+  place-items: center;
+}
+.calendar-emblem svg {
+  width: min(70%, 115px);
+  height: auto;
+  stroke-width: 1.3;
+  transform: rotate(9deg);
+  color: #f0eaff;
+}
+.calendar-actions {
+  margin-top: auto;
+  padding-top: 18px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.page .calendar-feature .calendar-actions button:not(.primary) {
+  color: white;
+  background: #2b195dc9;
+  border: 1px solid #ad9ade80;
+}
+.page .calendar-feature .calendar-actions button {
+  padding: 9px 13px;
+  font-size: 14px;
+  min-height: 44px;
+}
+.calendar-goal {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: start;
+  gap: 18px;
+}
+.calendar-goal > div {
+  gap: 15px;
+}
+.goal-ring {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  flex: none;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--spot) var(--fill), var(--line) 0);
+}
+.goal-ring b {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 14px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--card);
+  font-size: 19px;
+}
+.calendar-list > .spread {
+  margin-bottom: 12px;
+}
+.calendar-list span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.page .calendar-list button.plan-row {
+  display: grid;
+  grid-template-columns: 100px 1fr auto 21px;
+  text-align: left;
+  width: 100%;
+  background: transparent;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  gap: 12px;
+  padding: 13px 12px;
+}
+.page .calendar-list button.plan-row:is([aria-pressed="true"], :hover) {
+  background: color-mix(in srgb, var(--second) 10%, var(--card));
+  border-radius: 12px;
+}
+.plan-row p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 400;
+}
+.plan-row svg {
+  color: var(--purple);
+}
+#edit-booking div[data-for-kind]:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+#edit-booking [hidden] {
+  display: none;
+}
+.scheduled-preview > div {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.scheduled-preview b {
+  white-space: nowrap;
+  color: var(--purple);
+}
+@media (max-width: 1000px) {
+  .calendar-split {
+    gap: 13px;
+    grid-template-columns: minmax(0, 1fr) 228px;
+  }
+  .calendar-split section {
+    padding: 17px;
+  }
+  .calendar-goal > div {
+    gap: 9px;
+  }
+  .goal-ring {
+    width: 64px;
+  }
+  .goal-ring b {
+    font-size: 16px;
+  }
+  .calendar-goal h2 {
+    font-size: 17px;
+  }
+  .calendar-feature img.athlete,
+  .calendar-emblem {
+    height: 61%;
+  }
+  .calendar-actions {
+    gap: 6px;
+  }
+  .page .calendar-feature .calendar-actions button {
+    padding-inline: 10px;
+  }
+}
+
+.auto-controls{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.auto-controls button{font-size:14px;padding:11px 16px}
+.calendar-list .plan-row .forecast,.calendar-feature .forecast{white-space:normal;overflow-wrap:anywhere;line-height:1.65;font-size:14px;color:inherit;margin:8px 0;text-overflow:clip}
+.calendar-feature.with-figure .forecast{max-width:65%}
+.calendar-list .plan-row{height:auto;min-height:68px}
+.calendar-list .plan-row>div{min-width:0}
+
+.torso-summary{margin:16px 0;border-left:4px solid var(--lime)}.torso-summary p{line-height:1.5;margin:10px 0}.torso-summary summary{cursor:pointer;font-weight:600}.torso-summary h2{margin-top:6px}
+
+.dose-card{margin:8px 0 12px;padding:10px 12px;border:1px solid #8885;border-radius:12px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.dose-card summary{cursor:pointer;font-weight:650}
+.dose-card p,.dose-card ul{margin:8px 0 0}
+.dose-card ul{padding-left:16px}
+.dose-card.deload{border-left:4px solid #eea85e}
+.dose-card.add,.dose-card.retain{border-left:4px solid #74b962}
+.dose-panel>div{margin-top:18px}
+
+.dose-card>summary{min-height:32px;padding:5px 0;line-height:1.4}.dose-card[open]>summary{margin-bottom:4px}.dose-panel .dose-card>p{margin:8px 0 0}
+
+.week-guide{font-size:14px;line-height:1.45;color:var(--muted)}
+.calendar-days button strong{font-size:clamp(12px,1vw,15px);font-weight:600;line-height:1.4}
+.calendar-feature .forecast{width:100%}
+.calendar-feature .forecast>span{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #ffffff38;padding:4px 0;line-height:1.35}
+.calendar-feature .forecast b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.calendar-feature img.athlete{max-height:205px}
+.calendar-feature .calendar-actions{flex-wrap:wrap;max-width:100%}
+@media(max-width:1050px){.calendar-days{gap:5px}.calendar-days button strong{font-size:12px}.calendar-split{grid-template-columns:1fr}}
+
+.calendar-feature>.primary{margin:8px 0;min-height:44px}
+@media(max-height:800px){
+.page .planner{padding-block:16px}
+.page .planner .calendar-days button{padding-block:7px}
+.planner .calendar-days{margin:10px 0}
+.planner .auto-controls{margin:10px 0}
+.calendar-split{margin-top:12px}
+}
+
+#start-booking{gap:10px}
+#start-booking>.primary{position:sticky;bottom:0;z-index:2;box-shadow:0 6px 0 6px var(--card),0 -5px 12px #0002}
+#start-booking .scheduled-preview>div{padding:9px 0}
+#start-booking .dose-card{margin:6px 0 0;padding:3px 10px}
+#start-booking .scheduled-preview{padding-bottom:0}
+#start-booking [data-action="booking-energy"]{scroll-margin-bottom:70px}
+
+.page .agenda-strip{margin:12px 0;padding:10px 16px;gap:8px;flex-wrap:wrap}
+.agenda-strip small{display:none}
+.agenda-strip p,.agenda-strip button{margin:0;font-size:14px}
+.home-kit summary,.gain-panel summary{cursor:pointer;padding-block:12px;font-weight:600}
+.month-view h2:first-letter{text-transform:uppercase}
+.month-view>.spread,.month-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.month-view>.spread{justify-content:space-between}
+.month-nav button{padding:10px 14px}
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:18px 0 24px;text-align:center}
+.month-grid strong{font-size:13px;color:var(--muted)}
+.page .month-grid button{padding:8px 2px;border-radius:13px;display:grid;justify-items:center;gap:3px;font-size:13px;min-width:0;border:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}
+.month-grid b{font-size:17px}
+.page .month-grid button.actual{background:#c0fa60;color:#19260f}
+.page .month-grid button.planned{background:#5532ad;color:#fff}
+.page .month-grid button.reserved{border-style:dashed;border-color:var(--muted)}
+.month-grid [aria-current]{outline:2px solid var(--txt);outline-offset:1px}
+.zone-line,.gain-row{display:grid;align-items:center;gap:12px;border-top:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}
+.zone-line{grid-template-columns:2fr 1fr 1fr 1.6fr}
+.gain-row{grid-template-columns:1fr 1fr}
+.gain-track{display:flex;margin-top:6px;height:7px;border-radius:8px;background:#80808038;overflow:hidden}
+.gain-track i{display:block;background:#a68aff}
+.zone-line i:first-child,.gain-row .gain-track+.gain-track i{background:#87c735}
+.gain-panel h2{margin:16px 0 10px}
+.gain-panel p,.month-view p{margin:6px 0 14px;line-height:1.45}
+.gain-row p{margin:4px 0;font-size:14px}
+.quick-load{display:none}
+.page .focus-mode #set .inputs{grid-template-columns:minmax(0,1fr) minmax(145px,1fr);gap:8px;margin:4px 0}
+.page .focus-mode #set .inputs:has(.quick-load){grid-template-columns:minmax(130px,1.3fr) 104px minmax(136px,1fr)}
+.page .focus-mode #set .inputs>.reserve{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.page .focus-mode #set .inputs>.reserve label{flex:0 0 auto}
+.page .focus-mode #set .reserve select{display:none}
+.page .focus-mode #set .reserve-options{flex:1;display:flex;min-width:0}
+.page .focus-mode #set .reserve-options button{min-height:48px;padding:0;min-width:0}
+.page .focus-mode #set .reserve-options button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.page .focus-mode #set .reserve-options button[data-rir="0"][aria-pressed=true]{background:#ffb19d;color:#33221e}
+.page .focus-mode #set .inputs>label:first-child{grid-column:auto}
+.page .focus-mode #set .primary{grid-row:auto}
+.page .focus-mode .pause-panel{padding:8px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
+.page .focus-mode .pause-panel progress{grid-column:1/-1;grid-row:2}
+.page .focus-mode .pause-panel label{font-size:12px}
+.page .focus-mode .pause-panel .spread{flex-wrap:wrap}
+.page .focus-mode .quick-load{grid-row:1;grid-column:2;align-self:end}
+@media(max-width:1100px){
+.page .focus-mode #set .inputs:has(.quick-load){grid-template-columns:minmax(0,1fr) minmax(136px,1fr)}
+.page .focus-mode #set .quick-load{grid-row:2;grid-column:1/-1}
+.page .focus-mode .pause-panel{display:block}
+}
+
+.page .focus-mode .inputs label:first-child{grid-column:auto}
+.focus-mode .inputs>.reserve,.focus-mode .quick-load{grid-column:1/-1}
+.focus-mode .quick-load{display:flex;grid-row:2;gap:8px}
+.focus-mode .quick-load button,.focus-mode .reserve-options button{flex:1;min-height:48px;padding:6px}
+.focus-mode .counter button,.focus-mode .counter input,.focus-mode #set select{min-height:48px}
+.focus-mode .reserve-options{display:flex;gap:5px}
+.focus-mode #set>.primary{min-height:56px;font-size:18px}
+.focus-mode .move-head h1{font-size:clamp(21px,2vw,28px)}
+.focus-mode .move-preview,.focus-mode .pause-panel .micro{display:none}
+.focus-mode #set{gap:8px}
+.focus-mode .move-actions{margin:4px 0}
+.focus-mode .set-target{margin:5px 0}
+.focus-mode .evidence{margin:8px 0}
+@media(max-width:1050px){.month-grid{gap:5px}.page .month-grid button{font-size:12px}.zone-line{font-size:14px}}
+
+.signal-tools,.signal-tools label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.signal-tools{margin:6px 0 12px;color:var(--muted);font-size:14px}
+.page .signal-tools button,.page .signal-tools select{width:auto;min-height:38px;padding:7px 12px;font-size:14px}
+.page .signal-tools button[hidden]{display:none}
+.page .signal-tools [data-action="extend-rest"]{background:var(--accent);color:var(--on);margin-left:auto}
+.grip-choice p{font-size:14px;line-height:1.5}
+.grip-choice h2{margin:8px 0}
+
+.support-row{display:grid;align-items:center;gap:12px;grid-template-columns:1fr 1fr 1.5fr;border-bottom:1px solid var(--line);padding:12px 0;font-size:14px;overflow-wrap:anywhere}
+.support-row .gain-track i:first-child{background:#87c735}
+#regional-load h3{margin-top:24px}
+
+
+dialog:has(#backups){width:min(560px,95vw);padding:clamp(14px,2vw,24px);scrollbar-gutter:stable}
+#backups [hidden]{display:none!important}
+#backups,#backups [data-portable],#backups div[data-page],#backups [data-result]{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+#backups :is(input,select,button){min-width:0;max-width:100%;font:inherit}
+#backups p,#backups label,#backups [data-filename]{font-size:14px;line-height:1.45;overflow-wrap:anywhere;margin:0}
+#backups :is([data-feedback],#copy-preview):empty{display:none}
+#backups .copy-tabs{display:flex;gap:4px;padding:4px;background:var(--field);border-radius:15px;flex-wrap:wrap}
+#backups .copy-tabs button{font-size:14px;flex:1 1 auto;padding:9px 10px;min-height:40px;background:transparent}
+#backups .copy-tabs [aria-pressed=true]{background:var(--card);box-shadow:0 2px 8px #0002;color:var(--txt);font-weight:700}
+#backups .copy-save{min-height:48px;font-weight:750;background:var(--accent);color:var(--on)}
+#backups [data-result],#backups #copy-preview:not(:empty){border:1px solid var(--line);border-radius:15px;padding:14px}
+#backups [data-feedback]:not(:empty){padding:10px 14px;border-left:3px solid var(--second);background:var(--field)}
+#backups [data-path]{font-size:13px;cursor:text}
+#backups details summary{cursor:pointer;padding-block:10px}
+#backups .snapshot-count{flex-wrap:wrap}
+#backups button:disabled{opacity:.55}
+#backups .inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#backups .inline input{width:auto}
+
+#backups textarea[data-path]{width:100%;padding:10px;color:var(--txt);background:var(--field);border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere;resize:vertical}
+#backups label:not(.inline){display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+#backups select{width:100%;text-overflow:ellipsis}
