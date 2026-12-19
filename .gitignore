@@ -1,5 +1,5 @@
 # ============================================================================
-#  Fitness — BodyLab + TrainingLab
+#  OptiGain
 #
 #  Goal of this file: a clone should contain everything needed to *build* the
 #  apps, and nothing that is only needed to develop *on this machine*.
@@ -153,3 +153,16 @@ owner-training-log.csv
 fitness-ecosystem/mockup/assets/media/
 fitness-ecosystem/mockup/shots/
 fitness-ecosystem/mockup/data/media-audit.txt
+
+# OptiGain local data and credentials
+private/
+vault/
+*.fbb
+*.jks
+*.keystore
+*.pfx
+OptiGain-Rescate-*/
+OptiGain-Personal*.zip
+OptiGain-Proyecto-PRIVADO*.zip
+local.properties
+key.properties
