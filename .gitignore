@@ -170,3 +170,7 @@ key.properties
 # Bun lockfile (not used by CI; Node/pnpm lockfiles are the source)
 bun.lock
 bun.lockb
+
+# Tauri generated schema and QA screenshots from scripts
+OptiGain/native/gen/
+OptiGain/qa/
