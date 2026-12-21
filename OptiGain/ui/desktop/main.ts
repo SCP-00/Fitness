@@ -204,12 +204,11 @@ const scenes = new Set(Object.keys(roles));
 function portrait(id?: string) {
   if (!id || !scenes.has(id)) return "";
   const sex = localStorage.getItem("fb-figure") === "woman" ? "f" : "m";
-  return `<img class="athlete" alt="" style="object-view-box:inset(${bounds[sex + "-" + id]})" src="./portraits/${sex}-${id}.png">`;
+  return `<img class="athlete" alt="" data-figure="${id}" style="object-view-box:inset(${bounds[sex + "-" + id]})" src="./portraits/${sex}-${id}.png">`;
 }
-function exerciseTile(id: string) {
-  const image = portrait(id);
-  if (image) return image;
-  const [primary, secondary] = roles[id].map((v) => v.split(" "));
+function figureTile(id: string) {
+  const role = roles[id] || ["", "", ""];
+  const [primary, secondary] = role.map((v) => v.split(" "));
   const rear = primary.some((k) =>
     [
       "trap",
@@ -223,6 +222,26 @@ function exerciseTile(id: string) {
     ].includes(k),
   );
   return `<svg class="zone-tile" aria-hidden="true" viewBox="-540 0 1080 1080">${drawFigure(rear, (k) => (primary.includes(k) ? 0 : secondary.includes(k) ? 1 : -1))}</svg>`;
+}
+// Sin retratos PNG (recursos pendientes de recuperar) la interfaz usa la figura
+// muscular en las tarjetas y el arte de discos en la portada. Evita imágenes rotas.
+function fallbackPortrait(img: HTMLImageElement) {
+  const tile = img.closest(".hero") ? art() : figureTile(img.dataset.figure || "");
+  img.insertAdjacentHTML("afterend", tile);
+  img.remove();
+}
+document.addEventListener(
+  "error",
+  (e) => {
+    const target = e.target;
+    if (target instanceof HTMLImageElement && target.classList.contains("athlete"))
+      fallbackPortrait(target);
+  },
+  true,
+);
+function exerciseTile(id: string) {
+  const image = portrait(id);
+  return image || figureTile(id);
 }
 function recoveryNote(s: m.Slot) {
   const r = s.recovery;

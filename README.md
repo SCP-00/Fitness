@@ -2,7 +2,39 @@
 
 Entrenador local para planificar sesiones de fuerza, registrar series y revisar el progreso. El plan tiene en cuenta el equipo, el tiempo disponible y el historial de entrenamiento.
 
-**Estado del repositorio.** [Código de escritorio y motor](OptiGain/) en recuperación parcial. La nueva interfaz de copias está en el código fuente, pendiente de compilación y prueba en Windows. Faltan recursos para reconstruir la aplicación completa, entre ellos los modelos 3D, sus texturas y esqueletos. También quedan pendientes Android y el ejecutable de Windows. El [prototipo web](Training%202.0/) es anterior.
+**Estado del repositorio.** [Código de escritorio y motor](OptiGain/) en recuperación parcial. La nueva interfaz de copias está en el código fuente, pendiente de compilación y prueba en Windows. Faltan recursos para reconstruir la aplicación completa, entre ellos los modelos 3D, sus texturas y esqueletos. También quedan pendientes Android y el ejecutable de Windows.
+
+La interfaz sustituye los retratos que falten por la figura muscular en las tarjetas y por el arte de discos en la portada, así que se puede usar sin esos recursos.
+
+## Estructura
+
+| Ruta | Qué es |
+|---|---|
+| `OptiGain/` | Código fuente: interfaz TypeScript (`ui/`), motor Rust (`engine/`), capa Tauri (`native/`) y scripts de compilación y empaquetado (`scripts/`). |
+| `docs/optigain/` | Capturas de prueba de las versiones 0.7.5 y 0.7.6. |
+| `tools/` | Herramientas locales: `OptiGain-ZIP.html` para abrir copias portátiles `.fbb` y `Rescate-OptiGain.ps1` para rescatar archivos antes de formatear. |
+
+## Compilar y probar
+
+Requisitos:
+
+- Node.js 20 o superior, o Bun 1.2 o superior. La compilación de la interfaz se verificó con Bun 1.4.2.
+- Rust estable (edición 2024) con Visual Studio Build Tools (MSVC) para el motor y la aplicación de escritorio.
+- WebView2 para ejecutar la aplicación de escritorio.
+
+```sh
+cd OptiGain
+npm install            # instala TypeScript, Playwright y Prettier
+npm run build          # compila ui/*.ts a dist/ y copia los recursos
+npm run preview        # sirve la interfaz en http://127.0.0.1:4176/
+npm test               # pruebas unitarias, empaquetado, motor y navegador
+```
+
+`scripts/test.mjs` ejecuta las pruebas disponibles y omite con un aviso las que piden herramientas ausentes (por ejemplo, las del navegador necesitan `target/debug/planner`, que se genera con `cargo build -p training-engine --bin planner`). Con Bun: `bun install`, `bun scripts/test.mjs`.
+
+Las pruebas de navegador usan Chrome o Edge instalados. También puedes indicar otro navegador con la variable `CHROME_PATH`.
+
+Para la aplicación de escritorio: `npm run desktop` (requiere Rust y MSVC). El instalador se arma con `scripts/package-windows.ps1`.
 
 ## Copia portátil antes de formatear
 
@@ -29,15 +61,6 @@ El gráfico separa las series principales del trabajo de apoyo y estabilización
 ![Participación de antebrazos, abdomen y otros músculos](docs/optigain/grip076.png)
 
 Capturas de prueba de las versiones 0.7.5 y 0.7.6. El rendimiento y las pausas del calendario son referencias de entrenamiento, sin valor diagnóstico.
-
-## Ejecutar el prototipo web
-
-Desde la raíz con Node.js 26 instalado, ejecuta lo siguiente y abre [la vista de inicio](http://127.0.0.1:5311/#inicio).
-
-```sh
-cd "Training 2.0"
-node preview.mjs 5311
-```
 
 ## Copias de seguridad de Windows
 

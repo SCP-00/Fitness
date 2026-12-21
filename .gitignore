@@ -166,3 +166,7 @@ OptiGain-Personal*.zip
 OptiGain-Proyecto-PRIVADO*.zip
 local.properties
 key.properties
+
+# Bun lockfile (not used by CI; Node/pnpm lockfiles are the source)
+bun.lock
+bun.lockb
