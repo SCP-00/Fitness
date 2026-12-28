@@ -12,7 +12,7 @@ const studio=name=>read("ui/studio/"+name);
 const ts=f=>stripTypeScriptTypes(read("ui/"+f+".ts"));
 const decl=(file,id)=>ts(file).match(new RegExp("export const "+id+"\\s*=\\s*\\{[\\s\\S]*?\\n\\};"))[0];
 const dict={};
-const modules=["three.core","three.module","GLTFLoader","BufferGeometryUtils","exercise","new-machine","machines","tissue","articulation","references","studies","viewer"];
+const modules=["three.core","three.module","GLTFLoader","BufferGeometryUtils","exercise","new-machine","machines","tissue","articulation","references","comparison","studies","viewer"];
 for(const name of modules){
   const key=name+".js";
   let code=studio(key);
@@ -32,7 +32,7 @@ const assets=["m-detail","f-detail","rack"].map(name=>'<script type="application
 const styles=["style","appearance","settings"].map(n=>read("ui/desktop/"+n+".css")).join("\n");
 const html=`<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src blob: 'unsafe-inline'; connect-src blob:; style-src 'unsafe-inline'; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src blob: 'unsafe-inline'; connect-src blob:; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <title>OptiGain · Estudio 3D</title>
 <style>${styles}
 body{min-height:100dvh;display:grid;place-items:center;margin:0;padding:14px;background:radial-gradient(ellipse at top left,#213436,transparent 60%),#0c1014}

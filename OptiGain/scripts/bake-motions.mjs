@@ -10,7 +10,7 @@ import { exercise } from "../ui/studio/exercise.js";
 
 const out=process.argv[2]||"motion-build";
 mkdirSync(out,{recursive:true});
-const clips=["pullup","scapular","holdpull","singlecalf","supportedcalf","soleusraise","lateral","crunch","wall"];
+const clips=["pullup","scapular","holdpull","singlecalf","supportedcalf","soleusraise","lateral","crunch","wall","curl","bench","goblet"];
 const fps=30, frames=4*fps+1;
 for(const sex of "mf"){
   const src=readFileSync(new URL("../ui/studio/"+sex+"-detail.glb",import.meta.url));

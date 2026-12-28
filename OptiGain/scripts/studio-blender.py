@@ -1,5 +1,5 @@
 """blender -b --factory-startup --python-exit-code 1 -P scripts/studio-blender.py -- motion-build
-Blender 4.3. Import each exported GLB, arrange its nine clips end to end,
+Blender 4.3. Import each exported GLB, arrange its twelve clips end to end,
 pack textures, then verify the rig and contacts again after reopening.
 """
 import bpy
@@ -8,10 +8,10 @@ from pathlib import Path
 from mathutils import Vector
 
 folder=Path(sys.argv[sys.argv.index("--")+1]).resolve()
-clips=["pullup","scapular","holdpull","supportedcalf","soleusraise","lateral","crunch","wall","singlecalf"]
+clips=["pullup","scapular","holdpull","supportedcalf","soleusraise","lateral","crunch","wall","singlecalf","curl","bench","goblet"]
 labels=["Dominada estricta","Tirón escapular","Dominada con pausa","Gemelo unilateral con carga",
         "Talones con rodillas flexionadas","Elevaciones laterales","Crunch abdominal","Flexiones en pared",
-        "Gemelo unilateral con apoyo"]
+        "Gemelo unilateral con apoyo","Curl de bíceps","Press de banca","Sentadilla goblet"]
 fps=30
 step=4*fps
 
@@ -103,7 +103,7 @@ for sex in "mf":
     bpy.ops.wm.open_mainfile(filepath=str(path))
     scene=bpy.context.scene
     rig=bpy.data.objects["Rig"]
-    assert len(rig.animation_data.nla_tracks[0].strips)==9
+    assert len(rig.animation_data.nla_tracks[0].strips)==len(clips)
     assert len([im for im in bpy.data.images if im.packed_file])>=3
     for i,key in enumerate(clips):
         def point(name):

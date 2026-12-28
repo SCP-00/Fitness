@@ -22,9 +22,9 @@ export function machineProps({ id, t, pos, part, block, stick }) {
     ankle = pos("ShoeL").setX(0);
   // Match the calibrated pads to the knee spacing of each shipped rig.
   const narrow = pos("ShinL").distanceTo(pos("ShinR")) < 0.2;
-  const offset = curl ? (narrow ? -0.0875 : -0.121) : narrow ? 0.099 : 0.089;
-  const h = narrow ? 0.002 : -0.02,
-    retainerY = narrow ? 0.717 : 0.701;
+  const offset = curl ? (narrow ? -.0885 : -0.121) : narrow ? 0.099 : 0.089;
+  const h = narrow ? .001 : -0.02,
+    retainerY = narrow ? 0.718 : 0.702;
   const d = ankle.clone().sub(knee).normalize();
   // A fixed-radius lever about the knee. The contact normal reverses on
   // changing station. Recompute from the rig to allow different tibia lengths.
@@ -36,11 +36,11 @@ export function machineProps({ id, t, pos, part, block, stick }) {
   block("seat", V(0, 0.437 + h, -0.155), [0.415, 0.082, 0.368], pad).name =
     "MachineSeat";
   block("seatTrim", V(0, 0.394 + h, -0.155), [0.402, 0.014, 0.352], trim);
-  block("back", V(0, 0.837, -0.375), [0.367, 0.65, 0.083], pad).rotation.x =
+  block("back", V(0, 0.837, narrow ? -.437 : -.409), [0.367, 0.65, 0.083], pad).rotation.x =
     -0.105;
-  part("spine", V(0, 0.08, -0.36), V(0, 1.11, -0.455), 0.038, frame);
+  part("spine", V(0, 0.08, -.39), V(0, 1.11, -.51), 0.038, frame);
   block("post", V(0, 0.217, -0.147), [0.096, 0.353, 0.104], steel);
-  block("beam", V(0, 0.058, -0.19), [0.105, 0.082, 0.706], frame);
+  block("beam", V(0, 0.058, -0.19), [0.074, 0.082, 0.52], frame);
   for (const z of [-0.49, 0.123]) {
     block("rail" + z, V(0, 0.045, z), [0.693, 0.062, 0.073], frame);
     for (const i of [-1, 1])
@@ -53,11 +53,11 @@ export function machineProps({ id, t, pos, part, block, stick }) {
   }
   for (const i of [-1, 1]) {
     const handle = V(0.267 * i, 0.663, -0.083);
-    stick("grip" + i, handle, X, 0.147, 0.015, pad).name = "MachineGrip" + i;
+    stick("grip" + i, handle, X, 0.164, 0.014, pad).name = "MachineGrip" + i;
     stick("tip" + i, side(handle, 0.195 * i), X, 0.008, 0.016, trim);
     part(
       "support" + i,
-      side(handle, 0.34 * i),
+      side(handle, 0.349 * i),
       V(0.32 * i, 0.047, 0.123),
       0.021,
       frame,

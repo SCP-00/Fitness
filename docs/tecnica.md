@@ -109,3 +109,36 @@ Los controles de rig son comprobaciones propuestas para la aplicación. Las obse
 
 Los vídeos se enlazan en sus canales originales. Esta revisión no incluye imágenes, audio ni archivos de vídeo de terceros.
 
+
+## Ensayos de contacto y deformación
+
+En esta revisión se muestrearon 28 ejercicios con dos modelos, tres niveles de esfuerzo y nueve instantes por ciclo, incluidos los extremos. Las 1.512 poses incluyen la repetición del inicio al cierre. Cada muestra transforma los vértices de la piel con las deformaciones y los huesos activos. Se mide cuánto entran en cajas orientadas y cilindros finitos del equipo. En goblet, la penetración inicial de los dedos en el disco izquierdo rondaba 25 mm en el modelo masculino. Se dimensionó el mango según la separación entre manos y la holgura lateral de cada figura. El asiento, los rodillos, los apoyos y la trayectoria de los enlaces se ajustaron por separado.
+
+| Control | Mayor profundidad muestreada | Umbral del ensayo |
+|---|---:|---:|
+| Piezas rígidas | 0,118 mm | 0,2 mm |
+| Colchoneta | 4 mm | 8 mm |
+
+El margen de colchoneta admite compresión visual. No simula su material. Estos ensayos pueden omitir cruces entre fotogramas, entre caras sin vértices interiores y entre partes del cuerpo. No comprueban las mallas de mancuernas personalizadas ni certifican la técnica. Los umbrales son criterios de ingeniería.
+
+Las formas de bíceps, pantorrilla, dorsal y pectoral se controlan por lado y por postura. Se suman a los correctivos del hombro y cuádriceps. Los desplazamientos nuevos en reposo se limitan a 5 mm. Son una aproximación visual, no una estimación de activación electromiográfica ni de tensión muscular.
+
+## Comparación privada
+
+Abre **Comparar mi vídeo** y selecciona una grabación local compatible. Elige una toma estable del mismo lado que el visor. Con el deslizador de vídeo marca el inicio y fin del ciclo. El deslizador 3D controla los dos tiempos normalizados. En movimientos alternos incluye ambos lados. Una coincidencia temporal no garantiza que los puntos de giro coincidan.
+
+Marca tres puntos visibles con la articulación en el centro. El seguimiento compara pequeñas regiones de imagen entre fotogramas próximos. Evita medir con la cámara oblicua, ropa sin textura u oclusiones. Si hay saltos, baja textura o ambigüedad se borran las marcas. El seguimiento puede desviarse incluso sin aviso. El ángulo es una proyección 2D. El visor no descarga vídeos de YouTube, no almacena la grabación y libera la referencia local al cerrarse.
+
+## Repetir las pruebas
+
+Desde OptiGain con las dependencias instaladas y CHROME_PATH apuntando al navegador cuando sea necesario, usa los siguientes comandos. En PowerShell, define EFFORT con `$env:EFFORT="0"` y repite la prueba con 1 y 2.
+
+```sh
+node scripts/tissue.test.mjs
+node scripts/contact.test.mjs
+node --experimental-strip-types --test scripts/comparison.test.mjs scripts/coach-study.test.mjs
+node scripts/video-smoke.mjs OptiGain-Estudio.html prueba.webm
+node scripts/studio-smoke.mjs OptiGain-Estudio.html
+```
+
+Usa un vídeo de prueba horizontal con movimiento y duración finita. El ensayo de vídeo verifica el control del tiempo, un ángulo conocido y la liberación del recurso. La prueba de seguimiento usa texturas sintéticas desplazadas.

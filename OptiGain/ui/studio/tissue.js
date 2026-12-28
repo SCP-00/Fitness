@@ -1,10 +1,10 @@
-import { BufferAttribute, MathUtils } from "./three.module.js";
+import { BufferAttribute, MathUtils, Vector3 } from "./three.module.js";
 
 // Bind-space displacements in metres. Keep bone transforms, hand targets and
 // segment lengths independent of the cosmetic pose correctives.
 export function prepareTissue(mesh) {
   const g = mesh.geometry, {position:p,skinIndex,skinWeight}=g.attributes;
-  const names=["Breath","BenchSupport","DeltoidL","DeltoidR","QuadL","QuadR"];
+  const names=["Breath","BenchSupport","DeltoidL","DeltoidR","QuadL","QuadR","BicepsL","BicepsR","CalfL","CalfR","LatL","LatR","PecL","PecR"];
   const start=g.userData.tissueStart ?? g.morphAttributes.position.length;
   names.forEach((name,i)=>{
     mesh.morphTargetDictionary[name]=start+i;
@@ -20,9 +20,32 @@ export function prepareTissue(mesh) {
     return attr;
   });
   const smooth=MathUtils.smoothstep;
+  // Derive the profile in each skin's rest frame. One model binds in an
+  // A-pose, the other in a T-pose. World height is not a muscle coordinate.
+  const joint=name=>new Vector3().setFromMatrixPosition(
+    mesh.skeleton.boneInverses[mesh.skeleton.bones.findIndex(b=>b.name===name)].clone().invert());
+  const zones=["L","R"].map(side=>{
+    function span(start,end){
+      const origin=joint(start+side), axis=joint(end+side).sub(origin);
+      return {origin,axis,inv:1/axis.lengthSq()};
+    }
+    return {arm:span("UpperArm","Forearm"),calf:span("Shin","Shoe"),width:joint("UpperArm"+side).x};
+  });
+  const radial=new Vector3();
+  function belly(n,map,span,weight,front,amplitude){
+    if(weight<.001)return;
+    radial.fromBufferAttribute(p,n).sub(span.origin);
+    const t=radial.dot(span.axis)*span.inv;
+    if(t<=.10||t>=.90)return;
+    radial.addScaledVector(span.axis,-t).normalize();
+    const envelope=smooth(t,.10,.43)*(1-smooth(t,.49,.90));
+    // Fade before the tendons and gently taper the flanks.
+    const d=weight*envelope*amplitude*smooth(front*radial.z,-.28,.79);
+    map.setXYZ(n,d*radial.x,d*radial.y,d*radial.z);
+  }
   for(let n=0;n<p.count;n++){
     const x=p.getX(n),y=p.getY(n),z=p.getZ(n), side=x>0?0:1;
-    let rib=0,head=0,shoulder=0,leg=0;
+    let rib=0,head=0,shoulder=0,leg=0,arm=0,calf=0;
     for(let j=0;j<4;j++){
       const w=skinWeight.getComponent(n,j);
       if(!w)continue;
@@ -30,8 +53,18 @@ export function prepareTissue(mesh) {
       if(/^(Spine|Chest|Clavicle)/.test(bone))rib+=w;
       if(bone==="Head")head+=w;
       if(/^(Clavicle|UpperArm)/.test(bone))shoulder+=w;
+      if(/^(UpperArm|Flexor)/.test(bone))arm+=w;
+      if(bone.startsWith("Shin"))calf+=w;
       if(bone.startsWith("Thigh"))leg+=w;
     }
+    const zone=zones[side];
+    belly(n,maps[6+side],zone.arm,arm,1,.005);
+    belly(n,maps[8+side],zone.calf,calf,-1,.004);
+    const lateral=Math.abs(x/zone.width), shell=rib*smooth(y,.99,1.13)*(1-smooth(y,1.22,1.315));
+    const lat=shell*smooth(lateral,.27,.75)*(1-smooth(lateral,.95,1.3))*(1-smooth(z,-.055,.04));
+    maps[10+side].setXYZ(n,.003*Math.sign(x)*lat,0,-.0015*lat);
+    const pec=shell*smooth(y,1.11,1.19)*smooth(lateral,.05,.34)*(1-smooth(lateral,.68,1))*smooth(z,.03,.105);
+    maps[12+side].setXYZ(n,-.001*Math.sign(x)*pec,0,.003*pec);
     const chest=rib*smooth(y,1.01,1.16)*(1-smooth(y,1.27,1.39));
     maps[0].setXYZ(n,.017*x*chest,0,.005*chest*smooth(z,-.10,.08));
     // Ease the rear hair silhouette onto the cushion without moving the skull.
@@ -44,8 +77,13 @@ export function prepareTissue(mesh) {
   g.userData.tissueStart=start;
 }
 
-export function poseTissue(mesh,side,bench,breath,arm,knee){
+export function poseTissue(mesh,side,bench,breath,arm,knee,elbow,plantar,pull,press){
   const set=(key,v)=>mesh.morphTargetInfluences[mesh.morphTargetDictionary[key]]=v;
+  const flex=MathUtils.smoothstep(elbow,.10,2.2);
+  set("Biceps"+side,flex);
+  set("Calf"+side,MathUtils.smoothstep(plantar,.01,.38));
+  set("Lat"+side,pull?flex:0);
+  set("Pec"+side,press?1-flex:0);
   set("Breath",breath);
   set("BenchSupport",bench && mesh.name==="Tripo_Woman"?1:0);
   set("Deltoid"+side,MathUtils.smoothstep(arm,.25,1.7));

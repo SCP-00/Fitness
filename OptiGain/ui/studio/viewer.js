@@ -1,3 +1,4 @@
+import {comparison} from "./comparison.js";
 import {studioCue} from "../desktop/technique.js";
 import { names } from "../model.js";
 import { currentKit } from "../desktop/kit.js";
@@ -37,6 +38,7 @@ document.addEventListener("click", async (e) => {
  <small id="purpose">GUÍA DE TÉCNICA</small>
  <p id="cue"></p><p id="look"></p>
  <div id="alternatives"></div>
+ <details id="compare-video"></details>
  <details id="sources"><summary>Ver referencias</summary><div></div></details>
  <small id="review"></small></aside></div>
  <details id="analysis"><summary>Cámara, recorrido y músculos</summary>
@@ -101,6 +103,7 @@ document.addEventListener("click", async (e) => {
         ? "1"
         : "0"
     : "1";
+  let referenceVideo;
   let renderer,
     frame,
     model,
@@ -123,6 +126,7 @@ document.addEventListener("click", async (e) => {
     });
   get("dismiss").onclick = () => box.close();
   box.onclose = () => {
+    referenceVideo?.reset();
     tag++;
     cancelAnimationFrame(frame);
     dispose(model, true);
@@ -496,6 +500,7 @@ document.addEventListener("click", async (e) => {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       mixer?.setTime(time);
+      if(mixer)referenceVideo?.sync(time/duration);
       if(mixer){
         const phaseInCycle=(time%4)/4, end=mixer.reversal();
         const stop=clip.value==="holdpull"?1.28:clip.value==="pausesquat"?1.38:1;
@@ -557,6 +562,7 @@ document.addEventListener("click", async (e) => {
       playing = false;
       play.textContent = "Reproducir";
     };
+    referenceVideo=comparison(get("compare-video"),pause);
     // Share geometry and texture uploads across all movements of one athlete.
     function instance(source) {
       const scene = source.scene.clone(true),
@@ -663,6 +669,7 @@ document.addEventListener("click", async (e) => {
           get("cue").textContent=tips?.join(" ")??"";
           const checkpoint=(start,side=0)=>{
             pause();
+            referenceVideo.link();
             time=4*(side+(start?0:mixer.reversal()));
             phase.value=String(1000*time/duration);
             get("cue").textContent=tips?.[start?0:1]??"";
@@ -728,6 +735,7 @@ document.addEventListener("click", async (e) => {
       if(event.code==="Space"){event.preventDefault();play.click()}
       if(["ArrowRight","ArrowLeft"].includes(event.key)){
         event.preventDefault();pause();
+        referenceVideo.link();
         time=Math.max(0,Math.min(duration,time+(event.key==="ArrowLeft"?-1:1)/30));
         phase.value=String(1000*time/duration);dirty=true;
       }
@@ -737,6 +745,7 @@ document.addEventListener("click", async (e) => {
       else {
         playing = true;
         play.textContent = "Pausar";
+        referenceVideo.link();
         get("cue").textContent=guideFor(clip.value)?.join(" ")??"";
       }
     };
@@ -745,6 +754,7 @@ document.addEventListener("click", async (e) => {
       zoom=1;draw();
     };
     phase.oninput = () => {
+      referenceVideo.link();
       pause();
       time = (Number(phase.value) / 1000) * duration;
       dirty = true;

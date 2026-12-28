@@ -281,7 +281,7 @@ export function exercise(asset, id, effort, fullRig=false) {
   const planted=has("calf dbcalf singlecalf tibraise wall squat pausesquat sumo goblet hinge row rowpair");
   const forefoot=has("calf dbcalf singlecalf");
   const soles=[];
-  if(planted)scene.traverse(mesh=>{
+  if(planted||has("legpress parklegs"))scene.traverse(mesh=>{
     if(!mesh.isSkinnedMesh||!mesh.name.startsWith("Tripo_"))return;
     const a=mesh.geometry.attributes.position, bins=new Map();
     for(let i=0;i<a.count;i++){
@@ -314,6 +314,20 @@ export function exercise(asset, id, effort, fullRig=false) {
     if(!Number.isFinite(furthest))throw Error("Hand support missing");
     supportPlane=furthest+.020;
     return supportPlane;
+  }
+  // Translate only the sled. Sample the actual rotated shoe sole, including
+  // the toe rocker, instead of assuming a fixed ankle-to-platform distance.
+  function sledDepth(){
+    scene.updateMatrixWorld(true);
+    const v=V();let depth=-Infinity;
+    for(const [mesh,indices] of soles){
+      mesh.skeleton.update();
+      for(const n of indices){
+        mesh.getVertexPosition(n,v).applyMatrix4(mesh.matrixWorld);
+        depth=Math.max(depth,v.z);
+      }
+    }
+    return depth+.0245;
   }
   function groundShoe(){
     scene.updateMatrixWorld(true);
@@ -384,8 +398,8 @@ export function exercise(asset, id, effort, fullRig=false) {
     if(isKneeMachine(id)){ ({lean,thigh,shin,foot}=kneePose(id,t)); }
     if (has("legpress parklegs")) {
       lean = -0.32;
-      thigh = 1.62 + 0.67 * t;
-      shin = 1.28 - 1.05 * t;
+      thigh = 1.62 + 0.55 * t;
+      shin = 1.28 - .76 * t;
       foot = -1.42;
     }
     if (has("calf dbcalf singlecalf")) {
@@ -417,6 +431,7 @@ export function exercise(asset, id, effort, fullRig=false) {
         shin = thigh - (bar ? .06 : .15);
         foot = -shin + .24;
       }
+      if(id==="assisted"){thigh=shin=foot=0;}
       if(scapular){thigh=.095;shin=.035;foot=.205;}
       if (id === "kneeraise") {
         thigh = 1.85 * t;
@@ -481,7 +496,7 @@ export function exercise(asset, id, effort, fullRig=false) {
       root.set(0,.0066-anchor.y,-.86-anchor.z);
     }
     if (id === "wall") {
-      lean = 0.22 + 0.17 * t;
+      lean = 0.22 + (female ? .102 : .145) * t;
       thigh = shin = -lean;
       root.set(0, 0.86 - 0.065 * t, 0.77 * sin(lean));
     }
@@ -620,6 +635,7 @@ export function exercise(asset, id, effort, fullRig=false) {
         const angle = 0.12 + 2.05 * t;
         fore = down(angle);
         fore.x = cableCurl ? 0 : 0.08 * i;
+        if(id==="bandcurl" && !cableCurl)upper.x=.55*i;
         if(cableCurl)({upper,fore}=cablePose(i,t));
         if (id === "hammer") axis = V(0, -sin(angle), -cos(angle));
         else axis = V((id === "reversecurl" ? 1 : -1) * i);
@@ -661,10 +677,10 @@ export function exercise(asset, id, effort, fullRig=false) {
           );
           elbowSign = 1;
         } else if (id === "sumo") {
-          goal = V(i * width, p.y - arm + 0.058, p.z + 0.176);
+          goal = V(i * width, p.y - arm + 0.058, p.z + 0.223);
           elbowSign = -1;
         } else if (id === "loadedbridge") {
-          goal = root.clone().add(V(i * 0.064, 0.155, -0.089));
+          goal = root.clone().add(V(i * 0.064, 0.187, -0.12));
           elbowSign = -1;
         } else {
           const angle = id === "extension" ? 0.12 + 1.78 * t : 0.11 + 1.39 * t;
@@ -850,7 +866,10 @@ export function exercise(asset, id, effort, fullRig=false) {
         const thighAxis = unit(pos("Shin"+s).sub(pos("Thigh"+s)));
         const shinAxis = unit(pos("Shoe"+s).sub(pos("Shin"+s)));
         poseTissue(mesh,s,id==="bench",(id==="machinerow" ? .1 : .5)*(1-cos(2*PI*cycle)),
-          upper.angleTo(Y.clone().negate().applyQuaternion(body)),id === "legcurl" ? 0 : thighAxis.angleTo(shinAxis));
+          upper.angleTo(Y.clone().negate().applyQuaternion(body)),id === "legcurl" ? 0 : thighAxis.angleTo(shinAxis),
+          upper.angleTo(fore),forefoot && !(singleCalf && i<0) ? foot : 0,
+          has("pullup chinup neutral assisted pulldown row rowpair machinerow inverted bandrow parkrow"),
+          has("press chest bench pushup closepush knee wall parkpress"));
         mesh.morphTargetInfluences[mesh.morphTargetDictionary["Contact"+s]] = grip ? 1 : 0;
       }
       b[l].scale.setScalar(1);
@@ -882,7 +901,7 @@ export function exercise(asset, id, effort, fullRig=false) {
           "support",
           pos("ShoeL")
             .setX(0)
-            .add(V(0, -0.11, 0)),
+            .add(V(0, -.113, .035)),
           [0.54, 0.042, 0.38],
         );
       if (id === "pulldown") part("cable", mid, V(0, 2.19, 0.17), 0.006);
@@ -896,11 +915,13 @@ export function exercise(asset, id, effort, fullRig=false) {
         part("post" + s, V(v.x, 0, -0.24), V(v.x, v.y, -0.24), 0.027);
       }
     if (has("sumo goblet loadedbridge pullover extension")) {
-      stick("grip", mid, X, 0.34);
+      // A collar must clear the entire closed hand, including the little finger.
+      const collar = Math.abs(L.x-R.x)/2 + (female ? .048 : .061) + .028;
+      stick("grip", mid, X, 2*(collar+.028));
       for (const i of [-1, 1])
         stick(
           "disc" + i,
-          mid.clone().addScaledVector(X, i * 0.126),
+          mid.clone().addScaledVector(X, i * collar),
           X,
           0.056,
           0.082,
@@ -914,11 +935,14 @@ export function exercise(asset, id, effort, fullRig=false) {
         ["R", R],
       ]) {
         const anchor =
-          id === "bandcurl" ? V(v.x * 0.6, 0.016, 0.06) : V(v.x, 0.33, 0.93);
+          id === "bandcurl" ? V(Math.sign(v.x)*(female?.147:.235), 0.016, .06) : V(v.x, 0.33, 0.93);
+        const handleAxis = Y.clone().applyQuaternion(quat("Load" + s));
+        // Route links into the lower end of the handle, outside the hand.
+        const socket=v.clone().addScaledVector(handleAxis,id==="bandcurl" ? -.085 : handleAxis.y>0?-.085:.085);
         part(
           "link" + s,
           anchor,
-          v,
+          socket,
           has("bandrow bandcurl") ? 0.006 : 0.018,
           has("bandrow bandcurl") ? lime : steel,
         );
@@ -936,7 +960,7 @@ export function exercise(asset, id, effort, fullRig=false) {
       block("post",V(0,seatH/2,-.16),[.09,seatH,.09],steel);
       block("base",V(0,.035,.04),[.115,.07,.82]);
       block("chestPad",V(0,.938,female ? -.0008 : -.0446),[.199,.205,.063]);
-      part("padSupport",V(0,.938,female ? .04 : -.005),V(0,.05,.1),.024);
+      part("padSupport",V(0,.938,female ? .04 : -.005),V(0,.05,.1),.012);
       for(const i of [-1,1]){
         const pivot=V(i*.342,.295,.14);
         const hand= i===1?L:R;
@@ -954,22 +978,22 @@ export function exercise(asset, id, effort, fullRig=false) {
     else if (seat || id === "bench") {
       block(
         "seat",
-        id === "bench" ? V(0, 0.365, -0.30) : V(0, 0.42, -0.08),
-        id === "bench" ? [0.31, 0.09, 1.0] : [0.51, 0.07, 0.49],
+        id === "bench" ? V(0, 0.365, -0.30) : V(0, (female ? .446 : .424) - (has("parklegs legpress") ? .007 : 0), -.155),
+        id === "bench" ? [0.31, 0.09, 1.0] : [.39, .07, .368],
       );
       block("base", V(0, 0.2, -0.15), [0.21, 0.4, 0.19]);
       if (has("chest parkpress legpress parklegs"))
         block(
           "back",
-          V(0, 0.82, id === "chest" || id === "parkpress" ? -0.34 : -0.43),
-          [0.46, 0.77, 0.078],
+          V(0, 0.82, id === "chest" || id === "parkpress" ? (female ? -.398 : -.376) : (female ? -.493 : -.472)),
+          [.305, .77, .078],
         ).rotation.x = lean;
       if (has("legpress parklegs"))
         block(
           "platform",
           pos("ShoeL")
             .setX(0)
-            .add(V(0, 0.02, 0.159)),
+            .add(V(0, .02, 0)).setZ(sledDepth()),
           [0.69, 0.46, 0.045],
         );
     }
@@ -988,7 +1012,7 @@ export function exercise(asset, id, effort, fullRig=false) {
       wall.material.depthWrite = false;
     }
     if (low && id !== "bench")
-      block("mat", V(0, 0.002, 0), [0.82, 0.008, 2.25], 0x45526a);
+      block("mat", V(0, -0.004, 0), [0.82, 0.008, 2.25], 0x45526a);
     for(const mesh of contactMeshes){
       const k=mesh.morphTargetDictionary.CurlSupport;
       if(k!==undefined)mesh.morphTargetInfluences[k]=id==="crunch"?1-T.MathUtils.smoothstep(t,.5,1):0;

@@ -6,9 +6,11 @@ Entrenador local para planificar sesiones de fuerza, registrar series y revisar 
 
 ## Estudio de técnica
 
-54 ejercicios y cuatro variantes de estudio que no cambian la programación automática. Consulta las [referencias de técnica](docs/tecnica.md) y la [guía de integración de salud](docs/integraciones-salud.md). Las comprobaciones geométricas y las imágenes de referencia no sustituyen una evaluación profesional. Antes de redistribuir los recursos artísticos, comprueba sus licencias por separado.
+54 ejercicios y cuatro variantes de estudio. En Hoy y Entrenar, el entrenador sugiere comparaciones de técnica para dominadas y gemelos según las series efectivas recientes en ese lugar, el equipo y la recuperación. La comparación conserva el ejercicio prescrito y sus marcas. No añade series ni transfiere cargas entre variantes.
 
-Desde OptiGain con Node 24 y las dependencias instaladas, genera el visor sin conexión y, opcionalmente, los proyectos de Blender 4.3 con nueve clips por figura.
+El visor permite comparar una repetición con vídeo local y seguir tres puntos en 2D. El formulario de Salud puede vigilar un archivo elegido en navegadores compatibles. Consulta las [referencias de técnica](docs/tecnica.md) y la [guía de integración de salud](docs/integraciones-salud.md). Las comprobaciones geométricas y las imágenes de referencia no sustituyen una evaluación profesional. Antes de redistribuir los recursos artísticos, comprueba sus licencias por separado.
+
+Desde OptiGain con Node 24 y las dependencias instaladas, genera el visor sin conexión y, opcionalmente, los proyectos de Blender 4.3 con doce clips por figura.
 
 ```sh
 node scripts/restore-rigs.mjs

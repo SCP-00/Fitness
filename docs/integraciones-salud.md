@@ -78,3 +78,9 @@ Desarrollamos OptiGain, una aplicación gratuita de entrenamiento de fuerza con 
 Gracias por su ayuda.
 
 Este borrador no se ha enviado. Para las consultas iniciales, basta describir el caso de uso y pedir un ejemplo sintético sin datos personales.
+
+## Actualización de un archivo elegido
+
+En navegadores compatibles con la selección de archivos mediante identificador, el formulario de Salud ofrece **Vigilar un archivo de Salud**. Solo observa el archivo elegido mientras el diálogo permanece abierto. Comprueba su nombre, tamaño y fecha de modificación cada 30 segundos con la ventana visible y al recuperar el foco. Si el archivo cambia, regenera la vista previa. Al cerrar el diálogo se detiene la vigilancia. Si el proveedor sustituye el archivo con otro identificador, puede ser necesario seleccionarlo de nuevo.
+
+El usuario sigue generando o recibiendo el ZIP o XML por separado y confirma cada incorporación al diario. Esto no lee sensores del reloj ni establece una conexión permanente con HealthKit o Health Connect. Si el selector avanzado no está disponible, usa la importación manual. La prueba con un identificador simulado se ejecuta tras compilar con `node scripts/watch-health.test.mjs`.

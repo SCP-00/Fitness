@@ -1,3 +1,4 @@
+import {watchHealth} from "./watchHealth.js";
 import {healthInput} from "./healthArchive.js";
 import {intervals} from "./intervals.js";
 import { db, save, esc, activities } from "../model.js";
@@ -376,6 +377,7 @@ function previewHtml(built: Built) {
 
 export function healthForm() {
   return `<p>En tu iPhone, abre Salud → perfil → Exportar todos los datos de salud. Elige el ZIP descargado o, si lo descomprimiste, export.xml o exportar.xml.</p>
+ <button type="button" class="link" data-watch hidden>Vigilar un archivo de Salud</button><small data-watch-status aria-live="polite"></small>
  <label>Archivo local de Salud · ZIP o XML<input type="file" accept=".xml,.zip,application/zip,text/xml" required></label>
  <p class="micro">Lectura local del ZIP o XML: pasos, sueño, energía, proteína, peso, frecuencia cardiaca en reposo, variabilidad del ritmo cardiaco (HRV) y entrenamientos. Hora de Colombia; el sueño va de mediodía a mediodía. Peso y corazón se resumen por día usando la fuente elegida. Los entrenamientos se guardan como actividad, sin series detalladas. Elige una fuente por indicador para evitar duplicados. Verás una vista previa antes de guardar y se conservan los datos existentes.</p>
  <p class="micro">Los pasos superpuestos se prorratean por tiempo. El sueño descuenta intervalos de vigilia de la misma fuente.</p><div class="sources"></div><div class="health-preview" aria-live="polite"></div><div class="estimate" aria-live="polite"></div>`;
@@ -387,6 +389,10 @@ export function bindHealth(form: HTMLFormElement) {
     message = form.querySelector<HTMLElement>(".estimate")!,
     submit = form.querySelector<HTMLButtonElement>("button.primary")!;
   submit.disabled = true;
+  watchHealth(form,field,submit,()=>{
+    pending.delete(form);panel.replaceChildren();panel.onchange=null;
+    previewBox.replaceChildren();message.textContent="";
+  });
   field.onchange = async () => {
     pending.delete(form);
     submit.disabled = true;
