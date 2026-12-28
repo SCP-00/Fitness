@@ -2,7 +2,7 @@
 
 Entrenador local para planificar sesiones de fuerza, registrar series y revisar el progreso. El plan tiene en cuenta el equipo, el tiempo disponible y el historial de entrenamiento.
 
-**Estado del repositorio.** [Código de escritorio y motor](OptiGain/) en recuperación parcial. La nueva interfaz de copias está en el código fuente, pendiente de compilación y prueba en Windows. Faltan recursos para reconstruir la aplicación completa, entre ellos los modelos 3D, sus texturas y esqueletos. También quedan pendientes Android y el ejecutable de Windows.
+**Estado del repositorio.** [Código de escritorio y motor](OptiGain/) en recuperación parcial. El instalador de Windows se arma con `scripts/package-windows.ps1` y queda en `OptiGain/OptiGainSetup.exe`; instala OptiGain en el perfil del usuario y crea accesos directos. El instalador no se versiona. Faltan recursos para reconstruir la parte 3D completa, entre ellos los modelos, sus texturas y esqueletos. También queda pendiente Android.
 
 La interfaz sustituye los retratos que falten por la figura muscular en las tarjetas y por el arte de discos en la portada, así que se puede usar sin esos recursos.
 
@@ -34,7 +34,9 @@ npm test               # pruebas unitarias, empaquetado, motor y navegador
 
 Las pruebas de navegador usan Chrome o Edge instalados. También puedes indicar otro navegador con la variable `CHROME_PATH`.
 
-Para la aplicación de escritorio: `npm run desktop` (requiere Rust y MSVC). El instalador se arma con `scripts/package-windows.ps1`.
+Para la aplicación de escritorio: `npm run desktop` (requiere Rust y MSVC). El instalador se arma con `scripts/package-windows.ps1`; acepta Node.js o Bun.
+
+En Diario de recuperación, **Importar de Apple Salud** acepta directamente el ZIP original de Salud o su `export.xml`/`exportar.xml`. Omite lecturas repetidas y pide elegir una fuente cuando hay varios dispositivos para el mismo indicador.
 
 ## Copia portátil antes de formatear
 

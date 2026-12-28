@@ -548,8 +548,8 @@ document.addEventListener("click", async (e) => {
           get("rehearsal").hidden=false;
           get("other").hidden=duration===4;
           get("cue").textContent=tips?.join(" ")??"";
-          const compared=["crunch","pullup","kneeraise","bench","wall","knee","pushup","chest","legpress","pulldown"].includes(id);
-          get("review").textContent=(compared?"Comparación visual con vídeo de referencia":"Sin comparación directa en vídeo")+" · Validación profesional pendiente";
+          const reviewed=["crunch","pullup","kneeraise","bench","wall","knee","pushup","chest","legpress","pulldown"].includes(id);
+          get("review").textContent=(reviewed?"Guía escrita revisada":"Sin guía específica revisada")+" · Sin comparación en vídeo · Validación profesional pendiente";
           const checkpoint=(start,side=0)=>{
             pause();
             time=4*(side+(start?0:mixer.reversal()));

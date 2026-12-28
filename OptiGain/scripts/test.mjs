@@ -43,7 +43,11 @@ else skip("check-package", "falta dist (ejecuta antes scripts/build.mjs)");
 // 4) Pruebas de navegador contra la vista previa.
 const hasPlanner =
   existsSync("target/debug/planner") || existsSync("target/debug/planner.exe");
-for (const test of ["scripts/signals-test.mjs", "scripts/upgrade-test.mjs"]) {
+for (const test of [
+  "scripts/signals-test.mjs",
+  "scripts/upgrade-test.mjs",
+  "scripts/health-test.mjs",
+]) {
   if (!existsSync("dist")) skip(test, "falta dist");
   else if (!hasPlanner)
     skip(test, "falta el planificador Rust (cargo build -p training-engine --bin planner)");

@@ -3,7 +3,8 @@ $ErrorActionPreference="Stop"
 Push-Location -LiteralPath (Join-Path $PSScriptRoot '..')
 try {
  if ($PublicRelease -and !$CertificateThumbprint){throw "A public build requires an existing trusted code signing certificate"}
- node scripts/check-package.mjs
+ $runner = if(Get-Command node -ErrorAction SilentlyContinue){"node"} elseif(Get-Command bun -ErrorAction SilentlyContinue){"bun"} else {throw "Node.js o Bun es necesario para verificar el paquete"}
+ & $runner scripts/check-package.mjs
  if($LASTEXITCODE){throw "Unexpected release resources"}
  $compiler=Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
  $root=(Get-Location).Path

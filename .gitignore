@@ -26,6 +26,8 @@ build/
 out/
 *.tsbuildinfo
 .vite/
+# Instalador de Windows generado por scripts/package-windows.ps1
+OptiGainSetup.exe
 
 # Rust / Tauri: the release binary is published as a GitHub Release asset, not
 # as a source file. `src-tauri/target` is routinely several GB.
