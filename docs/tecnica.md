@@ -112,16 +112,24 @@ Los vídeos se enlazan en sus canales originales. Esta revisión no incluye imá
 
 ## Ensayos de contacto y deformación
 
-En esta revisión se muestrearon 28 ejercicios con dos modelos, tres niveles de esfuerzo y nueve instantes por ciclo, incluidos los extremos. Las 1.512 poses incluyen la repetición del inicio al cierre. Cada muestra transforma los vértices de la piel con las deformaciones y los huesos activos. Se mide cuánto entran en cajas orientadas y cilindros finitos del equipo. En goblet, la penetración inicial de los dedos en el disco izquierdo rondaba 25 mm en el modelo masculino. Se dimensionó el mango según la separación entre manos y la holgura lateral de cada figura. El asiento, los rodillos, los apoyos y la trayectoria de los enlaces se ajustaron por separado.
+En esta revisión se muestrearon 54 movimientos del visor con dos modelos, tres niveles de esfuerzo y nueve instantes por ciclo, incluidos los extremos. Las 2.916 poses incluyen la repetición del inicio al cierre. Cada muestra transforma los vértices de la piel con las deformaciones y los huesos activos. Se mide cuánto entran en cajas orientadas y cilindros finitos del equipo. En goblet, la penetración inicial de los dedos en el disco izquierdo rondaba 25 mm en el modelo masculino. Se dimensionó el mango según la separación entre manos y la holgura lateral de cada figura. El asiento, los rodillos, los apoyos y la trayectoria de los enlaces se ajustaron por separado.
 
 | Control | Mayor profundidad muestreada | Umbral del ensayo |
 |---|---:|---:|
 | Piezas rígidas | 0,118 mm | 0,2 mm |
 | Colchoneta | 4 mm | 8 mm |
 
-El margen de colchoneta admite compresión visual. No simula su material. Estos ensayos pueden omitir cruces entre fotogramas, entre caras sin vértices interiores y entre partes del cuerpo. No comprueban las mallas de mancuernas personalizadas ni certifican la técnica. Los umbrales son criterios de ingeniería.
+El margen de colchoneta admite compresión visual. No simula su material. Estos ensayos pueden omitir cruces entre fotogramas, entre caras sin vértices interiores y entre partes del cuerpo. No comprueban las mallas de mancuernas personalizadas ni las piezas trianguladas de la torre de poleas ni certifican la técnica. Los umbrales son criterios de ingeniería.
 
 Las formas de bíceps, pantorrilla, dorsal y pectoral se controlan por lado y por postura. Se suman a los correctivos del hombro y cuádriceps. Los desplazamientos nuevos en reposo se limitan a 5 mm. Son una aproximación visual, no una estimación de activación electromiográfica ni de tensión muscular.
+
+### Mancuernas y separación lateral
+
+Las mancuernas ilustrativas del GLB se aproximan mediante once cilindros por pieza, uno para la barra y cinco pares para los discos y cierres. Se usa el marco 3D del hueso Load, también al girar la muñeca. Los cilindros envuelven los biseles. El perfil está calibrado para los GLB actuales y debe revisarse si se sustituye el equipo. En remo, bisagra, zancada estática, elevaciones y curls se ajustaron la separación lateral o el ángulo inicial para liberar pelvis y muslo. Se repitió el control con 33 instantes en 14 movimientos de mancuerna, dos figuras y esfuerzo medio. La prueba de equipo no aplica a sentadilla sin carga, sentadilla con pausa, zancada alterna y elevación de talones sin equipo.
+
+```sh
+SAMPLES=33 node scripts/contact.test.mjs press overhead row rowpair curl hammer split hinge dbcalf lateral shrug reversecurl supportedcalf concentration
+```
 
 ## Comparación privada
 

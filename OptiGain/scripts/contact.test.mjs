@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as T from '../ui/studio/three.module.js';
 import {exercise} from '../ui/studio/exercise.js';
 import {athlete} from './studio-fixture.mjs';
-const ids='pullup holdpull scapular goblet sumo extension loadedbridge pullover wall bench dips neutral pulldown assisted legcurl legextension machinerow chest parkpress parkrow legpress parklegs concentration supportedcalf soleusraise singlecalf bandcurl bandrow'.split(' ');
+const ids='press pushup knee closepush chinup inverted bridge singlebridge deadbug birddog kneeraise crunch tibraise sideleg cablecurl overhead row rowpair curl hammer split hinge dbcalf lateral shrug reversecurl pullup holdpull scapular goblet sumo extension loadedbridge pullover wall bench dips neutral pulldown assisted legcurl legextension machinerow chest parkpress parkrow legpress parklegs concentration supportedcalf soleusraise singlecalf bandcurl bandrow'.split(' ');
 const samples=Number(process.env.SAMPLES||9), effort=Number(process.env.EFFORT??1);
 assert.ok(Number.isInteger(samples)&&samples>=3&&[0,1,2].includes(effort));
 const v=new T.Vector3(), failures=[],report={};
@@ -14,6 +14,19 @@ for(const sex of 'mf'){
   const a=spawn(),s=a.scene,m=s.getObjectByName(sex==='m'?'Tripo_Man':'Tripo_Woman'),player=exercise(a,id,()=>effort);
   const props=[];
   s.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&['CylinderGeometry','BoxGeometry'].includes(o.geometry.type))props.push(o)});
+  // Enclose each distinct ring on the skinned, built-in dumbbell in its
+  // own finite cylinder. Never treat the gap between disks as a solid plate.
+  for(const side of player.loads){
+    const load=s.getObjectByName("Load"+side);
+    for(const [start,end,r] of [[-195,195,14],[75,91,34],[93.5,136.5,86],[138,162,68],[162,174,48],[176,192,26]]){
+      for(const sign of start<0?[1]:[-1,1]){
+        const ring=new T.Mesh(new T.CylinderGeometry(r/1000,r/1000,(end-start)/1000));
+        ring.position.y=sign*(start+end)/2000;
+        ring.name="Load"+side+"_"+start*sign;
+        load.add(ring);props.push(ring);
+      }
+    }
+  }
   assert.ok(props.length,id);
   const vertices=new Float32Array(3*m.geometry.attributes.position.count);
   const worst={};

@@ -361,10 +361,10 @@ export function exercise(asset, id, effort, fullRig=false) {
     const f = cycle < split ? cycle / split : (1 - cycle) / (1 - split);
     const u=Math.min(1, id==="pausesquat"? f*1.38 : paused ? f*1.28 : f);
     const t=(1-cos(PI*u))/2;
-    const elevation=bar ? bar.raised-(scapular?.175:.29)*t : id==="lateral"?.24*t : 0;
+    const elevation=bar ? bar.raised-(scapular ? .175 : .29)*t : id==="lateral"?.24*t : 0;
     const female = !!scene.getObjectByName("Tripo_Woman");
     const arm = dims.L.a + dims.L.c;
-    const supportZ = arm + vec("Pelvis", "UpperArmL").z - (bent?.055:singleCalf?.036:.015);
+    const supportZ = arm + vec("Pelvis", "UpperArmL").z - (bent?.055:singleCalf ? .036 : .015);
     let root = V(0, 0.86, 0),
       lean = 0,
       roll = 0,
@@ -403,7 +403,7 @@ export function exercise(asset, id, effort, fullRig=false) {
       foot = -1.42;
     }
     if (has("calf dbcalf singlecalf")) {
-      foot = (bent?.35:.46) * t;
+      foot = (bent ? .35 : .46) * t;
       if(bent){thigh=.275;shin=-.24;lean=.08;}
       root.y += 0.16 * sin(foot);
       root.z += 0.09 * sin(foot);
@@ -589,7 +589,7 @@ export function exercise(asset, id, effort, fullRig=false) {
         if(planted){
           // Keep stance width independent of hip flexion.
           // Place the supporting forefoot underneath the hip, not out to the side.
-          const shift=singleCalf&&i===1 ? -Math.atan2(rest.ShoeL.p.x-(loadedCalf?.035:.012),rest.ThighL.p.y-rest.ShoeL.p.y) : 0;
+          const shift=singleCalf&&i===1 ? -Math.atan2(rest.ShoeL.p.x-(loadedCalf ? .035 : .012),rest.ThighL.p.y-rest.ShoeL.p.y) : 0;
           apply(leg,rx(-a).multiply(rz(i*r+shift)));
           apply(knee,rx(-c).multiply(rz(i*r*.32+shift)));
         }else{
@@ -632,9 +632,13 @@ export function exercise(asset, id, effort, fullRig=false) {
           "bench chinup neutral pullup kneeraise assisted inverted pulldown bandrow bandcurl dips parkpress parkrow chest goblet sumo extension pullover loadedbridge",
         );
       if (has("curl hammer bandcurl reversecurl concentration")) {
-        const angle = 0.12 + 2.05 * t;
+        // Clear the plates from the pelvis without shortening the lever.
+        const offset = id === "reversecurl" ? .55 : id === "curl" ? .34 : 0;
+        const angle = .12 + offset + (2.05-offset) * t;
+        if(offset)upper.z=id==="reversecurl" ? .51 : .32;
+        if(id==="hammer")upper.x=i*(female ? .49 : .38);
         fore = down(angle);
-        fore.x = cableCurl ? 0 : 0.08 * i;
+        fore.x = cableCurl ? 0 : i*(id==="hammer" ? .29 : .08);
         if(id==="bandcurl" && !cableCurl)upper.x=.55*i;
         if(cableCurl)({upper,fore}=cablePose(i,t));
         if (id === "hammer") axis = V(0, -sin(angle), -cos(angle));
@@ -642,6 +646,7 @@ export function exercise(asset, id, effort, fullRig=false) {
         if (id === "concentration") {
           upper = V(-i * 0.26, -1, 0.54);
           fore = down(0.23 + 1.75 * t);
+          if(female)fore=down(.46+1.52*t);
           if (i < 0) {
             fore = V(-0.22, -1, 0.54);
             upper = V(-0.36, -1, 0.46);
@@ -650,13 +655,13 @@ export function exercise(asset, id, effort, fullRig=false) {
           }
         }
       } else if (id === "lateral") {
-        const lift=.22+1.27*t;
+        const start=female ? .435 : .278, lift=start+(1.49-start)*t;
         upper = V(i*sin(lift)*cos(.26), -cos(lift), sin(.26)*sin(lift));
         const forward = unit(Z.clone().projectOnPlane(unit(upper)));
         fore = unit(upper).multiplyScalar(cos(.333)).addScaledVector(forward,sin(.333));
       } else if (has("row rowpair")) {
-        upper = V(i * 0.35, -cos(1.54 * t), -sin(1.54 * t));
-        fore = V(i * 0.1, -1, -0.18 * t);
+        upper = V(i * (female ? .54 : .42), -cos(1.54 * t), -sin(1.54 * t));
+        fore = V(i * (female ? .34 : .31), -1, -0.18 * t);
         if (id === "row" && i < 0) {
           goal = V(-0.17, 0.55, 0.065);
           pole = V(-1, 0, -1);
@@ -761,7 +766,7 @@ export function exercise(asset, id, effort, fullRig=false) {
         goal = V(
           i * (bent||singleCalf?Math.abs(rest.UpperArmL.p.x):.19),
           id === "wall" ? 1.36 : bent ? 1.26 : 1.39,
-          id === "wall" ? (female?.596:.634) : supportZ,
+          id === "wall" ? (female ? .596 : .634) : supportZ,
         );
         pole = V(i * 0.64, -1, 0);
         axis = V(i);
@@ -793,6 +798,13 @@ export function exercise(asset, id, effort, fullRig=false) {
       } else if (id === "sideleg") {
         upper = fore = i === 1 ? V(-1, 0.04, 0) : V(1, 0, 0.24);
         axis = Z;
+      }
+      if(loads.includes(s)&&has("dbcalf singlecalf shrug split hinge")){
+        // Keep the weights on the outside of the legs. The offset includes
+        // plate radius and the different shoulder widths of the two rigs.
+        const extra=id==="split"?.12:id==="hinge"?.09:0;
+        upper.x=i*((female ? .51 : .35)+extra);
+        fore.x=i*((female ? .32 : .15)+extra);
       }
       if (id === "bandcurl") axis = V(-i);
       if(id==="machinerow"){
@@ -935,7 +947,7 @@ export function exercise(asset, id, effort, fullRig=false) {
         ["R", R],
       ]) {
         const anchor =
-          id === "bandcurl" ? V(Math.sign(v.x)*(female?.147:.235), 0.016, .06) : V(v.x, 0.33, 0.93);
+          id === "bandcurl" ? V(Math.sign(v.x)*(female ? .147 : .235), 0.016, .06) : V(v.x, 0.33, 0.93);
         const handleAxis = Y.clone().applyQuaternion(quat("Load" + s));
         // Route links into the lower end of the handle, outside the hand.
         const socket=v.clone().addScaledVector(handleAxis,id==="bandcurl" ? -.085 : handleAxis.y>0?-.085:.085);
