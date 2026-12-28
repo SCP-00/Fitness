@@ -3,13 +3,18 @@ import { names } from "../model.js";
 import { currentKit } from "../desktop/kit.js";
 import { requestEngine, fmt } from "../model.js";
 import { roles, muscle } from "../desktop/muscles.js";
-const catalog = { ...names, rack: "Banco, barra, cuerda y banda" };
+import {studies, related, watchFor} from "./studies.js";
+import {references} from "./references.js";
+const titles=Object.fromEntries(Object.entries(studies).map(([key,s])=>[key,s.title]));
+const guideFor=id=>studies[id]?.cues??studioCue(id);
+const catalog = { ...titles, ...names, rack: "Banco, barra, cuerda y banda" };
 document.addEventListener("click", async (e) => {
   const button = e.target.closest("[data-studio]");
   if (!button || document.querySelector("#studio")) return;
   const box = document.createElement("dialog");
   box.id = "studio";
-  box.innerHTML = `<div class="spread"><h2>Estudio 3D</h2><button type="button" aria-label="Cerrar estudio" id="dismiss">Cerrar ×</button></div>
+  box.setAttribute("aria-labelledby","studio-title");
+  box.innerHTML = `<div class="spread"><h2 id="studio-title">Estudio 3D</h2><button type="button" aria-label="Cerrar estudio" id="dismiss">Cerrar ×</button></div>
  <div class="studio-line"><select id="clip" aria-label="Escena">${Object.entries(
    catalog,
  )
@@ -17,10 +22,27 @@ document.addEventListener("click", async (e) => {
    .join(
      "",
    )}</select><select id="avatar" aria-label="Figura"><option value="m">Hombre</option><option value="f">Mujer</option></select></div>
- <div id="layers" class="studio-line"><button type="button" id="trace" aria-pressed="false">Trayectoria</button><button type="button" id="zones" aria-pressed="false">Zonas</button><select id="effort" aria-label="Esfuerzo simulado"><option value="0">Suave · RIR 4+</option><option value="1">Medio · RIR 2–3</option><option value="2">Alto · RIR 0–1</option></select><select id="discs" aria-label="Montaje por mancuerna"></select></div><div id="readout" class="micro"></div><div id="viewport"><small>Preparando el modelo…</small></div>
+ <div class="study-grid">
+ <section class="demo-panel"><div id="viewport"><small>Preparando el modelo…</small>
+ <span id="movement-phase" hidden></span>
+ </div><div id="quick-view" role="group" aria-label="Vista del modelo">
+ <button type="button" data-angle="0">Frente</button>
+ <button type="button" data-angle="90">Perfil</button>
+ <button type="button" data-angle="180">Espalda</button></div>
  <div class="studio-line"><button id="play">Reproducir</button><input aria-label="Posición" id="phase" type="range" min="0" max="1000" value="0"><select aria-label="Velocidad" id="speed"><option value=".25">¼ ×</option><option value=".5">½ ×</option><option value="1" selected>1 ×</option></select></div>
- <div id="rehearsal"><div class="studio-line"><button id="prepare">Inicio</button><button id="turn">Punto de giro</button><button id="other">Otro lado</button><button id="inspect">Ver detalle</button></div><p id="cue"></p><small id="review"></small></div>
- <div class="studio-line"><select id="detail" aria-label="Enfoque"><option value="">Cuerpo</option><option value="LoadL">Mano izquierda</option><option value="LoadR">Mano derecha</option><option value="ShoeL">Tobillo izquierdo</option><option value="ShoeR">Tobillo derecho</option><option value="ForearmL">Codo izquierdo</option><option value="ClavicleL">Hombro</option><option value="Chest">Tronco</option><option value="Pelvis">Cadera</option><option value="ShinL">Rodilla izquierda</option><option value="ShinR">Rodilla derecha</option></select><button data-angle="0">Frente</button><button data-angle="90">Lateral</button><button data-angle="180">Espalda</button><button data-angle="38">Restablecer</button></div>
+
+ <div class="studio-line" id="checkpoints"><button id="prepare">Inicio</button><button id="turn">Punto de giro</button><button id="other">Otro lado</button><button id="inspect">Ver detalle</button></div>
+ </section>
+ <aside id="rehearsal"><b id="study-name"></b>
+ <small id="purpose">GUÍA DE TÉCNICA</small>
+ <p id="cue"></p><p id="look"></p>
+ <div id="alternatives"></div>
+ <details id="sources"><summary>Ver referencias</summary><div></div></details>
+ <small id="review"></small></aside></div>
+ <details id="analysis"><summary>Cámara, recorrido y músculos</summary>
+ <div class="studio-line"><select id="detail" aria-label="Enfoque"><option value="">Cuerpo</option><option value="LoadL">Mano izquierda</option><option value="LoadR">Mano derecha</option><option value="ShoeL">Tobillo izquierdo</option><option value="ShoeR">Tobillo derecho</option><option value="ForearmL">Codo izquierdo</option><option value="ClavicleL">Hombro</option><option value="Chest">Tronco</option><option value="Pelvis">Cadera</option><option value="ShinL">Rodilla izquierda</option><option value="ShinR">Rodilla derecha</option></select><button data-angle="38">Restablecer</button></div>
+ <div id="layers" class="studio-line"><button type="button" id="trace" aria-pressed="false">Trayectoria</button><button type="button" id="zones" aria-pressed="false">Zonas</button><select id="effort" aria-label="Esfuerzo simulado"><option value="0">Suave · RIR 4+</option><option value="1">Medio · RIR 2–3</option><option value="2">Alto · RIR 0–1</option></select><select id="discs" aria-label="Montaje por mancuerna"></select></div><div id="readout" class="micro"></div>
+ </details>
  <p class="micro">Arrastra para girar · rueda para acercar. El esfuerzo simulado ralentiza la fase de fuerza. RIR indica repeticiones en reserva. Las zonas muestran funciones musculares estimadas, sin medir activación. El peso indicado es nominal. Guía experimental. Los apoyos y los ángulos pueden diferir de tu ejecución.</p>`;
   document.body.append(box);
   box.showModal();
@@ -31,7 +53,43 @@ document.addEventListener("click", async (e) => {
     phase = get("phase"),
     play = get("play");
   clip.value = button.dataset.studio;
-  avatar.value = localStorage.getItem("fb-figure") === "woman" ? "f" : "m";
+  try{avatar.value = localStorage.getItem("fb-figure") === "woman" ? "f" : "m";}catch{avatar.value="m"}
+  const label=get("movement-phase");
+  function sourcesFor(id){
+    const study=studies[id];
+    const reference=references[id]??(study?references[study.family]:undefined);
+    const sources=get("sources"), panel=sources.querySelector("div");
+    sources.hidden=!reference;
+    sources.open=false;
+    panel.replaceChildren();
+    get("review").textContent=(reference?
+      (references[id]?"Contraste con miniaturas de YouTube y guía escrita.":"Referencia de la variante base."):
+      "Sin referencia enlazada.")+" Validación profesional pendiente.";
+    if(!reference)return;
+    const stamp=reference.startSeconds;
+    const offset=Math.floor(stamp/60)+":"+String(stamp%60).padStart(2,"0");
+    for(const [title,url] of [["YouTube · "+reference.channel+" · "+offset,reference.watchUrl],
+      ["Guía · "+reference.guide,reference.guideUrl]]){
+      const anchor=document.createElement("a");
+      anchor.textContent=title;
+      anchor.href=url;
+      anchor.rel="noopener noreferrer";
+      anchor.target="_blank";
+      panel.append(anchor);
+      // In a native WebView, do not navigate away from an active workout.
+      if(window.__TAURI__){
+        anchor.onclick=async event=>{
+          event.preventDefault();
+          try{await navigator.clipboard.writeText(url);anchor.textContent="Enlace copiado · "+title}
+          catch{const field=document.createElement("input");field.readOnly=true;field.value=url;anchor.after(field);field.select()}
+        };
+        anchor.textContent="Copiar enlace · "+title;
+      }
+    }
+    const p=document.createElement("p");
+    p.textContent=reference.limits;
+    panel.append(p);
+  }
   const effort = get("effort"),
     rir = button.closest(".training")
       ? document.querySelector("#set [name=rir]")?.value
@@ -48,6 +106,7 @@ document.addEventListener("click", async (e) => {
     model,
     tag = 0;
   const cache = new Map();
+  const derivedGeometry=new Set();
   const dispose = (o, keepSkin = false) =>
     o?.traverse((c) => {
       if (c.isMesh || c.isLine) {
@@ -69,6 +128,8 @@ document.addEventListener("click", async (e) => {
     dispose(model, true);
     for (const source of cache.values()) dispose(source.scene);
     cache.clear();
+    for(const g of derivedGeometry)g.dispose();
+    derivedGeometry.clear();
     renderer?.dispose();
     renderer?.forceContextLoss();
     box.remove();
@@ -85,7 +146,7 @@ document.addEventListener("click", async (e) => {
       alpha: true,
       preserveDrawingBuffer: true,
     });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     const canvas = renderer.domElement,
       world = new T.Scene(),
       camera = new T.PerspectiveCamera(32, 1, 0.02, 60);
@@ -98,6 +159,8 @@ document.addEventListener("click", async (e) => {
     world.add(key, rim, new T.HemisphereLight(0xffffff, 0xabb8de, 1.65), grid);
     const note = area.querySelector("small");
     area.append(canvas);
+    canvas.tabIndex=0;
+    canvas.setAttribute("aria-label","Modelo 3D. Espacio para reproducir o pausar. Flechas para avanzar por fotogramas.");
     let yaw = 0.66,
       pitch = 0.17,
       zoom = 1,
@@ -149,20 +212,26 @@ document.addEventListener("click", async (e) => {
           : ["UpperArmL", "ForearmL", "HandL"]
       ).map((k) => bones[k]);
       const loads = mixer.loads.map((s) => bones["Load" + s]);
-      const tracked = loads[0] || bones[lower ? "Pelvis" : "UpperArmL"];
+      const tracked = id==="scapular" ? bones.Pelvis : loads[0] || bones[lower ? "Pelvis" : "UpperArmL"];
       const points = [];
-      for (let j = 0; j <= 48; j++) {
-        mixer.setTime((duration * j) / 96);
-        points.push(position(tracked));
+      let pathEffort="";
+      function samplePath(){
+        pathEffort=effort.value;
+        points.length=0;
+        for(let j=0;j<=48;j++){
+          mixer.setTime(4*mixer.reversal()*j/48);
+          points.push(position(tracked));
+        }
+        mixer.setTime(time);
       }
-      mixer.setTime(0);
+      samplePath();
       const path = new T.Line(
         new T.BufferGeometry().setFromPoints(points),
         new T.LineBasicMaterial({ color: 0xffdb66, depthTest: false }),
       );
       path.renderOrder = 9;
       model.add(path);
-      const lists = roles[id].map((l) => l.split(" ").filter(Boolean));
+      const lists = (studies[id]?.roles??roles[studies[id]?.family??id]).map((l) => l.split(" ").filter(Boolean));
       const mode = loads.length === 1 ? "single" : "dumbbells";
       const choices = loads.length ? recipes?.[mode] : null;
       const initial =
@@ -324,6 +393,11 @@ document.addEventListener("click", async (e) => {
       }
       let colored = false;
       refresh = () => {
+        if(pathEffort!==effort.value){
+          samplePath();
+          path.geometry.setFromPoints(points);
+          path.geometry.computeBoundingSphere();
+        }
         const tint = zones.getAttribute("aria-pressed") === "true";
         if (tint !== colored) {
           for (const mesh of meshes) {
@@ -394,7 +468,7 @@ document.addEventListener("click", async (e) => {
           ...info,
           caption,
           path.visible
-            ? `${lower ? "Rodilla" : "Codo"} · ${angle}° internos · trazo de ${loads.length ? "mancuerna" : lower ? "cadera" : "hombro"}`
+            ? `${lower ? "Rodilla" : "Codo"} · ${angle}° internos · trazo de ${loads.length ? "mancuerna" : lower || id==="scapular" ? "cadera" : "hombro"}`
             : "",
           tint
             ? "Regiones aproximadas · verde principal, violeta secundario, turquesa estabilizador. Principales · " +
@@ -422,11 +496,21 @@ document.addEventListener("click", async (e) => {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       mixer?.setTime(time);
+      if(mixer){
+        const phaseInCycle=(time%4)/4, end=mixer.reversal();
+        const stop=clip.value==="holdpull"?1.28:clip.value==="pausesquat"?1.38:1;
+        const text=phaseInCycle<.006?"Inicio":
+          stop>1&&phaseInCycle>=end/stop&&phaseInCycle<=1-(1-end)/stop?"Pausa":
+          Math.abs(phaseInCycle-end)<.012?"Punto de giro":phaseInCycle<end?"Ida":"Regreso";
+        if(label.textContent!==text)label.textContent=text;
+        phase.setAttribute("aria-valuetext",text+" · "+Math.round(time/duration*100)+" %");
+      }
       const focus = mixer && get("detail").value && model.getObjectByName(get("detail").value);
+      const wide = mixer?.low || ["rack","lateral","inverted","wall","legpress","parklegs"].includes(clip.value);
       const r =
-        (focus ? (["LoadL","LoadR"].includes(get("detail").value)?.62:1.52) : tall ? 4.75 : clip.value === "rack" ? 4.65 : ground ? 4 : 4.05) *
+        (focus ? (["LoadL","LoadR"].includes(get("detail").value)?.62:1.52) : tall ? 4.80 : clip.value === "rack" ? 4.65 : ground ? 4 : 3.86) *
         zoom *
-        Math.max(1, 1.25 / camera.aspect);
+        Math.max(1, (focus ? .78 : wide ? .99 : .62) / camera.aspect);
       camera.position.set(
         -r * Math.sin(yaw) * Math.cos(pitch),
         center + r * Math.sin(pitch),
@@ -501,7 +585,9 @@ document.addEventListener("click", async (e) => {
       });
       return { scene, animations: source.animations };
     }
-    async function load() {
+    async function load(compare=false) {
+      const keep=compare===true && !!mixer;
+      const previousView={yaw,pitch,zoom,time,playing,detail:get("detail").value};
       const version = ++tag,
         id = clip.value,
         rack = id === "rack";
@@ -512,7 +598,9 @@ document.addEventListener("click", async (e) => {
       note.textContent = "Preparando el modelo…";
       get("detail").disabled = rack;
       get("detail").value="";
-      get("rehearsal").hidden=true;
+      get("inspect").textContent="Ver detalle";
+      get("rehearsal").hidden=get("checkpoints").hidden=label.hidden=true;
+      box.classList.toggle("equipment-view",rack);
       avatar.disabled = rack;
       play.disabled = phase.disabled = get("speed").disabled = true;
       const file = rack ? id : avatar.value + "-" + id;
@@ -522,7 +610,7 @@ document.addEventListener("click", async (e) => {
           cache.get(key) ??
           (await new GLTFLoader().loadAsync(
             new URL(
-              "./" + (rack ? "rack" : "athlete-" + avatar.value) + ".glb",
+              "./" + (rack ? "rack" : avatar.value + "-detail") + ".glb",
               import.meta.url,
             ).href,
           ));
@@ -532,7 +620,11 @@ document.addEventListener("click", async (e) => {
         }
         if (!rack) cache.set(key, source);
         const asset = rack ? source : instance(source);
+        const previousCrunch=model?.getObjectByName("SpineLumbar");
         if (model) {
+          if(previousCrunch)model.traverse(o=>{
+            if(o.isSkinnedMesh&&derivedGeometry.delete(o.geometry))o.geometry.dispose();
+          });
           world.remove(model);
           dispose(model, Boolean(mixer));
         }
@@ -544,12 +636,31 @@ document.addEventListener("click", async (e) => {
         if (!rack) {
           mixer = exercise(asset, id, () => Number(effort.value));
           duration = mixer.duration;
-          const tips=studioCue(id);
+          asset.scene.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.userData.tissueStart!==undefined)derivedGeometry.add(o.geometry)});
+          const tips=guideFor(id);
+          get("checkpoints").hidden=label.hidden=false;
+          get("study-name").textContent=catalog[id];
+          get("purpose").textContent=studies[id]?"Variante de estudio · sin registro":"Guía de técnica";
+          const alternatives=get("alternatives");
+          alternatives.replaceChildren();
+          const variants=related[id]??[];
+          if(variants.length){
+            const title=document.createElement("small");
+            title.textContent="Comparar desde este ángulo";
+            alternatives.append(title);
+          }
+          for(const key of variants){
+            const option=document.createElement("button");
+            option.type="button";
+            option.textContent=catalog[key];
+            option.onclick=()=>{clip.value=key;void load(true)};
+            alternatives.append(option);
+          }
+          get("look").textContent=studies[id]?.watch??watchFor[id]??references[id]?.cue??"";
+          sourcesFor(id);
           get("rehearsal").hidden=false;
           get("other").hidden=duration===4;
           get("cue").textContent=tips?.join(" ")??"";
-          const reviewed=["crunch","pullup","kneeraise","bench","wall","knee","pushup","chest","legpress","pulldown"].includes(id);
-          get("review").textContent=(reviewed?"Guía escrita revisada":"Sin guía específica revisada")+" · Sin comparación en vídeo · Validación profesional pendiente";
           const checkpoint=(start,side=0)=>{
             pause();
             time=4*(side+(start?0:mixer.reversal()));
@@ -561,10 +672,16 @@ document.addEventListener("click", async (e) => {
           get("turn").onclick=()=>checkpoint(false);
           get("other").onclick=()=>checkpoint(false,1);
           get("inspect").onclick=()=>{
-            const key=["calf","dbcalf","singlecalf","tibraise"].includes(id)?"ShoeL":
+            if(get("detail").value){
+              get("detail").value="";
+              get("inspect").textContent="Ver detalle";
+              pitch=.14;zoom=1;dirty=true;return;
+            }
+            get("inspect").textContent="Ver cuerpo";
+            const key=studies[id]?.focus??(["calf","dbcalf","singlecalf","tibraise"].includes(id)?"ShoeL":
              id==="shrug"?"ClavicleL":id==="crunch"?"Chest":
              ["hinge","bridge","singlebridge","loadedbridge"].includes(id)?"Pelvis":
-             mixer.legs?"ShinL":"ForearmL";
+             mixer.legs?"ShinL":"ForearmL");
             get("detail").value=key;
             yaw=key==="ClavicleL"?.45:key==="ForearmL"?-1.22:-Math.PI/2;
             pitch=.06;zoom=key==="ShoeL"?.72:1.08;dirty=true;
@@ -572,13 +689,23 @@ document.addEventListener("click", async (e) => {
           play.disabled = phase.disabled = get("speed").disabled = false;
         }
         layers(id);
-        yaw = ["row", "concentration"].includes(id)
+        yaw = ["singlecalf","supportedcalf","soleusraise"].includes(id) ? -1.73 : ["row", "concentration"].includes(id)
           ? -1.06
           : mixer?.low || mixer?.legs || id === "wall"
             ? 1.21
             : 0.66;
         pitch = ["press", "pushup", "rack"].includes(id) ? 0.42 : 0.14;
         zoom = 1;
+        if(keep&&!rack){
+          ({yaw,pitch,zoom}=previousView);
+          if(previousView.detail && model.getObjectByName(previousView.detail)){
+            get("detail").value=previousView.detail;
+            get("inspect").textContent="Ver cuerpo";
+          }
+          time=previousView.time%duration;
+          phase.value=String(1000*time/duration);
+          if(previousView.playing){playing=true;play.textContent="Pausar"}
+        }
         note.hidden = true;
         dirty = true;
         draw();
@@ -594,16 +721,29 @@ document.addEventListener("click", async (e) => {
     effort.onchange = () => {
       dirty = true;
     };
-    clip.onchange = avatar.onchange = load;
+    clip.onchange=()=>load();
+    avatar.onchange=()=>load(true);
+    box.addEventListener("keydown",event=>{
+      if(!mixer||event.defaultPrevented||event.target.closest("input,button,summary,select,a"))return;
+      if(event.code==="Space"){event.preventDefault();play.click()}
+      if(["ArrowRight","ArrowLeft"].includes(event.key)){
+        event.preventDefault();pause();
+        time=Math.max(0,Math.min(duration,time+(event.key==="ArrowLeft"?-1:1)/30));
+        phase.value=String(1000*time/duration);dirty=true;
+      }
+    });
     play.onclick = () => {
       if (playing) pause();
       else {
         playing = true;
         play.textContent = "Pausar";
-        get("cue").textContent=studioCue(clip.value)?.join(" ")??"";
+        get("cue").textContent=guideFor(clip.value)?.join(" ")??"";
       }
     };
-    get("detail").onchange = () => draw();
+    get("detail").onchange = () => {
+      get("inspect").textContent=get("detail").value?"Ver cuerpo":"Ver detalle";
+      zoom=1;draw();
+    };
     phase.oninput = () => {
       pause();
       time = (Number(phase.value) / 1000) * duration;
@@ -612,12 +752,12 @@ document.addEventListener("click", async (e) => {
     for (const b of box.querySelectorAll("[data-angle]"))
       b.onclick = () => {
         yaw = (Number(b.dataset.angle) * Math.PI) / 180;
-        if(b.dataset.angle==='38')get('detail').value='';
+        if(b.dataset.angle==='38'){get('detail').value='';get('inspect').textContent='Ver detalle'}
         pitch = Number(b.dataset.angle) === 38 ? 0.32 : 0.08;
         zoom = 1;
         dirty = true;
       };
-    canvas.onpointerdown = (ev) => canvas.setPointerCapture(ev.pointerId);
+    canvas.onpointerdown = (ev) => {canvas.focus({preventScroll:true});canvas.setPointerCapture(ev.pointerId)};
     canvas.onpointermove = (ev) => {
       if (canvas.hasPointerCapture(ev.pointerId)) {
         yaw -= ev.movementX * 0.012;

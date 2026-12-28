@@ -1,3 +1,4 @@
+import "./restore-rigs.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 const pattern = JSON.parse(readFileSync("engine/src/roles.json", "utf8"));

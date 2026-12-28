@@ -129,11 +129,30 @@ try {
     page.on("pageerror", (e) => errors.push(e.message));
     page.setDefaultTimeout(15000);
     await page.clock.setFixedTime(new Date("2026-12-16T15:00:00Z"));
+    // Exercise the real form without the native planner in a JS-only checkout.
+    const isolated = process.argv.includes("--form-only");
+    if (isolated) await page.route(url + "/", route => route.fulfill({
+      contentType: "text/html", body: "<!doctype html><body></body>",
+    }));
     await page.goto(url);
-    await page.waitForSelector(".hero");
     const openHealth = async () => {
-      await page.locator('[data-action="graph"]').first().click();
-      await page.locator('[data-action="health"]').first().click();
+      if (isolated) {
+        await page.evaluate(async () => {
+          const {healthForm, bindHealth, importHealth} = await import("/desktop/health.js");
+          document.body.innerHTML = '<dialog open><form id="health">' + healthForm() +
+            '<button class="primary">Guardar</button></form></dialog>';
+          const form = document.querySelector("#health");
+          bindHealth(form);
+          form.onsubmit = event => {
+            event.preventDefault();
+            importHealth(form);
+          };
+        });
+      } else {
+        await page.waitForSelector(".hero");
+        await page.locator('[data-action="graph"]').first().click();
+        await page.locator('[data-action="health"]').first().click();
+      }
       await page.waitForSelector("#health input[type=file]");
     };
     await openHealth();

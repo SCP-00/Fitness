@@ -176,3 +176,6 @@ bun.lockb
 # Tauri generated schema and QA screenshots from scripts
 OptiGain/native/gen/
 OptiGain/qa/
+
+OptiGain/ui/studio/?-detail.glb
+OptiGain/motion-build/

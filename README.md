@@ -2,7 +2,26 @@
 
 Entrenador local para planificar sesiones de fuerza, registrar series y revisar el progreso. El plan tiene en cuenta el equipo, el tiempo disponible y el historial de entrenamiento.
 
-**Estado del repositorio.** [Código de escritorio y motor](OptiGain/) en recuperación parcial. El instalador de Windows se arma con `scripts/package-windows.ps1` y queda en `OptiGain/OptiGainSetup.exe`; instala OptiGain en el perfil del usuario y crea accesos directos. El instalador no se versiona. El visor 3D usa Three.js y GLTFLoader 0.180.0 (MIT) empaquetados en `OptiGain/ui/studio/`, junto con figuras y equipo GLB sustitutos generados por `scripts/build-models.mjs`; no son los modelos originales con texturas. También queda pendiente Android.
+**Estado del repositorio.** [Código de escritorio y motor](OptiGain/) en recuperación parcial. El instalador de Windows se arma con `scripts/package-windows.ps1` y queda en `OptiGain/OptiGainSetup.exe`; instala OptiGain en el perfil del usuario y crea accesos directos. El instalador no se versiona. El visor 3D usa Three.js y GLTFLoader 0.180.0 (MIT). La compilación reconstruye los modelos detallados con texturas desde partes verificadas por SHA-256 y conserva las figuras ligeras. Android queda pendiente.
+
+## Estudio de técnica
+
+54 ejercicios y cuatro variantes de estudio que no cambian la programación automática. Consulta las [referencias de técnica](docs/tecnica.md) y la [guía de integración de salud](docs/integraciones-salud.md). Las comprobaciones geométricas y las imágenes de referencia no sustituyen una evaluación profesional. Antes de redistribuir los recursos artísticos, comprueba sus licencias por separado.
+
+Desde OptiGain con Node 24 y las dependencias instaladas, genera el visor sin conexión y, opcionalmente, los proyectos de Blender 4.3 con nueve clips por figura.
+
+```sh
+node scripts/restore-rigs.mjs
+npm run build
+node scripts/health-test.mjs --form-only
+node scripts/rig.test.mjs
+node --experimental-strip-types --test scripts/intervals.test.mjs scripts/health-archive.test.mjs
+node scripts/portable-studio.mjs OptiGain-Estudio.html
+node scripts/bake-motions.mjs motion-build
+blender -b --factory-startup --python-exit-code 1 -P scripts/studio-blender.py -- motion-build
+```
+
+Referencias de diseño y herramientas consultadas, sin dependencia de sus servicios o modelos externos, [TalkToFit](https://github.com/cihataykas/talktofit-3d-exercises) y [OpenAI](https://openai.com/es-ES/index/next-generation-game-development/).
 
 La interfaz sustituye los retratos que falten por la figura muscular en las tarjetas y por el arte de discos en la portada, así que se puede usar sin esos recursos.
 

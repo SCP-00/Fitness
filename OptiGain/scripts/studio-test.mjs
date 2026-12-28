@@ -66,6 +66,7 @@ await run(async (browser, url) => {
   await page.waitForFunction(
     () => document.querySelector("#viewport")?.dataset.ready === "m-curl",
   );
+  await page.click("#analysis summary");
   await page.click("#trace");
   await page.click("#zones");
   await page.click("#inspect");

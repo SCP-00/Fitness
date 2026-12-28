@@ -1,3 +1,5 @@
+import {healthInput} from "./healthArchive.js";
+import {intervals} from "./intervals.js";
 import { db, save, esc, activities } from "../model.js";
 import { validDaily, type Daily } from "./daily.js";
 
@@ -29,80 +31,9 @@ const units: Record<string, string[]> = {
   hrv: ["ms"],
 };
 const hour = 3600000;
-// Read export.xml straight from the original Apple Health ZIP without saving
-// a decompressed copy. Only the ZIP central directory is inspected.
-async function healthXml(file: File): Promise<ReadableStream<Uint8Array>> {
-  const magic = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-  if (magic[0] !== 0x50 || magic[1] !== 0x4b) return file.stream();
-  if (file.size < 22) throw Error("El ZIP está incompleto.");
-  const tailSize = Math.min(file.size, 65557);
-  const tail = new DataView(
-    await file.slice(file.size - tailSize).arrayBuffer(),
-  );
-  let end = -1;
-  for (let i = tailSize - 22; i >= 0; i--)
-    if (tail.getUint32(i, true) === 0x06054b50) {
-      end = i;
-      break;
-    }
-  if (end < 0) throw Error("El archivo no es un ZIP válido.");
-  const entries = tail.getUint16(end + 10, true),
-    cdSize = tail.getUint32(end + 12, true),
-    cdStart = tail.getUint32(end + 16, true);
-  if (!entries || cdStart + cdSize > file.size || cdSize > 33554432)
-    throw Error("El ZIP no es compatible. Extrae export.xml y elige el XML.");
-  const cd = new DataView(
-    await file.slice(cdStart, cdStart + cdSize).arrayBuffer(),
-  );
-  let found:
-    | { method: number; compressed: number; size: number; offset: number }
-    | null = null;
-  let at = 0;
-  for (let n = 0; n < entries && at + 46 <= cdSize; n++) {
-    if (cd.getUint32(at, true) !== 0x02014b50) break;
-    const flags = cd.getUint16(at + 8, true),
-      method = cd.getUint16(at + 10, true),
-      compressed = cd.getUint32(at + 20, true),
-      size = cd.getUint32(at + 24, true),
-      nameLen = cd.getUint16(at + 28, true),
-      extraLen = cd.getUint16(at + 30, true),
-      commentLen = cd.getUint16(at + 32, true),
-      offset = cd.getUint32(at + 42, true);
-    const name = new TextDecoder().decode(
-      new Uint8Array(cd.buffer, cd.byteOffset + at + 46, nameLen),
-    );
-    if (/(?:^|\/)(?:export|exportar)\.xml$/i.test(name) && !(flags & 1))
-      if (!found || /(?:^|\/)export\.xml$/i.test(name))
-        found = { method, compressed, size, offset };
-    at += 46 + nameLen + extraLen + commentLen;
-  }
-  if (!found)
-    throw Error(
-      "El ZIP no contiene export.xml ni exportar.xml. Elige el XML de Salud.",
-    );
-  if (found.method !== 0 && found.method !== 8)
-    throw Error(
-      "Compresión del ZIP no compatible. Extrae export.xml y elige el XML.",
-    );
-  if (
-    found.size > 4 * 1024 * 1024 * 1024 ||
-    found.compressed > file.size ||
-    (found.method === 0 && found.compressed !== found.size)
-  )
-    throw Error("Tamaño del ZIP no compatible.");
-  const local = new DataView(
-    await file.slice(found.offset, found.offset + 30).arrayBuffer(),
-  );
-  if (local.byteLength < 30 || local.getUint32(0, true) !== 0x04034b50)
-    throw Error("El ZIP está dañado.");
-  const start =
-    found.offset + 30 + local.getUint16(26, true) + local.getUint16(28, true);
-  if (start + found.compressed > file.size)
-    throw Error("El ZIP está incompleto.");
-  const data = file.slice(start, start + found.compressed).stream();
-  return found.method === 0
-    ? data
-    : data.pipeThrough(new DecompressionStream("deflate-raw"));
+
+async function healthXml(file: File) {
+  return (await healthInput(file)).stream();
 }
 function timestamp(s: string) {
   const m = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) ([+-]\d\d)(\d\d)$/.exec(s);
@@ -180,7 +111,8 @@ type Parsed = {
 // Streaming projection of Apple Health Record and Workout start tags. Never render raw markup.
 async function read(file: File, form: HTMLFormElement, progress: HTMLElement): Promise<Parsed> {
   const parsed: Parsed = { daily: new Map(), weights: new Map(), workouts: new Map() };
-  const nights = new Map<string, Array<[number, number]>>();
+  const nights = new Map<string, Array<[number, number, number]>>();
+  const steps = new Map<string, Array<[number, number, number]>>();
   const weightDrafts = new Map<string, Map<string, { values: number[]; latest: number }>>();
   const stream = (
     (await healthXml(file)) as unknown as ReadableStream<BufferSource>
@@ -242,7 +174,7 @@ async function read(file: File, form: HTMLFormElement, progress: HTMLElement): P
         if (!field) continue;
         if (field === "sleep") {
           if (
-            !/^HKCategoryValueSleepAnalysisAsleep(?:Unspecified|Core|Deep|REM)?$/.test(
+            !/^HKCategoryValueSleepAnalysis(?:Asleep(?:Unspecified|Core|Deep|REM)?|Awake)$/.test(
               attrs.value,
             ) ||
             end === start ||
@@ -250,7 +182,7 @@ async function read(file: File, form: HTMLFormElement, progress: HTMLElement): P
           )
             continue;
           if (!nights.has(src)) nights.set(src, []);
-          nights.get(src)!.push([start, end]);
+          nights.get(src)!.push([start, end, attrs.value.endsWith("Awake") ? 0 : 1]);
           count++;
           continue;
         }
@@ -259,6 +191,12 @@ async function read(file: File, form: HTMLFormElement, progress: HTMLElement): P
         const n = Number(attrs.value);
         if (!unitList.includes(attrs.unit) || !attrs.value || !Number.isFinite(n) || n < 0)
           continue;
+        if(field==="steps"){
+          if(end-start>48*hour)continue;
+          if(!steps.has(src))steps.set(src,[]);
+          steps.get(src)!.push([start,end,n]);count++;
+          continue;
+        }
         const map = parsed.daily.get(field) ?? new Map<string, Map<string, Bucket>>();
         const days = map.get(src) ?? new Map<string, Bucket>();
         const day = date(start);
@@ -314,24 +252,13 @@ async function read(file: File, form: HTMLFormElement, progress: HTMLElement): P
     throw Error(
       "Selecciona el ZIP de Salud o su export.xml completo, con registros compatibles.",
     );
-  for (const [src, ranges] of nights) {
-    const days = new Map<string, number>();
-    let last = 0;
-    for (const [a, b] of ranges.sort((x, y) => x[0] - y[0])) {
-      let t = Math.max(a, last);
-      while (t < b) {
-        const key = date(t + 12 * hour),
-          stop = Math.min(b, Date.parse(key + "T12:00:00-05:00"));
-        days.set(key, (days.get(key) ?? 0) + (stop - t) / hour);
-        t = stop;
-      }
-      last = Math.max(last, b);
+  for(const [field,group] of [["steps",steps],["sleep",nights]] as const){
+    for(const [src,ranges] of group){
+      const days=intervals(ranges,field==="sleep");
+      if(!days.size)continue;
+      if(!parsed.daily.has(field))parsed.daily.set(field,new Map());
+      parsed.daily.get(field)!.set(src,new Map([...days].map(([day,sum])=>[day,{sum,count:1}])));
     }
-    if (!parsed.daily.has("sleep")) parsed.daily.set("sleep", new Map());
-    parsed.daily.get("sleep")!.set(
-      src,
-      new Map([...days].map(([day, hours]) => [day, { sum: hours, count: 1 }])),
-    );
   }
   for (const [src, days] of weightDrafts) {
     const out = new Map<string, WeightDay>();
@@ -449,9 +376,9 @@ function previewHtml(built: Built) {
 
 export function healthForm() {
   return `<p>En tu iPhone, abre Salud → perfil → Exportar todos los datos de salud. Elige el ZIP descargado o, si lo descomprimiste, export.xml o exportar.xml.</p>
- <label>Archivo local de Salud<input type="file" accept=".xml,.zip,application/zip,text/xml" required></label>
+ <label>Archivo local de Salud · ZIP o XML<input type="file" accept=".xml,.zip,application/zip,text/xml" required></label>
  <p class="micro">Lectura local del ZIP o XML: pasos, sueño, energía, proteína, peso, frecuencia cardiaca en reposo, variabilidad del ritmo cardiaco (HRV) y entrenamientos. Hora de Colombia; el sueño va de mediodía a mediodía. Peso y corazón se resumen por día usando la fuente elegida. Los entrenamientos se guardan como actividad, sin series detalladas. Elige una fuente por indicador para evitar duplicados. Verás una vista previa antes de guardar y se conservan los datos existentes.</p>
- <div class="sources"></div><div class="health-preview" aria-live="polite"></div><div class="estimate" aria-live="polite"></div>`;
+ <p class="micro">Los pasos superpuestos se prorratean por tiempo. El sueño descuenta intervalos de vigilia de la misma fuente.</p><div class="sources"></div><div class="health-preview" aria-live="polite"></div><div class="estimate" aria-live="polite"></div>`;
 }
 export function bindHealth(form: HTMLFormElement) {
   const field = form.querySelector("input")!,

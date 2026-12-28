@@ -1,3 +1,4 @@
+import {addForearmRoll,barSetup} from "./articulation.js";
 import {prepareTissue, poseTissue} from "./tissue.js";
 import { isKneeMachine, machineProps, kneePose } from './machines.js';
 import * as T from "./three.module.js";
@@ -125,7 +126,13 @@ function addSpinalSegments(scene, meshes) {
   }
 }
 import {cableMachine,cablePose} from "./new-machine.js";
-export function exercise(asset, id, effort) {
+export function exercise(asset, id, effort, fullRig=false) {
+  // Study variants are deliberately separate from logged exercise identifiers.
+  const scapular=id==="scapular", paused=id==="holdpull", bent=id==="soleusraise";
+  const loadedCalf=id==="supportedcalf", singleCalf=loadedCalf||id==="singlecalf";
+  if(scapular||paused)id="pullup";
+  if(bent)id="calf";
+  if(loadedCalf)id="singlecalf";
   const cableCurl=id==="cablecurl";
   if(cableCurl)id="bandcurl";
   const scene = asset.scene,
@@ -141,9 +148,11 @@ export function exercise(asset, id, effort) {
   const contactMeshes = [];
   scene.traverse(o => { if (o.morphTargetDictionary?.ContactL !== undefined) contactMeshes.push(o); });
   // Cloned scenes share geometry. Keep the extra skin indices local to this skeleton.
-  if(id==="crunch"&&!scene.getObjectByName("SpineLumbar"))for(const mesh of contactMeshes)mesh.geometry=mesh.geometry.clone();
+  if((id==="crunch"||fullRig)&&!scene.getObjectByName("SpineLumbar"))for(const mesh of contactMeshes)mesh.geometry=mesh.geometry.clone();
   contactMeshes.forEach(prepareTissue);
-  if(id==="crunch")addSpinalSegments(scene,contactMeshes);
+  if(id==="crunch"||fullRig)addSpinalSegments(scene,contactMeshes);
+  const driveRoll=fullRig || has("pullup neutral assisted chinup kneeraise lateral singlecalf calf dbcalf curl hammer reversecurl overhead row rowpair")
+    ? addForearmRoll(scene,contactMeshes) : null;
   const segments=["SpineLumbar","SpineTransition","SpineThoracic"];
   for(const key of segments){
     const bone=scene.getObjectByName(key);
@@ -175,7 +184,7 @@ export function exercise(asset, id, effort) {
   const pair = has(
       "press curl hammer reversecurl hinge rowpair lateral split dbcalf shrug overhead",
     ),
-    single = has("row concentration");
+    single = loadedCalf || has("row concentration");
   const loads = pair ? ["L", "R"] : single ? ["L"] : [];
   const floor = has(
       "press bench pullover crunch bridge singlebridge loadedbridge deadbug",
@@ -262,13 +271,14 @@ export function exercise(asset, id, effort) {
       H: basis(Y.clone().applyQuaternion(rest[h].q), axis).invert(),
     };
   }
+  const bar=id==="pullup"?barSetup(dims.L,rest,scapular):null;
   const alternating = has("deadbug birddog lunge");
   const duration = alternating ? 8 : 4;
-  const swing = has("pullup chinup neutral assisted") ?
+  const swing = !scapular && has("pullup chinup neutral assisted") ?
     [0,.055,.115].map(delay => pelvicResponse(.5+delay,vec("Pelvis","UpperArmL").length()+dims.L.a+dims.L.c)) : null;
   // Use the deformed support shoe, including the toe joint, instead of a
   // fixed leg length. Sample the lower envelope once in bind space.
-  const planted=has("calf dbcalf singlecalf tibraise squat pausesquat sumo goblet hinge row rowpair");
+  const planted=has("calf dbcalf singlecalf tibraise wall squat pausesquat sumo goblet hinge row rowpair");
   const forefoot=has("calf dbcalf singlecalf");
   const soles=[];
   if(planted)scene.traverse(mesh=>{
@@ -281,7 +291,30 @@ export function exercise(asset, id, effort) {
     }
     if(bins.size)soles.push([mesh,[...bins.values()]]);
   });
-  let fixedZ;
+  let fixedZ, supportPlane;
+  // Use the actual open fingers of this skin to place the support once.
+  // This computation is independent of frame rate, effort and scrubbing order.
+  function palmPlane(){
+    if(supportPlane!==undefined)return supportPlane;
+    scene.updateMatrixWorld(true);
+    const v=V();let furthest=-Infinity;
+    for(const mesh of contactMeshes){
+      const {position,skinIndex,skinWeight}=mesh.geometry.attributes;
+      mesh.skeleton.update();
+      const include=mesh.skeleton.bones.map(b=>/^(Hand|Thumb|Index|Middle|Ring|Little)/.test(b.name) &&
+        (!singleCalf || b.name.endsWith("R")));
+      for(let n=0;n<position.count;n++){
+        let hand=false;
+        for(let j=0;j<4;j++)if(skinWeight.getComponent(n,j)>.15&&include[skinIndex.getComponent(n,j)])hand=true;
+        if(!hand)continue;
+        mesh.getVertexPosition(n,v).applyMatrix4(mesh.matrixWorld);
+        furthest=Math.max(furthest,v.z);
+      }
+    }
+    if(!Number.isFinite(furthest))throw Error("Hand support missing");
+    supportPlane=furthest+.020;
+    return supportPlane;
+  }
   function groundShoe(){
     scene.updateMatrixWorld(true);
     const point=V();
@@ -312,11 +345,12 @@ export function exercise(asset, id, effort) {
       side = Math.floor(time / 4) % 2 ? -1 : 1;
     const split = reversal();
     const f = cycle < split ? cycle / split : (1 - cycle) / (1 - split);
-    const t =
-      (1 - cos(PI * Math.min(1, id === "pausesquat" ? f * 1.38 : f))) / 2;
+    const u=Math.min(1, id==="pausesquat"? f*1.38 : paused ? f*1.28 : f);
+    const t=(1-cos(PI*u))/2;
+    const elevation=bar ? bar.raised-(scapular?.175:.29)*t : id==="lateral"?.24*t : 0;
     const female = !!scene.getObjectByName("Tripo_Woman");
     const arm = dims.L.a + dims.L.c;
-    const supportZ = arm + vec("Pelvis", "UpperArmL").z - 0.015;
+    const supportZ = arm + vec("Pelvis", "UpperArmL").z - (bent?.055:singleCalf?.036:.015);
     let root = V(0, 0.86, 0),
       lean = 0,
       roll = 0,
@@ -355,7 +389,8 @@ export function exercise(asset, id, effort) {
       foot = -1.42;
     }
     if (has("calf dbcalf singlecalf")) {
-      foot = 0.46 * t;
+      foot = (bent?.35:.46) * t;
+      if(bent){thigh=.275;shin=-.24;lean=.08;}
       root.y += 0.16 * sin(foot);
       root.z += 0.09 * sin(foot);
     }
@@ -370,13 +405,19 @@ export function exercise(asset, id, effort) {
       root.y =
         1.04 +
         (id === "kneeraise" ? 0 : arm * (id === "neutral" ? 0.7 : 0.81) * t);
+      if(bar)root.y=scapular?bar.y-bar.drop(elevation):1.04+bar.rise*t;
       if (swing) {
-        root.z = swing[effort()](cycle);
+        root.z = swing[effort()](cycle)*(paused?0:1);
         lean = -Math.asin(root.z / vec("Pelvis","UpperArmL").y);
-        thigh = -.035 - 1.8 * root.z;
-        shin = thigh - .15;
+        if(bar){
+          // Leave room for the face at the top without flexing the neck.
+          lean-=.105*t;
+        }
+        thigh = bar ? .095 + .9 * root.z : -.035 - 1.8 * root.z;
+        shin = thigh - (bar ? .06 : .15);
         foot = -shin + .24;
       }
+      if(scapular){thigh=.095;shin=.035;foot=.205;}
       if (id === "kneeraise") {
         thigh = 1.85 * t;
         shin = 0.22 * t;
@@ -532,8 +573,10 @@ export function exercise(asset, id, effort) {
       } else {
         if(planted){
           // Keep stance width independent of hip flexion.
-          apply(leg,rx(-a).multiply(rz(i*r)));
-          apply(knee,rx(-c).multiply(rz(i*r*.32)));
+          // Place the supporting forefoot underneath the hip, not out to the side.
+          const shift=singleCalf&&i===1 ? -Math.atan2(rest.ShoeL.p.x-(loadedCalf?.035:.012),rest.ThighL.p.y-rest.ShoeL.p.y) : 0;
+          apply(leg,rx(-a).multiply(rz(i*r+shift)));
+          apply(knee,rx(-c).multiply(rz(i*r*.32+shift)));
         }else{
           apply(leg, rz(roll + i * r).multiply(rx(-a)));
           apply(knee, rz(roll + i * r * 0.32).multiply(rx(-c)));
@@ -556,7 +599,7 @@ export function exercise(asset, id, effort) {
         l = "Load" + s;
       apply(
         "Clavicle" + s,
-        thorax.clone().multiply(rz(i * (id === "shrug" ? 0.34 * t : 0))),
+        thorax.clone().multiply(rz(i * (id === "shrug" ? 0.34 * t : elevation))),
       );
       const p = pos(u),
         { a: A, c: C, F, H } = dims[s];
@@ -591,7 +634,8 @@ export function exercise(asset, id, effort) {
           }
         }
       } else if (id === "lateral") {
-        upper = V(i * sin(0.22 + 1.28 * t), -cos(0.22 + 1.28 * t), 0.18);
+        const lift=.22+1.27*t;
+        upper = V(i*sin(lift)*cos(.26), -cos(lift), sin(.26)*sin(lift));
         const forward = unit(Z.clone().projectOnPlane(unit(upper)));
         fore = unit(upper).multiplyScalar(cos(.333)).addScaledVector(forward,sin(.333));
       } else if (has("row rowpair")) {
@@ -662,18 +706,18 @@ export function exercise(asset, id, effort) {
           ? Math.abs(p.x) + 0.065
           : id === "chinup"
             ? 0.18
-            : 0.265;
+            : bar?.x ?? 0.265;
         goal = V(
           i * width,
-          (id === "pulldown" ? seatY + 0.075 : 1.04) +
+          bar?.y ?? (id === "pulldown" ? seatY + 0.075 : 1.04) +
             vec("Pelvis", u).y +
             arm -
             (parallel ? 0.003 : 0.024) -
             (id === "pulldown" ? arm * 0.75 * t : 0),
-          parallel ? 0.061 : id === "pulldown" ? 0.107 : 0.15,
+          parallel ? 0.061 : id === "pulldown" ? 0.107 : bar?.z ?? 0.15,
         );
         axis = parallel ? V(0, 0, 1) : V(id === "chinup" ? -i : i);
-        elbowSign = parallel ? -i : 1;
+        elbowSign = parallel ? -i : scapular ? -1 : 1;
       } else if (id === "dips") {
         fixedGrip = true;
         goal = V(
@@ -697,11 +741,11 @@ export function exercise(asset, id, effort) {
           const raised = p.clone().addScaledVector(down(half * t), arm - 0.007);
           goal.lerp(raised, t);
         }
-      } else if (id === "wall" || (id === "singlecalf" && i < 0)) {
+      } else if (id === "wall" || bent || (singleCalf && i < 0)) {
         goal = V(
-          i * 0.19,
-          id === "wall" ? 1.36 : 1.43,
-          id === "wall" ? 0.64 : supportZ,
+          i * (bent||singleCalf?Math.abs(rest.UpperArmL.p.x):.19),
+          id === "wall" ? 1.36 : bent ? 1.26 : 1.39,
+          id === "wall" ? (female?.596:.634) : supportZ,
         );
         pole = V(i * 0.64, -1, 0);
         axis = V(i);
@@ -788,10 +832,13 @@ export function exercise(asset, id, effort) {
         for (let k = 1; k <= 3; k++) {
           const name = key + k + s;
           b[name].quaternion.copy(grip ? closed[name] : local[name]);
-          if (prone) {
+          if (prone || ((bent || id==="wall" || (singleCalf&&i<0)) && hand)) {
             // Uncurl the source hand in the support plane.
             const thumb = key === "Thumb";
-            const adjustments = female
+            const adjustments = !prone ?
+              (female ? thumb ? [-.16,-.03,0] : [.045,0,0]
+                      : thumb ? [-.40,-.12,0] : [key==="Index"?-.28:-.16,-.13,-.04])
+              : female
               ? thumb ? [-.34,0,0] : [-.16,-.06,0]
               : thumb ? [-.49,-.11,0] : [key==="Index" ? -.55 : -.42,-.29,-.1];
             const parent = b[name].parent.getWorldQuaternion(Q());
@@ -808,6 +855,7 @@ export function exercise(asset, id, effort) {
       }
       b[l].scale.setScalar(1);
     }
+    driveRoll?.();
     const L = pos("LoadL"),
       R = pos("LoadR"),
       mid = L.clone().lerp(R, 0.5);
@@ -925,13 +973,13 @@ export function exercise(asset, id, effort) {
           [0.69, 0.46, 0.045],
         );
     }
-    if (has("wall singlecalf tibraise")) {
+    if (bent || has("wall singlecalf tibraise")) {
       const wall = block(
         "wall",
         V(
           0,
           0.87,
-          id === "wall" ? 0.686 : id === "tibraise" ? -0.26 : supportZ + 0.042,
+          id === "tibraise" ? -0.26 : palmPlane(),
         ),
         [0.98, 1.74, 0.04],
       );
