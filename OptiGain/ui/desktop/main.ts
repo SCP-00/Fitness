@@ -997,7 +997,7 @@ document.addEventListener("submit", async (e) => {
   }
 });
 initialize()
-  .then(()=>{auto.reconcile();setInterval(()=>auto.notify(info),15000);return render()})
+  .then(()=>{auto.reconcile();auto.notify(info);void auto.syncReminder();setInterval(()=>{auto.notify(info);void auto.syncReminder();},15000);return render()})
   .then(() => {
     if (main.querySelector(".hero"))
       return (

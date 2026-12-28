@@ -84,7 +84,7 @@ export function controls(first:string){
 type Modal=(title:string,id:string,body:string,confirm:string)=>void;
 export function configure(id:string,modal:Modal){
  const first=id.slice(5),start=first<localDate()?localDate():first;
- if(id==="alarm")return modal("Recordatorio de entrenamiento","alarm",'<label>Hora local<input type="time" name="time" value="'+(db.reminderTime??"")+'"></label><p>Con la app abierta te avisamos del plan vigente, incluso si cambió de día. Deja la hora vacía para desactivar.</p>',"Guardar");
+ if(id==="alarm")return modal("Recordatorio de entrenamiento","alarm",'<label>Hora local<input type="time" name="time" value="'+(db.reminderTime??"")+'"></label><label><input type="checkbox" name="startup" '+(db.reminderStartup!==false?"checked":"")+'> Iniciar OptiGain con Windows en la bandeja</label><p>OptiGain te avisa aunque cierres la ventana: sigue en la bandeja de Windows y sale con «Salir». Si activas el inicio automático, arranca oculto al iniciar sesión. Solo avisa en días con entrenamiento previsto y sin series registradas. Deja la hora vacía para desactivar.</p>',"Guardar");
  if(!validDay(first))throw Error("Fecha no válida");
  if(id.startsWith("away-"))return modal("Reservar descanso","away",'<label>Desde<input type="date" required min="'+localDate()+'" name="from" value="'+start+'"></label><label>Hasta, inclusive<input type="date" required min="'+start+'" name="to" value="'+start+'"></label><p>Reemplaza solo las sugerencias automáticas de esas fechas. Conservamos tus sesiones registradas y los planes manuales. No acumulamos series extra antes de una pausa.</p>',"Bloquear fechas");
  modal("Organizar mi entrenamiento","auto",'<input type="hidden" name="from" value="'+first+'"><label>Desde la semana del '+first+'<select name="weeks"><option value="1">Esta semana</option><option value="4">Cuatro semanas</option></select></label><label>Fuerza por semana<select name="target"><option value="4">4 días · Torso y piernas</option><option value="3">3 días · Cuerpo completo</option><option value="2">2 días · Cuerpo completo</option></select></label><label>Equipo de<select name="venue">'+Object.entries(places).map(([k,v])=>'<option value="'+k+'" '+(db.location===k?'selected':'')+'>'+v+'</option>').join("")+'</select></label><label>Minutos por sesión<input name="minutes" inputmode="numeric" required value="'+db.minutes+'"></label><p>Completa huecos sin reemplazar planes. Un día libre es flexible. Si faltas, buscamos un hueco compatible. Bloquea los días que necesites reservar.</p>',"Añadir al calendario");
@@ -94,8 +94,9 @@ export function submit(id:string,data:FormData){
  if(id==="alarm"){
    const time=v("time");
    if(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw Error("Revisa la hora");
-   save({reminderTime:time||undefined});
-   if(time&&"Notification" in window&&Notification.permission==="default")void Notification.requestPermission().catch(()=>{});
+   save({reminderTime:time||undefined,reminderStartup:time?v("startup")==="on":false});
+   if(time&&!nativeInvoke()&&"Notification" in window&&Notification.permission==="default")void Notification.requestPermission().catch(()=>{});
+   void syncReminder(true);
    return "Avisos actualizados";
  }
  const from=v("from");
@@ -149,7 +150,40 @@ export async function preview(root:HTMLElement,portrait:(id:string)=>string){
    }catch{node.textContent="No se pudo calcular. Revisa el equipo del lugar."}
  }
 }
+type ReminderDay={title:string;body:string};
+function nativeInvoke(){
+ return (window as Window & {__TAURI__?:{core?:{invoke:(name:string,args?:unknown)=>Promise<unknown>}}}).__TAURI__?.core?.invoke;
+}
+// Next two weeks of strength sessions that have not been logged yet.
+export function reminderDays(state:State,now=new Date()){
+ const days:Record<string,ReminderDay>={},facts=calendarFacts(state),today=localDate(now);
+ for(let i=0;i<14;i++){
+   const key=offset(today,i),b=state.agenda?.[key];
+   if(b?.kind!=="strength")continue;
+   if(i===0&&(state.live||facts.get(key)?.sets))continue;
+   days[key]={
+     title:"OptiGain · "+(b.movedFrom?"Sesión reprogramada":"Entrenamiento de hoy"),
+     body:places[b.location]+" · "+b.minutes+" min. Toca para abrir tu sesión.",
+   };
+ }
+ return days;
+}
+let syncedSchedule="";
+// In the desktop app the native scheduler owns the notification, so it can
+// fire from the tray and after a hidden Windows auto-start.
+export async function syncReminder(force=false){
+ const invoke=nativeInvoke();
+ if(!invoke)return;
+ const time=db.reminderTime??"";
+ const request={time,startup:Boolean(time)&&db.reminderStartup!==false,days:time?reminderDays(db):{}};
+ const key=JSON.stringify(request);
+ if(!force&&key===syncedSchedule)return;
+ syncedSchedule=key;
+ try{await invoke("reminder_sync",{request});}
+ catch{syncedSchedule="";}
+}
 export function notify(info:(message:string)=>void){
+ if(nativeInvoke()){void syncReminder();return;}
  const now=new Date(),key=localDate(now),b=db.agenda?.[key];
  if(!db.reminderTime||db.lastReminder===key||now.toTimeString().slice(0,5)<db.reminderTime||db.live||b?.kind!=="strength"||calendarFacts(db).get(key)?.sets)return;
  const message=(b.movedFrom?"Sesión reprogramada":"Entrenamiento de hoy")+" · "+places[b.location]+" · "+b.minutes+" min";

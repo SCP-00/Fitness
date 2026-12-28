@@ -1,6 +1,7 @@
 import {db,save} from "../model.js";
 import {type Daily,validDaily} from "./daily.js";
 import {offset,localDate} from "./schedule.js";
+import {goalsPanel} from "./goals.js";
 
 const format=(n:number)=>n.toLocaleString("es-CO",{maximumFractionDigits:1});
 type Entry={day:string;row:Daily;review:boolean;notes:string[]};
@@ -130,6 +131,7 @@ export function foodPage(){
  };
  return `<div id="food"><section><div class="spread"><div><small>MEDIANAS · HASTA 14 REGISTROS POR INDICADOR</small><h1>Tu ritmo diario</h1></div><button class="primary" data-action="daily">Registrar día</button></div>
  <div class="food-cards">${card("kcal","Energía","kcal")}${card("protein","Proteína","g")}${card("sleep","Sueño","h")}${card("steps","Pasos","")}</div>
+ ${goalsPanel()}
  ${calories.length?`<div class="spread" style="margin-top:20px"><h2>Energía registrada</h2><b>Media · ${format(Math.round(calories.reduce((sum,[,r])=>sum+r.kcal!,0)/calories.length))} kcal</b></div><div class="food-chart">${calories.map(([d,r])=>`<div title="${d} · ${r.kcal} kcal"><small>${Math.round(r.kcal!)}</small><i style="height:${Math.max(2,92*r.kcal!/max)}px"></i><small>${d.slice(8)}/${d.slice(5,7)}</small></div>`).join("")}</div><p class="micro">Los días sin registro se omiten. Se conservan las cantidades que registraste.</p>`:"<p>Empieza con tus totales de BitePal o registra el día a mano. Puedes añadir proteína y sueño cuando los conozcas.</p>"}</section>
  <section><div class="spread"><h2>Traer datos de BitePal</h2><button id="choose-food" type="button">Elegir CSV</button></div><input id="food-file" hidden type="file" accept=".csv,text/csv"><p class="micro">Lectura local de kcal, pasos y proteína si existe. Se omiten ceros y se conservan los datos anteriores. El detalle de comidas queda fuera del diario.</p>${db.biteImported===undefined?"":"<p class=\"micro\">Importación inicial de BitePal · "+Number(db.biteImported)+" fechas completadas. Se conservaron las lecturas existentes.</p>"}<button data-action="graph">Comparar con mis entrenamientos</button> <button data-action="health">Importar Apple Salud</button><div id="food-result" role="status"></div></section>
  ${balance()}<section><h2>¿Cuánto cuesta la proteína?</h2><p>Compara dos alimentos con los precios de tu tienda y la etiqueta del paquete. Usa el mismo estado del alimento para peso y proteína.</p>

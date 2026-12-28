@@ -4,6 +4,8 @@ const fields = {
   steps: ["Pasos", "pasos", 250000],
   protein: ["Proteína", "g", 1000],
   kcal: ["Energía ingerida", "kcal", 30000],
+  restingHeartRate: ["Frecuencia cardiaca en reposo", "lpm", 250],
+  hrv: ["Variabilidad del ritmo cardiaco", "ms", 1000],
 } as const;
 type Key = keyof typeof fields;
 const keys = Object.keys(fields) as Key[];

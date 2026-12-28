@@ -349,6 +349,7 @@ export type State = {
   agenda?: Agenda;
   activeDaysGoal?: number;
   reminderTime?:string;
+  reminderStartup?:boolean;
   lastReminder?:string;
   checkIn?: { date: number; energy: string; blocked: string[] };
   biteImported?:number;

@@ -340,6 +340,7 @@ function check(s: Snapshot) {
     s?.version === 1 &&
     !!b &&
     (b.reminderTime===undefined || (typeof b.reminderTime==="string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(b.reminderTime))) &&
+    (b.reminderStartup===undefined || typeof b.reminderStartup==="boolean") &&
     (b.lastReminder===undefined || validDay(b.lastReminder)) &&
     (b.agenda === undefined || validAgenda(b.agenda)) &&
     (b.activeDaysGoal === undefined || integer(b.activeDaysGoal, 1, 7)) &&

@@ -35,6 +35,15 @@ if (hasCargo) {
 } else {
   skip("engine (Rust)", "cargo no está instalado");
 }
+if (hasCargo) {
+  const r = spawnSync("cargo", ["test", "--offline", "-p", "optigain", "--lib"], {
+    stdio: "inherit",
+  });
+  results.push({ name: "desktop reminders (Rust)", ok: r.status === 0, skipped: false });
+  if (r.status !== 0) console.error("FALLO desktop reminders (Rust)");
+} else {
+  skip("desktop reminders (Rust)", "cargo no está instalado");
+}
 
 // 3) Empaquetado: archivos de dist sin recursos no aprobados ni datos privados.
 if (existsSync("dist")) run("check-package", ["scripts/check-package.mjs"]);
@@ -47,6 +56,9 @@ for (const test of [
   "scripts/signals-test.mjs",
   "scripts/upgrade-test.mjs",
   "scripts/health-test.mjs",
+  "scripts/reminder-test.mjs",
+  "scripts/goals-test.mjs",
+  "scripts/studio-test.mjs",
 ]) {
   if (!existsSync("dist")) skip(test, "falta dist");
   else if (!hasPlanner)

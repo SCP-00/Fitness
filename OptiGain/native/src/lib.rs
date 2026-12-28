@@ -1,8 +1,62 @@
 mod protection;
+mod reminder;
 mod vault;
+use std::sync::atomic::{AtomicBool, Ordering};
+pub(crate) static EXITING: AtomicBool = AtomicBool::new(false);
+static CLOSING: AtomicBool = AtomicBool::new(false);
+
 #[tauri::command]
 fn finish_close(app: tauri::AppHandle) {
+    use tauri::Manager;
+    let smoke = std::env::args_os().any(|s| s == "--smoke");
+    if smoke || EXITING.load(Ordering::SeqCst) || !reminder::tray_ready() {
+        reminder::remove_tray();
+        app.exit(0);
+        return;
+    }
+    // Closing the window keeps the app in the notification area so reminders
+    // still fire. The tray menu has an explicit Salir action.
+    if let Some(window) = app.get_webview_window("main") {
+        if window.hide().is_ok() {
+            CLOSING.store(false, Ordering::SeqCst);
+            return;
+        }
+    }
+    reminder::remove_tray();
     app.exit(0);
+}
+
+#[cfg(windows)]
+fn already_running() -> bool {
+    use windows_sys::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
+    use windows_sys::Win32::System::Threading::CreateMutexW;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        FindWindowW, SetForegroundWindow, ShowWindow, SW_SHOWNORMAL,
+    };
+    let name: Vec<u16> = "Local\\OptiGainSingleton"
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
+    let handle = unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
+    if handle.is_null() || unsafe { GetLastError() } != ERROR_ALREADY_EXISTS {
+        return false;
+    }
+    let title: Vec<u16> = "OptiGain"
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
+    let window = unsafe { FindWindowW(std::ptr::null(), title.as_ptr()) };
+    if !window.is_null() {
+        unsafe {
+            ShowWindow(window, SW_SHOWNORMAL);
+            SetForegroundWindow(window);
+        }
+    }
+    true
+}
+#[cfg(not(windows))]
+fn already_running() -> bool {
+    false
 }
 
 #[tauri::command]
@@ -37,27 +91,36 @@ fn rendered(app: tauri::AppHandle) {
 }
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let smoke = std::env::args_os().any(|s| s == "--smoke");
+    let background = std::env::args_os().any(|s| s == "--background");
+    if !smoke && already_running() {
+        return;
+    }
+    let reminder_state = reminder::Manager::new(smoke);
+    let tray_state = reminder_state.clone();
     let context = tauri::generate_context!();
     #[cfg(desktop)]
     let context = {
         let mut context = context;
         // Tauri creates the default data directory before WebView2 reads its
         // environment. Keep smoke runs isolated even at this earlier stage.
-        if std::env::args_os().any(|s| s == "--smoke") {
+        if smoke {
             context.config_mut().app.windows[0].create = false;
+        } else if background {
+            // Auto-start at Windows login stays hidden in the tray.
+            context.config_mut().app.windows[0].visible = false;
         }
         context
     };
     tauri::Builder::default()
+        .manage(reminder_state)
         .on_window_event(|window, event| {
             #[cfg(desktop)]
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 use tauri::Manager;
                 if let Some(web) = window.get_webview_window("main") {
                     // Only a healthy renderer can drain queued writes. Allow an explicit retry.
-                    static CLOSING: std::sync::atomic::AtomicBool =
-                        std::sync::atomic::AtomicBool::new(false);
-                    if !CLOSING.swap(true, std::sync::atomic::Ordering::SeqCst)
+                    if !CLOSING.swap(true, Ordering::SeqCst)
                         && web
                             .eval("window.dispatchEvent(new Event('freebody-close'))")
                             .is_ok()
@@ -67,9 +130,9 @@ pub fn run() {
                 }
             }
         })
-        .setup(|app| {
+        .setup(move |app| {
             #[cfg(desktop)]
-            if std::env::args_os().any(|s| s == "--smoke") {
+            if smoke {
                 let dir =
                     std::env::var_os("WEBVIEW2_USER_DATA_FOLDER").ok_or("missing_test_profile")?;
                 tauri::WebviewWindowBuilder::from_config(
@@ -85,6 +148,14 @@ pub fn run() {
                     handle.exit(2);
                 });
             }
+            #[cfg(desktop)]
+            if !smoke {
+                let icon = app
+                    .default_window_icon()
+                    .map(|image| (image.rgba().to_vec(), image.width(), image.height()));
+                reminder::start_tray(app.handle().clone(), tray_state.clone(), icon)
+                    .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+            }
             #[cfg(mobile)]
             let _ = app;
             Ok(())
@@ -94,6 +165,7 @@ pub fn run() {
             finish_close,
             rendered,
             studio_ready,
+            reminder::reminder_sync,
             vault::local_data,
             vault::checkpoint,
             vault::erase_profile,
