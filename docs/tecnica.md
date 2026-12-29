@@ -185,3 +185,11 @@ node scripts/studio-smoke.mjs OptiGain-Estudio.html
 ```
 
 Usa un vídeo de prueba horizontal con movimiento y duración finita. El ensayo de vídeo verifica el control del tiempo, un ángulo conocido y la liberación del recurso. La prueba de seguimiento usa texturas sintéticas desplazadas.
+
+## Cruces entre partes del cuerpo
+
+Desde OptiGain ejecuta `node scripts/audit-body.mjs`. Para aislar una trayectoria usa `node scripts/audit-body.mjs loadedbridge row sideleg`. Con STRICT_BODY=1 un solapamiento devuelve un error. El informe muestra el peor contacto de cada combinación de ejercicio y modelo, la fase del ciclo, la intensidad y la profundidad en milímetros.
+
+Se distribuyen esferas interiores sobre brazos, antebrazos, palmas, muslos, piernas y torso. Se escala el radio por la longitud del fémur de cada rig. Cada 1/12 de segundo se obtiene otra pose. Para cada par se minimiza la distancia relativa durante el intervalo, suponiendo interpolación lineal de los centros. Se excluyen contactos dentro de la misma extremidad y entre torso y muslo proximal. Esta aproximación no cubre la superficie completa, los dedos individuales, los pliegues del mismo brazo ni la trayectoria curva exacta.
+
+La primera revisión señaló el apoyo en remo, el brazo en la elevación lateral de pierna y ambos modelos en el puente cargado. Se desplazó la mano de apoyo, se adelantó el brazo y se amplió el agarre del puente respectivamente. La revisión posterior comprobó 17.568 intervalos sin alertas de estas sondas. Los desplazamientos de los tejidos en flexión se calculan por lado y se atenúan junto al tendón. El codo tiene una corrección máxima de 3 mm y la rodilla de 4 mm. Son decisiones de modelado pendientes de revisión profesional.

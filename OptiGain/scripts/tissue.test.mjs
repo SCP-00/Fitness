@@ -3,7 +3,7 @@ import {athlete} from "./studio-fixture.mjs";
 import {exercise} from "../ui/studio/exercise.js";
 for(const sex of "mf"){
  const spawn=await athlete(sex);
- for(const [id,part] of Object.entries({curl:"Biceps",singlecalf:"Calf",pullup:"Lat",bench:"Pec",pushup:"Triceps",legcurl:"Hamstring"})){
+ for(const [id,part] of Object.entries({hammer:"ElbowFold",squat:"KneeFold",curl:"Biceps",singlecalf:"Calf",pullup:"Lat",bench:"Pec",pushup:"Triceps",legcurl:"Hamstring"})){
   const a=spawn(),player=exercise(a,id,()=>1),m=a.scene.getObjectByName(sex==="m"?"Tripo_Man":"Tripo_Woman");
   for(const side of "LR"){
    const key=part+side,i=m.morphTargetDictionary[key],shape=m.geometry.morphAttributes.position[i];

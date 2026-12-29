@@ -40,6 +40,10 @@ jobs:
           node --experimental-strip-types --test @($tests.FullName)
       - run: node scripts/rig.test.mjs
       - run: node scripts/tissue.test.mjs
+      - name: Sweep body probes between poses
+        env:
+          STRICT_BODY: '1'
+        run: node scripts/audit-body.mjs
       - name: Check rigid contact including triangle interiors
         env:
           FACES: '1'

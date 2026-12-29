@@ -5,7 +5,7 @@ import { BufferAttribute, MathUtils, Vector3 } from "./three.module.js";
 // segment lengths independent of the cosmetic pose correctives.
 export function prepareTissue(mesh) {
   const g = mesh.geometry, {position:p,skinIndex,skinWeight}=g.attributes;
-  const names=["Breath","BenchSupport","DeltoidL","DeltoidR","QuadL","QuadR","BicepsL","BicepsR","CalfL","CalfR","LatL","LatR","PecL","PecR","TricepsL","TricepsR","HamstringL","HamstringR","GripFitL","GripFitR"];
+  const names=["Breath","BenchSupport","DeltoidL","DeltoidR","QuadL","QuadR","BicepsL","BicepsR","CalfL","CalfR","LatL","LatR","PecL","PecR","TricepsL","TricepsR","HamstringL","HamstringR","GripFitL","GripFitR","ElbowFoldL","ElbowFoldR","KneeFoldL","KneeFoldR"];
   const start=g.userData.tissueStart ?? g.morphAttributes.position.length;
   names.forEach((name,i)=>{
     mesh.morphTargetDictionary[name]=start+i;
@@ -59,6 +59,20 @@ export function prepareTissue(mesh) {
     const d=weight*envelope*amplitude*smooth(front*radial.z,-.28,.79);
     map.setXYZ(n,d*radial.x,d*radial.y,d*radial.z);
   }
+  // Flexion displaces the inner distal belly into the flanks. Use the
+  // bind-axis projection to leave the elbow/knee and insertion untouched.
+  function fold(n,map,span,weight,front,amplitude){
+    if(weight<.001)return;
+    radial.fromBufferAttribute(p,n).sub(span.origin);
+    const t=radial.dot(span.axis)*span.inv;
+    if(t<=.52||t>=.98)return;
+    radial.addScaledVector(span.axis,-t).normalize();
+    const envelope=smooth(t,.52,.79)*(1-smooth(t,.80,.98));
+    const facing=front*radial.z;
+    const shift=amplitude*weight*envelope*
+      (.45*(1-smooth(Math.abs(facing),.1,.7))-smooth(facing,.2,.88));
+    map.setXYZ(n,radial.x*shift,radial.y*shift,radial.z*shift);
+  }
   for(let n=0;n<p.count;n++){
     const x=p.getX(n),y=p.getY(n),z=p.getZ(n), side=x>0?0:1;
     let rib=0,head=0,shoulder=0,leg=0,arm=0,calf=0;
@@ -74,6 +88,8 @@ export function prepareTissue(mesh) {
       if(bone.startsWith("Thigh"))leg+=w;
     }
     const zone=zones[side];
+    fold(n,maps[20+side],zone.arm,arm,1,.003);
+    fold(n,maps[22+side],zone.thigh,leg,-1,.004);
     belly(n,maps[6+side],zone.arm,arm,1,.005);
     belly(n,maps[8+side],zone.calf,calf,-1,.004);
     belly(n,maps[14+side],zone.arm,arm,-1,.003);
@@ -125,6 +141,8 @@ export function prepareTissue(mesh) {
 export function poseTissue(mesh,side,bench,breath,arm,knee,elbow,plantar,pull,press,grip,legCurl){
   const set=(key,v)=>mesh.morphTargetInfluences[mesh.morphTargetDictionary[key]]=v;
   const flex=MathUtils.smoothstep(elbow,.10,2.2);
+  set("ElbowFold"+side,MathUtils.smoothstep(elbow,1.18,2.4));
+  set("KneeFold"+side,MathUtils.smoothstep(Math.max(knee,legCurl),.85,2.05));
   set("Biceps"+side,flex);
   set("Triceps"+side,press?1-flex:0);
   set("Hamstring"+side,MathUtils.smoothstep(legCurl,.12,1.5));

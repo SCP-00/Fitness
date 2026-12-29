@@ -1,0 +1,28 @@
+name: OptiGain Pose
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'OptiGain/pose/**'
+      - '.github/workflows/pose.yml'
+permissions:
+  contents: read
+jobs:
+  landmarks:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install mediapipe==0.10.21 opencv-contrib-python==4.11.0.86 numpy==1.26.4
+      - name: Exercise local analyzer on public reference and empty frames
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://storage.googleapis.com/mediapipe-assets/pose.jpg -OutFile "$env:RUNNER_TEMP/reference.jpg"
+          Invoke-WebRequest https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task -OutFile "$env:RUNNER_TEMP/lite.task"
+          python OptiGain/pose/check_pipeline.py "$env:RUNNER_TEMP/lite.task" "$env:RUNNER_TEMP/reference.jpg"

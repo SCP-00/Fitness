@@ -663,7 +663,7 @@ export function exercise(asset, id, effort, fullRig=false) {
         upper = V(i * (female ? .54 : .42), -cos(1.54 * t), -sin(1.54 * t));
         fore = V(i * (female ? .34 : .31), -1, -0.18 * t);
         if (id === "row" && i < 0) {
-          goal = V(-0.17, 0.55, 0.065);
+          goal = V(-0.195, 0.55, 0.065);
           pole = V(-1, 0, -1);
         }
       } else if (has("squat pausesquat")) {
@@ -685,7 +685,7 @@ export function exercise(asset, id, effort, fullRig=false) {
           goal = V(i * width, p.y - arm + 0.058, p.z + 0.223);
           elbowSign = -1;
         } else if (id === "loadedbridge") {
-          goal = root.clone().add(V(i * 0.064, 0.187, -0.12));
+          goal = root.clone().add(V(i * 0.086, 0.187, -0.12));
           elbowSign = -1;
         } else {
           const angle = id === "extension" ? 0.12 + 1.78 * t : 0.11 + 1.39 * t;
@@ -796,7 +796,7 @@ export function exercise(asset, id, effort, fullRig=false) {
         upper = fore = V(i * 0.15, -0.04, 1);
         axis = V(0, -1, 0);
       } else if (id === "sideleg") {
-        upper = fore = i === 1 ? V(-1, 0.04, 0) : V(1, 0, 0.24);
+        upper = fore = i === 1 ? V(-1, 0.04, 0.19) : V(1, 0, 0.24);
         axis = Z;
       }
       if(loads.includes(s)&&has("dbcalf singlecalf shrug split hinge")){
