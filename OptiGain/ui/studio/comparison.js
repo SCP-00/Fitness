@@ -1,4 +1,4 @@
-import {describeCycles} from "./cycles.js";
+import {describeCycles,footPitch} from "./cycles.js";
 import {importTrack,poseAt} from "./poseTrack.js";
 // Local reference only. Three manually identified landmarks can follow a
 // textured patch in nearby frames. Reject flat, ambiguous or large jumps.
@@ -70,6 +70,8 @@ export function comparison(host,pause,move){
   <small>Procesa el mismo vídeo con Analizar.cmd y abre el archivo .pose.json. Los puntos se estiman en tu equipo. Si hay dudas, usa el modo manual.</small>
   <label class="local-clip">Cargar trayectoria<input type="file" accept=".json" data-track></label>
   <button type="button" data-disable hidden>Volver a marcar a mano</button>
+  <div data-foot hidden><label><input type="checkbox" data-pitch> Buscar ciclos por inclinación del pie</label>
+  <p>Para gemelos, graba de perfil con cámara fija y el pie entero visible. La lista usa el pie respecto a la horizontal. El dibujo sigue mostrando el ángulo de la rodilla al antepié con centro en el tobillo.</p></div>
   <small data-info role="status"></small><div data-cycles></div></details>
   <button type="button" data-turn>Marcar cambio de dirección</button>
   <small>Iguala la perspectiva girando el modelo. Marca tres puntos sobre el vídeo y revisa su posición. El contorno celeste representa al modelo a escala, alineado con el primer segmento.</small>
@@ -93,7 +95,7 @@ export function comparison(host,pause,move){
   let source=null,track=null,revision=0;
   function disable(){
     revision++;track=null;part("track").value="";part("disable").hidden=true;
-    part("info").textContent="";part("cycles").replaceChildren();empty();
+    part("info").textContent="";part("cycles").replaceChildren();part("pitch").checked=false;part("foot").hidden=true;empty();
   }
   part("disable").onclick=()=>{pause();disable();if(previous)draw()};
   part("track").onchange=async event=>{
@@ -169,13 +171,17 @@ export function comparison(host,pause,move){
   function scan(){
     const panel=part("cycles");panel.replaceChildren();
     if(!track)return;
+    part("foot").hidden=joint.value!=="ankle";
+    const pitch=joint.value==="ankle"&&part("pitch").checked;
+    const signal=pitch?footPitch:angle;
     const reps=describeCycles(track.map(([ms])=>{
       const p=poseAt(track,ms/1000,joint.value,side.value,canvas.width,canvas.height);
       const q=poseAt(track,ms/1000,joint.value,side.value==="R"?"L":"R",canvas.width,canvas.height);
-      return [ms,p.length===3?angle(p):null,q.length===3?angle(q):null];
-    }));
+      return [ms,p.length===3?signal(p):null,q.length===3?signal(q):null];
+    }),pitch?14:30);
     const note=document.createElement("p");
     note.textContent=reps.length?reps.length+" ciclos posibles en el vídeo completo. Elige uno para revisar el giro. El arco es una estimación en 2D.":"Sin ciclos claros. Comienza el vídeo en la posición inicial o selecciona otra articulación.";
+    if(pitch)note.textContent="Inclinación del pie · "+note.textContent;
     panel.append(note);
     if(reps.length){
       const explain=document.createElement("p");
@@ -199,6 +205,7 @@ export function comparison(host,pause,move){
       panel.append(b,stats);
     }
   }
+  part("pitch").onchange=()=>{pause();scan()};
   joint.onchange=side.onchange=()=>{pause();empty();scan();if(previous)draw();if(hi)align()};
   part("turn").onclick=()=>{
     if(stamp<=lo+.05||stamp>=hi-.05){status.textContent="El cambio debe estar entre inicio y fin.";return}

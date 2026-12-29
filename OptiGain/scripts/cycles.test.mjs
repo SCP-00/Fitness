@@ -31,3 +31,16 @@ test("slower return to turn, hidden opposite side and reduced range",()=>{
  assert.ok(partial.rangePct<80);
  assert.equal(partial.speedPct,undefined);
 });
+import {footPitch} from "../ui/studio/cycles.js";
+test("foot pitch counts small rises in profile and rejects foreshortening",()=>{
+ const sample=(sign)=>clip.map(([ms,a])=>{
+   const rad=(150-a)*.25*Math.PI/180;
+   return [ms,footPitch([[50,0],[50,50],[50+sign*45*Math.cos(rad),50+45*Math.sin(rad)]])];
+ });
+ for(const sign of [-1,1]){
+   const seq=sample(sign);
+   assert.equal(describeCycles(seq).length,0);
+   assert.equal(describeCycles(seq,14).length,2);
+ }
+ assert.equal(footPitch([[50,0],[50,50],[52,90]]),null);
+});

@@ -1,5 +1,5 @@
 // Count returns to the starting angle. Gaps split a set, never interpolate them.
-export function cycles(samples) {
+export function cycles(samples,minimum=30) {
   const out=[];
   let run=[],baseline;
   function flush(){
@@ -10,14 +10,14 @@ export function cycles(samples) {
     for(let i=1;i<run.length-1;i++){
       const t=run[i][0],a=median(run[i-1][1],run[i][1],run[i+1][1]);
       if(!sign){
-        if(Math.abs(a-base)<10){armed=true;start=t;continue}
+        if(Math.abs(a-base)<minimum/3){armed=true;start=t;continue}
         if(!armed)continue;
         sign=Math.sign(a-base);peak=0;
       }
       const d=sign*(a-base);
       if(d>peak){peak=d;turn=t}
-      if(d>Math.max(7,peak*.15))continue;
-      if(peak>=30&&turn-start>=220&&t-turn>=220&&t-start<=15000)
+      if(d>Math.max(minimum*7/30,peak*.15))continue;
+      if(peak>=minimum&&turn-start>=220&&t-turn>=220&&t-start<=15000)
         out.push({start,turn,end:t,arc:Math.round(peak)});
       sign=0;start=t;
     }
@@ -32,8 +32,8 @@ export function cycles(samples) {
 
 // Compare only paired, visible samples in the selected cycle. Never infer
 // strength, bar velocity or an injury risk from a projected angle.
-export function describeCycles(samples){
-  const reps=cycles(samples);
+export function describeCycles(samples,minimum=30){
+  const reps=cycles(samples,minimum);
   const median=arr=>arr.sort((a,b)=>a-b)[Math.floor(arr.length/2)];
   const result=reps.map(rep=>{
     const rows=samples.filter(([t])=>t>=rep.start&&t<=rep.end);
@@ -57,4 +57,13 @@ export function describeCycles(samples){
     }
   }
   return result;
+}
+
+// Side-view angle from the ankle to the projected forefoot, relative to
+// horizontal. The sign convention assumes image y increases downwards.
+export function footPitch(points){
+  if(points.length!==3)return null;
+  const [,ankle,toe]=points;
+  const dx=Math.abs(toe[0]-ankle[0]),dy=toe[1]-ankle[1];
+  return dx>=18?Math.atan2(dy,dx)*180/Math.PI:null;
 }

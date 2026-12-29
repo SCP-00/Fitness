@@ -40,6 +40,9 @@ try{
    const a=(100+45*Math.cos(i*Math.PI/20))*Math.PI/180;
    const q=pts.slice();
    q[16]=[.5+d*Math.sin(a)/video.width,.5-d*Math.cos(a)/video.height,.95];
+   const pitch=(18+11*(1-Math.cos(i*Math.PI/20)))*Math.PI/180;
+   q[26]=[.5,.25,.95];q[28]=[.5,.5,.95];
+   q[32]=[.5+d*Math.cos(pitch)/video.width,.5+d*Math.sin(pitch)/video.height,.95];
    return [i*50,q];
  });
  if(video.ms>=2000){
@@ -49,7 +52,13 @@ try{
    assert.match(await p.innerText("[data-cycles]"),/Sin comparación bilateral/);
    await p.locator("[data-cycles] button").last().click();
    await p.waitForFunction(()=>Math.abs(document.querySelector("#compare-video video").currentTime-3)<.15);
-   console.log("PASS two cycles and second turn");
+   await p.selectOption("#compare-video select:first-of-type","ankle");
+   assert.equal(await p.locator("[data-cycles] button").count(),0);
+   await p.check("[data-pitch]");
+   assert.equal(await p.locator("[data-cycles] button").count(),2);
+   assert.match(await p.innerText("[data-cycles]"),/Inclinación del pie/);
+   console.log("PASS two cycles, second turn and foot pitch");
+
  }
  await p.click("[data-disable]");
  await p.click('#compare-video > button:last-child');

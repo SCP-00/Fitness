@@ -203,3 +203,11 @@ Para comparar lados se usa la mediana de las diferencias angulares absolutas de 
 ## Registro portátil y esfuerzo
 
 El botón «Empiezo la siguiente serie» mide la pausa desde el registro anterior. La pausa solo se incorpora si ambas series son efectivas y del mismo ejercicio. Los registros antiguos se conservan. La revisión del plan cuenta cada día con valoración una sola vez por limitante, ejercicio, lugar y carga en los últimos 56 días. Omite calentamientos y descargas. La etiqueta de recurrencia exige tres días y presencia en al menos el 75 % de los días valorados. Es un resumen descriptivo, sin efecto automático sobre la carga.
+
+## Vídeo de perfil para gemelos
+
+El contador angular general puede omitir las elevaciones de talones. En **Comparar mi vídeo** elige **Tobillo**, indica el lado visible y carga una trayectoria. En **Detección de postura** activa **Buscar ciclos por inclinación del pie**. Mantén la cámara fija de perfil, con el pie completo en cuadro. Empieza con el pie apoyado y revisa cada ciclo antes de usarlo.
+
+El listado usa el ángulo entre la horizontal y el segmento proyectado del tobillo al antepié. El dibujo de tres puntos sigue mostrando el ángulo articular. Los ciclos de pie exigen una separación horizontal de 18 píxeles y un cambio de 14° en el plano de imagen. La cámara inclinada, los pies ocultos o los giros pueden distorsionar la medición.
+
+Consulta los [resultados por movimiento y vista](proyecciones.md). Para repetir la prueba desde la raíz del repositorio ejecuta `node validation/projection.mjs`. Es un ensayo de geometría con los rigs, independiente de la precisión de MediaPipe en una grabación humana.
