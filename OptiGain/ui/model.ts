@@ -110,6 +110,9 @@ export const names: Record<string, string> = {
   calf: "Elevación de talones",
 };
 export const reasons: Record<string, string> = {
+  grip_hold:"El agarre limitó tu última sesión. Mantén la carga y revisa el apoyo antes de avanzar.",
+  core_hold:"Marcaste la estabilidad del torso como límite. Repite con control antes de aumentar la carga.",
+  general_hold:"Indicabas cansancio general. No aumento la carga ni las repeticiones con esa referencia.",
   return_volume:"Revisa tu recuperación antes de volver al volumen habitual. No aumentes el peso en esta transición.",
   volume:"Conserva la carga y las repeticiones de referencia. Evalúa el esfuerzo de la serie adicional.",
   week_light:"Semana de descarga. Mantén un esfuerzo cómodo y evita buscar marcas.",

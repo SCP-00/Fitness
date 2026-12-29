@@ -125,12 +125,23 @@ fn assess(req: &Request, s: &Slot, weekly: u32) -> Decision {
         .any(|r| r.id == s.exercise.id && r.unloading);
     if pending {
         let recovered = !low
+            && !req.history.iter().any(|h| h.days == last.days && h.location == req.location
+                && h.sets.iter().any(|r| r.id == s.exercise.id && !r.warm && r.constrained()))
             && last.reserve.iter().all(|&r| r >= 2)
             && req.energy == Energy::Ready
             && last.days >= 2
             && !s.recovery.as_ref().is_some_and(|r| r.hold);
         d.action = if recovered { "resume" } else { "light" };
         d.why = if recovered { "resume" } else { "light" };
+        return d;
+    }
+    // A grip, trunk or general limit confounds a plateau. Do not use
+    // the affected observations to infer either more volume or a local drop.
+    if req.history.iter().any(|h| {
+        h.location == req.location && d.samples.iter().any(|obs| obs.days == h.days)
+            && h.sets.iter().any(|r| !r.warm && r.id == s.exercise.id && r.constrained())
+    }) {
+        d.why = "limiter";
         return d;
     }
     let hard = last.reserve.iter().any(|&r| r <= 1);

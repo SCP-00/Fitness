@@ -3,6 +3,7 @@ import {recoveryContext} from "./context.js";
 import {db,esc, names, recordedLoad, type Slot, type Plan} from "../model.js";
 const titles={light:"Seguir con menos trabajo",resume:"Retomar el plan",add:"Probar una serie más",retain:"Conservar la serie extra",keep:"Mantener el plan base",deload:"Descarga local"};
 const why:Record<string,string>={
+ limiter:"En las sesiones comparadas registraste un límite de agarre, estabilidad o cansancio general. Cuento las series realizadas, pero no deduzco un estancamiento del músculo objetivo.",
  week:"Reducción temporal por señales en varios patrones. Se conserva el calendario y se vuelve a evaluar al terminar la semana.",
  resume:"Completaste la descarga con margen. Recupera como máximo una serie sin subir el peso.",
  light:"Tras la descarga aún falta confirmar margen y recuperación. Mantén el volumen reducido y vuelve a valorar el esfuerzo.",

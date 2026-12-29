@@ -34,3 +34,37 @@ fn high_reps_need_confirmation_and_available_load(){
         assert_eq!(p["slots"][0]["reason"],reason);
     }
 }
+
+#[test]
+fn external_bottleneck_is_not_load_or_volume_headroom() {
+    for (signal, reason) in [("grip","grip_hold"), ("core","core_hold"), ("general","general_hold"), ("target","advance")] {
+        let mut latest = session(3,"dbcalf",10000,20,Some(3));
+        latest["sets"][1]["limiter"] = json!(signal);
+        let past = session(8,"dbcalf",10000,21,Some(3));
+        let p = plan("calves",60,vec![latest.clone(),past.clone()],vec![10000,10500]);
+        assert_eq!(p["slots"][0]["reason"],reason);
+        if signal != "target" {
+            assert_eq!(p["slots"][0]["grams"],10000);
+            latest["sets"][1]["rir"] = json!(0);
+            let light = plan("calves",60,vec![latest,past],vec![9500,10000,10500]);
+            assert_eq!(light["slots"][0]["reason"],"ease");
+        }
+    }
+}
+
+#[test]
+fn grip_does_not_confirm_a_previous_max_or_create_a_plateau() {
+    let mut old = session(8,"dbcalf",10000,20,Some(3));
+    old["sets"][0]["limiter"] = json!("grip");
+    let p = plan("calves",60,vec![session(3,"dbcalf",10000,20,Some(3)),old],vec![10000,10500]);
+    assert_eq!(p["slots"][0]["reason"],"confirm");
+    let mut sessions = vec![session(3,"pullup",0,10,Some(2)),session(8,"pullup",0,10,Some(2)),session(13,"pullup",0,10,Some(2))];
+    sessions[1]["sets"][0]["limiter"] = json!("grip");
+    let p = training_engine::plan(json!({
+        "goal":"muscle","condition":3,"technique":3,"energy":"ready","minutes":60,
+        "focus":"pull","location":"home","blocked":[],"gear":{"bar":[0]},
+        "preferred":{"pull":"pullup"},"history":sessions,"adaptive":true
+    })).unwrap();
+    assert_eq!(p["slots"][0]["dose"]["why"],"limiter");
+    assert_eq!(p["slots"][0]["dose"]["action"],"keep");
+}

@@ -69,6 +69,8 @@ struct Session {
 }
 #[derive(Deserialize, Debug)]
 struct Set {
+    #[serde(default)]
+    limiter: Option<String>,
     #[serde(rename = "trialBase", default)]
     trial_base: Option<u8>,
     #[serde(default)]
@@ -85,6 +87,14 @@ struct Set {
     reps: u16,
     rir: Option<u8>,
     target: u8,
+}
+
+impl Set {
+    // Keep the actual work in weekly volume. A different bottleneck is not
+    // evidence of spare capacity in the trained movement.
+    fn constrained(&self) -> bool {
+        matches!(self.limiter.as_deref(), Some("grip" | "core" | "general"))
+    }
 }
 
 #[derive(Clone, Copy, Serialize, Debug)]
@@ -251,7 +261,9 @@ fn personalize_rest(req: &Request, slot: &mut Slot, spare: u32) -> u32 {
         }
         for pair in session.sets.windows(2) {
             let (a, b) = (&pair[0], &pair[1]);
-            if a.id != slot.exercise.id
+            if a.warm || b.warm || a.unloading || b.unloading
+                || a.constrained() || b.constrained()
+                || a.id != slot.exercise.id
                 || b.id != a.id
                 || a.grams != load
                 || b.grams != load
@@ -458,11 +470,19 @@ fn slot(req: &Request, ex: Exercise, sets: u8, rest: u16) -> Slot {
         out.reason = "residual";
         return out;
     }
+    if let Some(row) = last.iter().find(|r| r.constrained()) {
+        out.reason = match row.limiter.as_deref() {
+            Some("grip") => "grip_hold",
+            Some("core") => "core_hold",
+            _ => "general_hold",
+        };
+        return out;
+    }
     let solid = |rows: &[&Set], floor: u16| {
         rows.len() >= usize::from(sets.max(rows[0].target))
             && rows
                 .iter()
-                .all(|s| s.grams == load && s.reps >= floor && matches!(s.rir, Some(2..=5)))
+                .all(|s| !s.constrained() && !s.unloading && s.grams == load && s.reps >= floor && matches!(s.rir, Some(2..=5)))
     };
     // A deliberate low-rep session must not trigger endless unloading.
     // Restore one rep at unchanged load only after all planned work and clear reserve.
@@ -785,7 +805,7 @@ fn build(mut req: Request) -> Result<Plan, String> {
                 continue;
             }
             let mut bonus = slot(&req, *ex, n, rest);
-            if matches!(bonus.reason, "ease" | "recent" | "decline" | "residual")
+            if matches!(bonus.reason, "ease" | "recent" | "decline" | "residual" | "grip_hold" | "core_hold" | "general_hold")
                 || bonus.recovery.as_ref().is_some_and(|r| r.hold)
             {
                 continue;
