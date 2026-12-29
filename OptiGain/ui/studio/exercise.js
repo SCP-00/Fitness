@@ -380,6 +380,7 @@ export function exercise(asset, id, effort, fullRig=false) {
       thigh = (hinge ? 0.49 : 1.36) * v;
       shin = -(hinge ? 0.19 : 0.52) * v;
       lean = (hinge ? 1.02 : 0.57) * v;
+      if(id==="row"){thigh=.78;shin=-.28;lean=1.08;}
       spread = id === "sumo" ? 0.46 : 0.14;
       root.y = 0.092 + 0.376 * cos(thigh) + 0.392 * cos(shin);
       root.z = -0.376 * sin(thigh) - 0.392 * sin(shin);
@@ -563,6 +564,13 @@ export function exercise(asset, id, effort, fullRig=false) {
         const k = bend(p, target, vec(leg,knee).length(), vec(knee,ankle).length(), V(i*.34,1,0));
         direct(leg,knee,k.clone().sub(p));
         direct(knee,ankle,target.sub(k));
+      } else if(id==="row"&&i<0){
+        const p=pos(leg),target=pos("ShoeL");
+        target.x=-target.x;
+        target.z+=.225;
+        const k=bend(p,target,vec(leg,knee).length(),vec(knee,ankle).length(),V(-.16,0,1));
+        direct(leg,knee,k.clone().sub(p));
+        direct(knee,ankle,target.sub(k));
       } else if (has("split lunge")) {
         const front = id === "split" ? i === 1 : i === side;
         const target = V(
@@ -661,11 +669,13 @@ export function exercise(asset, id, effort, fullRig=false) {
         const forward = unit(Z.clone().projectOnPlane(unit(upper)));
         fore = unit(upper).multiplyScalar(cos(.333)).addScaledVector(forward,sin(.333));
       } else if (has("row rowpair")) {
-        upper = V(i * (female ? .54 : .42), -cos(1.54 * t), -sin(1.54 * t));
+        upper = V(i * (id==="row" ? (female ? .62 : .49) : (female ? .54 : .42)), -cos(1.54 * t), -sin(1.54 * t));
         fore = V(i * (female ? .34 : .31), -1, -0.18 * t);
         if (id === "row" && i < 0) {
-          goal = V(-.264, .565, .18);
-          pole = V(-1, 0, -1);
+          goal = pos(knee).add(V(0,.124,female ? .0308 : .0256));
+          axis=V(-1);
+          hand=unit(V(0,-.79,.61));
+          pole = V(-.38, 0, -1);
         }
       } else if (has("squat pausesquat")) {
         upper = fore = down(0.48 + 1.07 * t).add(V(.09*i,0,0));

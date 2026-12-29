@@ -710,7 +710,7 @@ document.addEventListener("click", async (e) => {
           play.disabled = phase.disabled = get("speed").disabled = false;
         }
         layers(id);
-        yaw = ["singlecalf","supportedcalf","soleusraise"].includes(id) ? -1.73 : ["row", "concentration"].includes(id)
+        yaw = id==="sideleg" ? .12 : ["singlecalf","supportedcalf","soleusraise"].includes(id) ? -1.73 : ["row", "concentration"].includes(id)
           ? -1.06
           : mixer?.low || mixer?.legs || id === "wall"
             ? 1.21

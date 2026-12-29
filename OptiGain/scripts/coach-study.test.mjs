@@ -53,3 +53,10 @@ test("feedback counts days at same load, ignores warmup, missing data and deload
  assert.match(limiterPattern({history},"dbcalf","home",5000,now),/agarre en 3 de 3.*Se repite/);
  assert.equal(limiterPattern({history},"dbcalf","home",7000,now),"");
 });
+test("a previous grip limit cannot confirm a new high-rep day",()=>{
+  setup("dbcalf",5000);
+  state.history[1].sets[1].limiter="grip";
+  assert.equal(decide("dbcalf",{grams:5000}),undefined);
+  state.history[1].sets[1].limiter="target";
+  assert.equal(decide("dbcalf",{grams:5000}),"singlecalf");
+});

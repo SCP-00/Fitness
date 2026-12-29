@@ -47,5 +47,12 @@ final class WorkoutFlow: XCTestCase {
         app.launch()
         XCTAssertTrue(demo.waitForExistence(timeout: 10))
         XCTAssertFalse(after.exists)
+        tap("Salud y descanso")
+        let read = app.buttons["Consultar Salud"]
+        let offline = app.staticTexts["Salud no está disponible en este dispositivo."]
+        XCTAssertTrue(read.waitForExistence(timeout: 4) || offline.waitForExistence(timeout: 2))
+        XCTAssertTrue(app.alerts.count == 0)
+        capture("Salud")
+        // Leave before requesting any private permissions or viewing samples.
     }
 }

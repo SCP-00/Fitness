@@ -56,6 +56,7 @@ export function coachStudy(
         rows.every(
           (r) =>
             !r.unloading &&
+            !["grip","core","general"].includes(r.limiter??"") &&
             r.grams === load &&
             r.reps >= s.high &&
             r.rir != null &&

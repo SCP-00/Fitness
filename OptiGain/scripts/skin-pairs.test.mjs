@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {Vector3} from "../ui/studio/three.module.js";
-import {athlete} from "./studio-fixture.mjs";
+import {Triangle,Vector3} from "../ui/studio/three.module.js";
+import {athlete,at} from "./studio-fixture.mjs";
 import {exercise} from "../ui/studio/exercise.js";
 import {crosses,skinPairs} from "./skin-pairs.mjs";
 
@@ -30,6 +30,37 @@ for(const sex of "mf")test("deformed surfaces "+sex,async()=>{
       player.setTime(player.duration*t);
       m.skeleton.update();
       assert.deepEqual(probe(m),{},sex+" "+id+" "+t);
+      if(id==="row"){
+        assert.ok(at(a.scene,"ShoeR").z-at(a.scene,"ShoeL").z>.20);
+        assert.ok(palmGap(m)<.001,"The support palm must stay within 1 mm of the lead thigh");
+      }
     }
  }
 });
+
+// Check support independently of non-penetration.
+function palmGap(mesh){
+ const {skinIndex,skinWeight}=mesh.geometry.attributes;
+ const labels=mesh.skeleton.bones.map(b=>b.name);
+ const names=[],v=[],palm=[];
+ for(let n=0;n<skinIndex.count;n++){
+   let k=0;
+   for(let i=1;i<4;i++)if(skinWeight.getComponent(n,i)>skinWeight.getComponent(n,k))k=i;
+   names[n]=labels[skinIndex.getComponent(n,k)];
+   if(!/^(Hand|Thigh|Shin|Knee)R$/.test(names[n]))continue;
+   v[n]=mesh.getVertexPosition(n,new Vector3()).applyMatrix4(mesh.matrixWorld);
+   if(names[n]==="HandR")palm.push(v[n]);
+ }
+ const ids=mesh.geometry.index.array,t=new Triangle(),p=new Vector3();
+ let min=Infinity;
+ for(let i=0;i<ids.length;i+=3){
+   const a=ids[i],b=ids[i+1],c=ids[i+2];
+   if(!v[a]||!v[b]||!v[c]||[a,b,c].some(j=>names[j]==="HandR"))continue;
+   t.set(v[a],v[b],v[c]);
+   for(const point of palm){
+     if(t.a.distanceToSquared(point)>.01)continue;
+     min=Math.min(min,t.closestPointToPoint(point,p).distanceTo(point));
+   }
+ }
+ return min;
+}
