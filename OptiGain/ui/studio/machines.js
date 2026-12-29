@@ -23,7 +23,7 @@ export function machineProps({ id, t, pos, part, block, stick }) {
   // Match the calibrated pads to the knee spacing of each shipped rig.
   const narrow = pos("ShinL").distanceTo(pos("ShinR")) < 0.2;
   const offset = curl ? (narrow ? -.0885 : -0.121) : narrow ? 0.099 : 0.089;
-  const h = narrow ? .001 : -0.02,
+  const h = narrow ? .001 : (curl ? -.023 : -.020),
     retainerY = narrow ? 0.718 : 0.702;
   const d = ankle.clone().sub(knee).normalize();
   // A fixed-radius lever about the knee. The contact normal reverses on

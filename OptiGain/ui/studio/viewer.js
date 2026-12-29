@@ -500,7 +500,7 @@ document.addEventListener("click", async (e) => {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       mixer?.setTime(time);
-      if(mixer)referenceVideo?.sync(time/duration);
+
       if(mixer){
         const phaseInCycle=(time%4)/4, end=mixer.reversal();
         const stop=clip.value==="holdpull"?1.28:clip.value==="pausesquat"?1.38:1;
@@ -530,6 +530,17 @@ document.addEventListener("click", async (e) => {
       camera.lookAt(target);
       refresh();
       renderer.render(world, camera);
+      if(mixer)referenceVideo?.sync(time/duration,mixer.reversal(),[avatar.value,clip.value,effort.value,yaw,pitch,zoom,get("detail").value].join("|"),keys=>{
+        const points=[];
+        for(const key of keys){
+          const bone=model.getObjectByName(key);
+          if(!bone)return null;
+          const v=bone.getWorldPosition(new T.Vector3()).project(camera);
+          if(Math.max(Math.abs(v.x),Math.abs(v.y),Math.abs(v.z))>1)return null;
+          points.push([(1+v.x)*w/2,(1-v.y)*h/2]);
+        }
+        return points;
+      });
     }
     function loop(now) {
       if (!box.open) return;
@@ -562,7 +573,10 @@ document.addEventListener("click", async (e) => {
       playing = false;
       play.textContent = "Reproducir";
     };
-    referenceVideo=comparison(get("compare-video"),pause);
+    referenceVideo=comparison(get("compare-video"),pause,f=>{
+      if(!mixer)return;
+      pause();time=f*duration;phase.value=String(Math.round(f*1000));dirty=true;
+    });
     // Share geometry and texture uploads across all movements of one athlete.
     function instance(source) {
       const scene = source.scene.clone(true),

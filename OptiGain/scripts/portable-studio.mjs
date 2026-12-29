@@ -12,7 +12,7 @@ const studio=name=>read("ui/studio/"+name);
 const ts=f=>stripTypeScriptTypes(read("ui/"+f+".ts"));
 const decl=(file,id)=>ts(file).match(new RegExp("export const "+id+"\\s*=\\s*\\{[\\s\\S]*?\\n\\};"))[0];
 const dict={};
-const modules=["three.core","three.module","GLTFLoader","BufferGeometryUtils","exercise","new-machine","machines","tissue","articulation","references","comparison","studies","viewer"];
+const modules=["three.core","three.module","GLTFLoader","BufferGeometryUtils","exercise","new-machine","machines","gripOffsets","tissue","articulation","references","comparison","studies","viewer"];
 for(const name of modules){
   const key=name+".js";
   let code=studio(key);

@@ -137,12 +137,37 @@ Abre **Comparar mi vídeo** y selecciona una grabación local compatible. Elige 
 
 Marca tres puntos visibles con la articulación en el centro. El seguimiento compara pequeñas regiones de imagen entre fotogramas próximos. Evita medir con la cámara oblicua, ropa sin textura u oclusiones. Si hay saltos, baja textura o ambigüedad se borran las marcas. El seguimiento puede desviarse incluso sin aviso. El ángulo es una proyección 2D. El visor no descarga vídeos de YouTube, no almacena la grabación y libera la referencia local al cerrarse.
 
+### Leer la comparación
+
+1. Abre el movimiento y selecciona una articulación y el lado del modelo. Gira el modelo para reproducir la vista de la cámara antes de marcar. Un cambio de vista borra las muestras comparativas.
+2. Selecciona el vídeo. Señala el inicio y fin. Si la subida y la bajada duran tiempos distintos, pausa en la transición y pulsa **Marcar cambio de dirección**. En ciclos alternos usa el ciclo completo y omite esta marca.
+3. Marca los puntos en el orden indicado. El centro es la articulación medida. El trazo lima sigue tus puntos y el celeste representa los huesos proyectados del avatar, a escala y alineados por el primer segmento.
+4. Revisa las marcas y confirma muestras al inicio, giro y final. Delta es el ángulo de vídeo menos el ángulo del modelo en grados. Un valor positivo indica un ángulo más abierto. El arco observado es la diferencia entre el máximo y el mínimo de las muestras confirmadas. No es una meta de movilidad.
+
+El visor omite la diferencia si el modelo está fuera del plano visible, si un segmento mide menos de 18 píxeles en la imagen de trabajo, si las proporciones relativas difieren más de un factor de dos o si detecta desfase. Son filtros de calidad de imagen. No certifican una técnica segura. Las muestras son temporales y se pierden al cerrar.
+
+### Auditoría de las manos
+
+Los ensayos por vértice y por cara miden cosas distintas. El segundo recorta triángulos contra piezas finitas. Detectó caras que cruzaban el eje aunque todos sus vértices exteriores pasaran el primer control. Se aplicaron desplazamientos limitados a 2 mm en el espacio de reposo exclusivamente al cerrar la mano. El ajuste conservador preserva la mano abierta y no resuelve todos los cruces.
+
+| Comparación de agarre cerrado | Antes | Con ajuste |
+|---|---:|---:|
+| Masculino izquierdo | 16 | 12 |
+| Masculino derecho | 40 | 21 |
+| Femenino izquierdo | 18 | 15 |
+| Femenino derecho | 38 | 3 |
+
+Son recuentos locales de triángulos en torno al agarre de 14 mm de radio dentro de una ventana axial de ±71 mm y radial de 50 mm. Se compara Grip original con la dominada al inicio. No se deben extrapolar a todos los movimientos. El modo estricto FACES=1 mantiene el fallo visible. La normal de iluminación ahora cambia con las formas correctivas. Se añadieron tríceps e isquiotibiales bilaterales y se ajustó el asiento del curl de piernas para evitar cruces con el nuevo volumen posterior.
+
 ## Repetir las pruebas
 
 Desde OptiGain con las dependencias instaladas y CHROME_PATH apuntando al navegador cuando sea necesario, usa los siguientes comandos. En PowerShell, define EFFORT con `$env:EFFORT="0"` y repite la prueba con 1 y 2.
 
 ```sh
 node scripts/tissue.test.mjs
+node scripts/grip-audit.mjs
+# Diagnóstico estricto con cruces conocidos. Termina con error hasta resolverlos.
+FACES=1 SAMPLES=3 node scripts/contact.test.mjs pullup bench legcurl
 node scripts/contact.test.mjs
 node --experimental-strip-types --test scripts/comparison.test.mjs scripts/coach-study.test.mjs
 node scripts/video-smoke.mjs OptiGain-Estudio.html prueba.webm

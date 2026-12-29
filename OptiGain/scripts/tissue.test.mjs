@@ -3,7 +3,7 @@ import {athlete} from "./studio-fixture.mjs";
 import {exercise} from "../ui/studio/exercise.js";
 for(const sex of "mf"){
  const spawn=await athlete(sex);
- for(const [id,part] of Object.entries({curl:"Biceps",singlecalf:"Calf",pullup:"Lat",bench:"Pec"})){
+ for(const [id,part] of Object.entries({curl:"Biceps",singlecalf:"Calf",pullup:"Lat",bench:"Pec",pushup:"Triceps",legcurl:"Hamstring"})){
   const a=spawn(),player=exercise(a,id,()=>1),m=a.scene.getObjectByName(sex==="m"?"Tripo_Man":"Tripo_Woman");
   for(const side of "LR"){
    const key=part+side,i=m.morphTargetDictionary[key],shape=m.geometry.morphAttributes.position[i];
@@ -17,6 +17,7 @@ for(const sex of "mf"){
        assert.doesNotMatch(m.skeleton.bones[skinIndex.getComponent(v,k)].name,/Hand|Index|Thumb|Ring|Little|Middle|Toe|Shoe/);
      count++;max=Math.max(max,d);
    }
+   assert.ok(m.geometry.morphAttributes.normal[i].array.some(n=>Math.abs(n)>.0001));
    const values=[];
    for(let j=0;j<=24;j++){
      player.setTime(player.duration*j/24);

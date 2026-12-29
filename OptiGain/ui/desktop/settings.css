@@ -609,3 +609,32 @@ dialog:has(#revision) {
  #studio #quick-view button{color:var(--txt);flex:1 1 0}
  #studio #viewport{height:clamp(265px,40dvh,435px)}
 }
+
+/* Comparison mode keeps both views in the same scroll window. */
+#studio #compare-video{min-width:0}
+#studio #compare-video summary{padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+#studio #compare-video[open] summary{color:var(--lime)}
+#studio #compare-video select{flex:1;max-width:100%;min-width:0}
+#studio #compare-video p{font-size:14px}
+#studio #compare-video [data-result]{padding:10px;background:var(--card);border-radius:10px}
+#studio #compare-video [data-result]:empty{display:none}
+#studio #compare-video output,#studio #compare-video [data-log]{font-size:14px}
+#studio #compare-video canvas{border-radius:12px}
+#studio #compare-video [data-save]{background:var(--lime);color:#15181c}
+#studio #compare-video button{font-size:14px;padding:8px 10px;min-height:40px}
+#studio #compare-video [data-save]:disabled{opacity:.5}
+#studio #compare-video .studio-line{margin:8px 0}
+#studio #compare-video [data-order]{padding:6px 0}
+#studio #compare-video input[type=file]{width:100%;margin-block:5px}
+#studio #rehearsal:has(#compare-video[open])>:not(#compare-video){display:none}
+#studio #rehearsal:has(#compare-video[open]){padding:12px}
+@media(min-width:821px){
+ #studio .study-grid:has(#compare-video[open]){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+ #studio:has(#compare-video[open]) .demo-panel{position:sticky;top:0}
+ #studio #rehearsal:has(#compare-video[open]){max-height:73dvh;overflow:auto}
+}
+#studio #compare-video:has(canvas:not([hidden])) canvas{margin-inline:auto}
+#studio #compare-video .local-clip{display:block;position:relative;text-align:center;padding:8px;border-radius:10px;background:var(--card);cursor:pointer;overflow:hidden;margin:6px 0}
+#studio #compare-video .local-clip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+#studio #compare-video .local-clip:focus-within{outline:2px solid var(--lime)}
+#studio #compare-video [data-result]:not(:empty){border-left:3px solid #58e6ff;font-size:14px}

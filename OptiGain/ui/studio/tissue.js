@@ -1,10 +1,11 @@
+import {gripOffsets} from "./gripOffsets.js";
 import { BufferAttribute, MathUtils, Vector3 } from "./three.module.js";
 
 // Bind-space displacements in metres. Keep bone transforms, hand targets and
 // segment lengths independent of the cosmetic pose correctives.
 export function prepareTissue(mesh) {
   const g = mesh.geometry, {position:p,skinIndex,skinWeight}=g.attributes;
-  const names=["Breath","BenchSupport","DeltoidL","DeltoidR","QuadL","QuadR","BicepsL","BicepsR","CalfL","CalfR","LatL","LatR","PecL","PecR"];
+  const names=["Breath","BenchSupport","DeltoidL","DeltoidR","QuadL","QuadR","BicepsL","BicepsR","CalfL","CalfR","LatL","LatR","PecL","PecR","TricepsL","TricepsR","HamstringL","HamstringR","GripFitL","GripFitR"];
   const start=g.userData.tissueStart ?? g.morphAttributes.position.length;
   names.forEach((name,i)=>{
     mesh.morphTargetDictionary[name]=start+i;
@@ -19,6 +20,13 @@ export function prepareTissue(mesh) {
     if(g.morphAttributes.normal)g.morphAttributes.normal.push(new BufferAttribute(new Float32Array(p.count*3),3));
     return attr;
   });
+  for(const [side,offsets] of Object.entries(gripOffsets[mesh.name])){
+    const map=maps[side==="L"?18:19];
+    for(let i=0;i<offsets.length;i+=4){
+      const [k,x,y,z]=offsets.slice(i,i+4);
+      map.setXYZ(k,x/1e6,y/1e6,z/1e6);
+    }
+  }
   const smooth=MathUtils.smoothstep;
   // Derive the profile in each skin's rest frame. One model binds in an
   // A-pose, the other in a T-pose. World height is not a muscle coordinate.
@@ -29,7 +37,7 @@ export function prepareTissue(mesh) {
       const origin=joint(start+side), axis=joint(end+side).sub(origin);
       return {origin,axis,inv:1/axis.lengthSq()};
     }
-    return {arm:span("UpperArm","Forearm"),calf:span("Shin","Shoe"),width:joint("UpperArm"+side).x};
+    return {arm:span("UpperArm","Forearm"),calf:span("Shin","Shoe"),thigh:span("Thigh","Shin"),width:joint("UpperArm"+side).x};
   });
   const radial=new Vector3();
   function belly(n,map,span,weight,front,amplitude){
@@ -60,6 +68,8 @@ export function prepareTissue(mesh) {
     const zone=zones[side];
     belly(n,maps[6+side],zone.arm,arm,1,.005);
     belly(n,maps[8+side],zone.calf,calf,-1,.004);
+    belly(n,maps[14+side],zone.arm,arm,-1,.003);
+    belly(n,maps[16+side],zone.thigh,leg,-1,.003);
     const lateral=Math.abs(x/zone.width), shell=rib*smooth(y,.99,1.13)*(1-smooth(y,1.22,1.315));
     const lat=shell*smooth(lateral,.27,.75)*(1-smooth(lateral,.95,1.3))*(1-smooth(z,-.055,.04));
     maps[10+side].setXYZ(n,.003*Math.sign(x)*lat,0,-.0015*lat);
@@ -74,13 +84,43 @@ export function prepareTissue(mesh) {
     const thigh=leg*smooth(y,.53,.65)*(1-smooth(y,.72,.86));
     maps[4+side].setZ(n,.004*thigh*smooth(z,-.035,.05));
   }
+  // Update lighting with each corrective. Accumulate area-weighted face
+  // normals in rest and displaced position, preserving authored split normals.
+  if(g.morphAttributes.normal){
+    const temp=new Float32Array(3*p.count),tri=g.index.array;
+    const a=new Vector3(),b=new Vector3(),c=new Vector3(),d=new Vector3();
+    function field(map){
+      temp.fill(0);
+      for(let t=0;t<tri.length;t+=3){
+        const i=tri[t],j=tri[t+1],k=tri[t+2];
+        a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,j);c.fromBufferAttribute(p,k);
+        if(map){a.add(d.fromBufferAttribute(map,i));b.add(d.fromBufferAttribute(map,j));c.add(d.fromBufferAttribute(map,k))}
+        b.sub(a).cross(c.sub(a));
+        for(let o=t;o<t+3;o++){
+          const x=3*tri[o];temp[x]+=b.x;temp[x+1]+=b.y;temp[x+2]+=b.z;
+        }
+      }
+    }
+    field(null);const base=temp.slice();
+    maps.forEach((map,index)=>{
+      field(map);const out=g.morphAttributes.normal[start+index];
+      for(let i=0;i<p.count;i++){
+        a.fromArray(base,3*i).normalize();b.fromArray(temp,3*i).normalize();
+        if(a.dot(b)<.6)continue;
+        b.sub(a);out.setXYZ(i,b.x,b.y,b.z);
+      }
+    });
+  }
   g.userData.tissueStart=start;
 }
 
-export function poseTissue(mesh,side,bench,breath,arm,knee,elbow,plantar,pull,press){
+export function poseTissue(mesh,side,bench,breath,arm,knee,elbow,plantar,pull,press,grip,legCurl){
   const set=(key,v)=>mesh.morphTargetInfluences[mesh.morphTargetDictionary[key]]=v;
   const flex=MathUtils.smoothstep(elbow,.10,2.2);
   set("Biceps"+side,flex);
+  set("Triceps"+side,press?1-flex:0);
+  set("Hamstring"+side,MathUtils.smoothstep(legCurl,.12,1.5));
+  set("GripFit"+side,grip?1:0);
   set("Calf"+side,MathUtils.smoothstep(plantar,.01,.38));
   set("Lat"+side,pull?flex:0);
   set("Pec"+side,press?1-flex:0);

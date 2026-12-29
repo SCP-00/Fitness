@@ -881,7 +881,7 @@ export function exercise(asset, id, effort, fullRig=false) {
           upper.angleTo(Y.clone().negate().applyQuaternion(body)),id === "legcurl" ? 0 : thighAxis.angleTo(shinAxis),
           upper.angleTo(fore),forefoot && !(singleCalf && i<0) ? foot : 0,
           has("pullup chinup neutral assisted pulldown row rowpair machinerow inverted bandrow parkrow"),
-          has("press chest bench pushup closepush knee wall parkpress"));
+          has("press chest bench pushup closepush knee wall parkpress"),grip,id==="legcurl"?thighAxis.angleTo(shinAxis):0);
         mesh.morphTargetInfluences[mesh.morphTargetDictionary["Contact"+s]] = grip ? 1 : 0;
       }
       b[l].scale.setScalar(1);
@@ -990,7 +990,7 @@ export function exercise(asset, id, effort, fullRig=false) {
     else if (seat || id === "bench") {
       block(
         "seat",
-        id === "bench" ? V(0, 0.365, -0.30) : V(0, (female ? .446 : .424) - (has("parklegs legpress") ? .007 : 0), -.155),
+        id === "bench" ? V(0, 0.364, -0.30) : V(0, (female ? .446 : .424) - (has("parklegs legpress") ? .007 : 0), -.155),
         id === "bench" ? [0.31, 0.09, 1.0] : [.39, .07, .368],
       );
       block("base", V(0, 0.2, -0.15), [0.21, 0.4, 0.19]);

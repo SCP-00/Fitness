@@ -14,3 +14,18 @@ test("track translated texture and reject missing evidence",()=>{
  assert.equal(follow(frame,blank,64,64,[30,30]),null);
  assert.equal(follow(frame,frame,64,64,[0,0]),null);
 });
+import {compareAngles,phaseAt} from "../ui/studio/comparison.js";
+test("joint angle is invariant to scale and translation, not camera perspective",()=>{
+ const sample=[[0,40],[0,0],[40,0]];
+ const result=compareAngles(sample,[[30,90],[30,30],[90,30]]);
+ assert.equal(result.diff,0);
+ assert.equal(compareAngles(sample,[[0,4],[0,0],[40,0]]),null);
+ assert.equal(compareAngles(sample,null),null);
+ assert.equal(compareAngles(sample,[[0,-30],[0,0],[0,30]]).diff,-90);
+});
+test("bidirectional time mapping anchors the reversal",()=>{
+ for(const v of [0,.01,.3,.5,.75,.99,1]){
+   const u=phaseAt(v,.3,.56);
+   assert.ok(Math.abs(phaseAt(u,.56,.3)-v)<1e-8);
+ }
+});

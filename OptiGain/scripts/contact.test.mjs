@@ -1,3 +1,4 @@
+import {skinCrosses} from "./faces.mjs";
 // Sample the rendered skin (morphs + skinning) against finite cylinders and
 // oriented boxes. Millimetres. This is not continuous triangle collision.
 import assert from 'node:assert/strict';
@@ -45,6 +46,10 @@ for(const sex of 'mf'){
       depth=Math.max(depth,1000*d);
     }
     const key=o.name;
+    if(process.env.FACES==="1"&&key!=="Prop_mat"){
+      const tri=skinCrosses(vertices,m.geometry.index.array,min,max,inv,b,o.scale.y,.0002,v);
+      if(tri>=0)failures.push([sex,id,key,"face",tri,j]);
+    }
     worst[key]=Math.max(worst[key]||0,depth);
    }
   }

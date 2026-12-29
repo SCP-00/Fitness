@@ -84,3 +84,9 @@ Este borrador no se ha enviado. Para las consultas iniciales, basta describir el
 En navegadores compatibles con la selección de archivos mediante identificador, el formulario de Salud ofrece **Vigilar un archivo de Salud**. Solo observa el archivo elegido mientras el diálogo permanece abierto. Comprueba su nombre, tamaño y fecha de modificación cada 30 segundos con la ventana visible y al recuperar el foco. Si el archivo cambia, regenera la vista previa. Al cerrar el diálogo se detiene la vigilancia. Si el proveedor sustituye el archivo con otro identificador, puede ser necesario seleccionarlo de nuevo.
 
 El usuario sigue generando o recibiendo el ZIP o XML por separado y confirma cada incorporación al diario. Esto no lee sensores del reloj ni establece una conexión permanente con HealthKit o Health Connect. Si el selector avanzado no está disponible, usa la importación manual. La prueba con un identificador simulado se ejecuta tras compilar con `node scripts/watch-health.test.mjs`.
+
+## Pulso en directo
+
+En Entrenar, pulsa **Conectar pulsómetro** y elige un dispositivo que anuncie el servicio Bluetooth Heart Rate. Lee las notificaciones de Heart Rate Measurement, interpreta el formato de 8 o 16 bits y descarta la medición cuando el sensor informa de contacto insuficiente. Tras diez segundos sin datos, deja de presentar la última cifra como actual. Al salir de la vista o desconectar se elimina la suscripción. El pulso en entrenamiento no se guarda como pulso en reposo ni modifica la dosis.
+
+La disponibilidad depende de [Web Bluetooth](https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API) y de la transmisión del sensor. Un reloj que escribe en Salud no necesariamente transmite este servicio. Si la función no aparece, usa la importación de archivos. No se ha verificado con hardware físico ni en WebView2. Las pruebas locales usan paquetes de ejemplo y un sensor simulado.

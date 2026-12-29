@@ -23,3 +23,18 @@ test("low first set, equipment and recent history",()=>{
   setup("singlecalf");state.gear.home.single=[];assert.equal(decide("singlecalf"),undefined);
   setup("pullup");state.history[1].location="gym";assert.equal(decide("pullup"),undefined);
 });
+import {adaptCalves} from "../ui/desktop/coachStudy.ts";
+test("engine replan uses an independent bodyweight prescription and respects overrides",async()=>{
+ setup("dbcalf",5000);state.goal="muscle";
+ const slot={id:"dbcalf",group:"calves",gear:"dumbbells",sets:2,low:5,high:10,grams:5000,reason:"limit",options:[5000],alternatives:[{id:"singlecalf"}]};
+ const plan={slots:[slot]},trial={slots:[{id:"singlecalf",group:"calves",gear:"body",grams:0,sets:2}]};
+ const choose=(preferred={},p=trial)=>adaptCalves(plan,state,"home","ready",[],preferred,async()=>p,now);
+ assert.equal((await choose()).slots[0].coachSwitch,"dbcalf");
+ assert.equal((await choose({},{slots:[{...trial.slots[0],grams:null,options:[0]}]})).slots[0].coachSwitch,"dbcalf");
+ assert.equal(await choose({calves:"dbcalf"}),plan);
+ assert.equal(await choose({},{slots:[{...trial.slots[0],grams:5000}]}),plan);
+ assert.equal(await choose({},{slots:[{...trial.slots[0],sets:3}]}),plan);
+ assert.equal(plan.slots[0].grams,5000);
+ state.history[1].at=state.history[0].at;
+ assert.equal(await choose(),plan);
+});

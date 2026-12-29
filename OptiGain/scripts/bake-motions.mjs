@@ -63,7 +63,8 @@ for(const sex of "mf"){
   prim.attributes.WEIGHTS_0=accessor(attrs.skinWeight.array,"VEC4");
   const shapes=body.geometry.morphAttributes.position;
   for(let i=prim.targets.length;i<shapes.length;i++){
-    prim.targets.push({POSITION:accessor(shapes[i].array,"VEC3",true)});
+    const normal=body.geometry.morphAttributes.normal?.[i];
+    prim.targets.push({POSITION:accessor(shapes[i].array,"VEC3",true),...(normal?.array.some(x=>x!==0)?{NORMAL:accessor(normal.array,"VEC3")}:{})});
   }
   mesh.extras.targetNames=Object.keys(body.morphTargetDictionary);
   mesh.weights=shapes.map(()=>0);

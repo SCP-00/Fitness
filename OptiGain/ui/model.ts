@@ -1,3 +1,4 @@
+import {adaptCalves} from "./desktop/coachStudy.js";
 import type { Agenda, Workout } from "./desktop/schedule.js";
 export const places: Record<string, string> = {
   home: "Casa",
@@ -248,6 +249,7 @@ export const fmt = (n: number) =>
 export type Gear = Record<string, number[]>;
 export type Kit = { handle: number; capacity: number; stock: number[] };
 export type Slot = {
+  coachSwitch?:"dbcalf";
   dose?:{action:"add"|"keep"|"retain"|"deload"|"light"|"resume";why:string;base:number;weekly:number;cap:number;comparison?:[number,number,number]|null;
     samples:{days:number;reps:number;sets:number;reserve:number[];load:number}[]};
   recovery?: {
@@ -556,7 +558,12 @@ export function computePlan(preferred: Record<string, string>, workout?: Workout
         ),
       })),
   };
-  return requestEngine<Plan>(input);
+  const snapshot=db;
+  return requestEngine<Plan>(input).then(plan=>{
+    if(ahead||db!==snapshot)return plan;
+    return adaptCalves(plan,snapshot,location,input.energy,input.blocked,preferred,
+      ()=>requestEngine<Plan>({...input,preferred:{...preferred,calves:"singlecalf"}}));
+  });
 }
 export async function substitute(group: string, id: string) {
   const live = db.live;

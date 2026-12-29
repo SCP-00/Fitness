@@ -30,23 +30,126 @@ export function angle([a,b,c]){
   if(Math.min(Math.hypot(u,v),Math.hypot(x,y))<6)return null;
   return Math.atan2(Math.abs(u*y-v*x),u*x+v*y)*180/Math.PI;
 }
-export function comparison(host,pause){
+export const joints={
+ elbow:["UpperArm","Forearm","Hand"],
+ knee:["Thigh","Shin","Shoe"],
+ hip:["UpperArm","Thigh","Shin"],
+ ankle:["Shin","Shoe","Toe"],
+ shoulder:["Thigh","UpperArm","Forearm"]
+};
+// Use the same camera as the viewer, not the unprojected 3D joint angle.
+export function compareAngles(user,rig){
+  if(user.length!==3||!rig||rig.length!==3)return null;
+  const lengths=p=>[0,2].map(i=>Math.hypot(p[i][0]-p[1][0],p[i][1]-p[1][1]));
+  const [a,b]=lengths(user),[c,d]=lengths(rig);
+  if(![a,b,c,d].every(Number.isFinite)||Math.min(a,b,c,d)<18)return null;
+  const measured=angle(user),reference=angle(rig);
+  return {measured,reference,diff:measured-reference,ratio:(a/b)/(c/d)};
+}
+export function phaseAt(value,turn,modelTurn){
+  if(!(turn>0&&turn<1))return value;
+  return value<=turn?value*modelTurn/turn:modelTurn+(value-turn)*(1-modelTurn)/(1-turn);
+}
+export function comparison(host,pause,move){
+
   host.innerHTML=`<summary>Comparar mi vídeo</summary>
-  <p>Elige un vídeo local. Marca el inicio y el final de una repetición. Usa el control de posición 3D para revisar ambas imágenes.</p>
-  <input aria-label="Vídeo local" type="file" accept="video/*" style="max-width:100%">
+  <p data-help>Elige un vídeo local. Marca el inicio y el final de una repetición. Usa el control de posición 3D para revisar ambas imágenes.</p>
+  <div class="studio-line"><select aria-label="Articulación">
+    <option value="elbow">Codo</option><option value="knee">Rodilla</option><option value="hip">Cadera</option>
+    <option value="ankle">Tobillo</option><option value="shoulder">Hombro</option></select>
+    <select aria-label="Lado del modelo"><option value="R">Derecho</option><option value="L">Izquierdo</option></select></div>
+  <p data-order></p>
+  <label class="local-clip"><span>Elegir vídeo local</span><input aria-label="Vídeo local" type="file" accept="video/*"></label>
   <video muted playsinline preload="auto" hidden></video>
   <div hidden><canvas style="width:100%;max-height:none;display:block;cursor:crosshair" aria-label="Marca tres puntos"></canvas>
   <input type="range" style="width:100%" min="0" step=".001" value="0" aria-label="Tiempo del vídeo">
   <div class="studio-line"><button type="button">Inicio aquí</button><button type="button">Fin aquí</button><button type="button">Borrar puntos</button></div>
-  <small>Marca tres puntos en orden, por ejemplo hombro, codo y muñeca. El ángulo plano depende de la cámara. Comprueba las marcas al avanzar.</small>
+  <button type="button" data-turn>Marcar cambio de dirección</button>
+  <small>Iguala la perspectiva girando el modelo. Marca tres puntos sobre el vídeo y revisa su posición. El contorno celeste representa al modelo a escala, alineado con el primer segmento.</small>
+  <div data-result style="margin:10px 0;line-height:1.5;font-variant-numeric:tabular-nums"></div>
+  <button type="button" data-save disabled>Confirmar muestra</button>
+  <div data-log style="margin-block:8px"></div>
+  <button type="button" data-clear hidden>Vaciar comparación</button>
   </div><output style="display:block" aria-live="polite"></output><button type="button" hidden>Quitar vídeo</button>`;
-  const [file,slider]=host.querySelectorAll("input"),[start,end,clear,remove]=host.querySelectorAll("button");
+  host.addEventListener("toggle",()=>{
+    if(host.open){host.closest("dialog").scrollTop=0;if(hi)align()}
+  });
+  const [file,slider]=host.querySelectorAll("input"),[start,end,clear]=host.querySelectorAll("button"),remove=host.lastElementChild;
+  const fileLabel=host.querySelector(".local-clip span");
   const video=host.querySelector("video"),canvas=host.querySelector("canvas"),status=host.querySelector("output");
   const ctx=canvas.getContext("2d",{willReadFrequently:true});
   let url,lo=0,hi=0,points=[],previous,stamp=0,requested=null,manual=false;
+  const [joint,side]=host.querySelectorAll("select");
+  const part=key=>host.querySelector("[data-"+key+"]");
+  const names={elbow:"hombro → codo → muñeca",knee:"cadera → rodilla → tobillo",hip:"hombro → cadera → rodilla",ankle:"rodilla → tobillo → base de los dedos",shoulder:"cadera → hombro → codo"};
+  slider.before(part("result"));
+  let rig=null,turn=null,modelTurn=.5,modelF=0,identity="",result=null,log=[],tracked=false;
+  function history(){
+    part("clear").hidden=!log.length;
+    const out=part("log");out.replaceChildren();
+    if(!log.length)return;
+    const span=k=>Math.round(Math.max(...log.map(x=>x[k]))-Math.min(...log.map(x=>x[k])));
+    const title=document.createElement("strong");
+    title.textContent=log.length>=3?"Arco observado · tú "+span("measured")+"° · modelo "+span("reference")+"°":"Muestras revisadas";
+    out.append(title);
+    for(const row of log){
+      const line=document.createElement("div");
+      line.textContent=Math.round(row.f*100)+" % · "+Math.round(row.measured)+"° / "+Math.round(row.reference)+"° · Δ "+signed(row.diff);
+      out.append(line);
+    }
+  }
+  const signed=x=>(Math.round(x)>0?"+":"")+Math.round(x)+"°";
+  function invalidate(){
+    result=null;part("save").disabled=true;part("result").textContent="";
+  }
+  function empty(){
+    points=[];tracked=false;log=[];invalidate();history();
+    part("order").textContent="En tu vídeo · "+names[joint.value]+". Usa el mismo lado del cuerpo.";
+  }
+  function align(){
+    const f=(stamp-lo)/(hi-lo);
+    if(f>=0&&f<=1){manual=false;move(phaseAt(f,turn===null?null:(turn-lo)/(hi-lo),modelTurn))}
+    else {manual=true;invalidate()}
+  }
+  function evaluate(){
+    invalidate();
+    if(points.length!==3)return;
+    const label=part("result");
+    const f=phaseAt(modelF,modelTurn,turn===null?modelTurn:(turn-lo)/(hi-lo));
+    if(manual||video.seeking||Math.abs(stamp-(lo+f*(hi-lo)))>.055){
+      label.textContent="Sin sincronizar. Pausa y ajusta el deslizador 3D.";return;
+    }
+    const metric=compareAngles(points,rig);
+    if(!metric){label.textContent="Puntos demasiado juntos o modelo fuera de plano. Ajusta la vista.";return}
+    if(metric.ratio<.5||metric.ratio>2){
+      label.textContent="Las proporciones proyectadas difieren mucho. Revisa la cámara y las marcas.";return;
+    }
+    const bearing=p=>Math.atan2(p[0][1]-p[1][1],p[0][0]-p[1][0]);
+    const rotation=bearing(points)-bearing(rig);
+    const scale=Math.hypot(points[0][0]-points[1][0],points[0][1]-points[1][1])/Math.hypot(rig[0][0]-rig[1][0],rig[0][1]-rig[1][1]);
+    ctx.save();ctx.translate(...points[1]);ctx.rotate(rotation);ctx.beginPath();
+    for(const [x,y] of rig)ctx.lineTo((x-rig[1][0])*scale,(y-rig[1][1])*scale);
+    ctx.setLineDash([6,4]);ctx.strokeStyle="#58e6ff";ctx.lineWidth=3;ctx.stroke();ctx.restore();
+    result={...metric,f:modelF};
+    label.textContent="Tú "+Math.round(metric.measured)+"° · Modelo "+Math.round(metric.reference)+"° · Δ "+signed(metric.diff)+" · "+
+      (tracked?"Seguimiento estimado. Verifica los puntos.":"Marcas manuales.")+" Diferencia en 2D, sin calificación técnica.";
+    part("save").disabled=false;
+  }
+  part("save").onclick=()=>{
+    if(!result||video.seeking)return;
+    log=log.filter(x=>Math.abs(x.f-result.f)>.005);log.push(result);
+    log.sort((a,b)=>a.f-b.f);history();
+  };
+  part("clear").onclick=()=>{log=[];history()};
+  joint.onchange=side.onchange=()=>{pause();empty();if(previous)draw();if(hi)align()};
+  part("turn").onclick=()=>{
+    if(stamp<=lo+.05||stamp>=hi-.05){status.textContent="El cambio debe estar entre inicio y fin.";return}
+    turn=stamp;log=[];history();align();draw();
+  };
+  empty();
   function reset(){
     if(url)URL.revokeObjectURL(url);
-    url=null;video.removeAttribute("src");video.load();file.value="";
+    fileLabel.textContent="Elegir vídeo local";part("help").hidden=false;turn=null;empty();url=null;video.removeAttribute("src");video.load();file.value="";
     points=[];previous=null;requested=null;lo=hi=0;manual=false;
     canvas.parentNode.hidden=remove.hidden=true;status.textContent="";
     ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -61,15 +164,16 @@ export function comparison(host,pause){
     if(points.length&&previous&&stamp!==video.currentTime){
       const moved=points.map(p=>follow(previous,gray,w,h,p));
       if(Math.abs(video.currentTime-stamp)>.16||moved.includes(null)){points=[];lost=true}
-      else points=moved;
+      else {points=moved;tracked=true;}
     }
     stamp=video.currentTime;previous=gray;slider.value=String(stamp);
     ctx.strokeStyle="#caff52";ctx.lineWidth=2;ctx.beginPath();
     for(const [x,y] of points)ctx.lineTo(x,y);
     ctx.stroke();
     for(const [x,y] of points){ctx.beginPath();ctx.arc(x,y,5,0,2*Math.PI);ctx.fillStyle="#caff52";ctx.fill();ctx.strokeStyle="#172420";ctx.stroke()}
+    evaluate();
     const a=points.length===3?angle(points):null;
-    status.textContent=stamp.toFixed(2)+" s · "+lo.toFixed(2)+" – "+hi.toFixed(2)+" s · "+
+    status.textContent=stamp.toFixed(2)+" s · "+(turn===null?"":"Giro "+turn.toFixed(2)+" s · ")+lo.toFixed(2)+" – "+hi.toFixed(2)+" s · "+
       (lost?"Seguimiento incierto. Marca de nuevo.":a===null?points.length+"/3 puntos":Math.round(a)+"° en 2D");
   }
   function seek(t){
@@ -80,14 +184,17 @@ export function comparison(host,pause){
   video.onseeked=()=>{
     if(!url)return;
     draw();
-    if(requested!==null)seek(requested);
+    if(requested!==null)seek(requested);else if(manual)align();
   };
   video.onloadeddata=()=>{
     if(!url||!isFinite(video.duration)||video.duration<=0)return;
+    fileLabel.textContent="Cambiar vídeo";part("help").hidden=true;
     hi=video.duration;slider.max=String(hi);
     const scale=480/Math.max(video.videoWidth,video.videoHeight);
+    canvas.style.width="min(100%, "+(48*video.videoWidth/video.videoHeight)+"dvh)";
     canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
-    canvas.parentNode.hidden=false;draw();
+    canvas.parentNode.hidden=false;draw();align();
+    host.parentElement.scrollTop=0;
   };
   video.onerror=()=>{if(url)status.textContent="Formato no compatible. Prueba otro vídeo."};
   file.onchange=()=>{
@@ -95,16 +202,26 @@ export function comparison(host,pause){
     pause();reset();manual=true;remove.hidden=false;
     url=URL.createObjectURL(f);video.src=url;video.load();
   };
-  slider.oninput=()=>{pause();manual=true;seek(+slider.value)};
-  start.onclick=()=>{if(stamp+.2<=hi){lo=stamp;draw()}else status.textContent="Marca primero un final posterior."};
-  end.onclick=()=>{if(stamp>=lo+.2){hi=stamp;draw()}else status.textContent="Elige un intervalo de al menos 0,2 s."};
+  slider.oninput=()=>{pause();manual=true;invalidate();seek(+slider.value);if(!video.seeking)align()};
+  start.onclick=()=>{if(stamp+.2<=hi){lo=stamp;turn=null;empty();align();draw()}else status.textContent="Marca primero un final posterior."};
+  end.onclick=()=>{if(stamp>=lo+.2){hi=stamp;turn=null;empty();align();draw()}else status.textContent="Elige un intervalo de al menos 0,2 s."};
   clear.onclick=()=>{points=[];draw()};
   remove.onclick=reset;
   canvas.onclick=e=>{
     if(video.seeking)return;
     pause();const b=canvas.getBoundingClientRect();
-    if(points.length===3)points=[];
+    if(points.length===3)points=[];if(!points.length)tracked=false;
     points.push([(e.clientX-b.left)*canvas.width/b.width,(e.clientY-b.top)*canvas.height/b.height]);draw();
   };
-  return {reset, sync:f=>{if(url&&hi&&!manual&&host.open)seek(lo+(hi-lo)*f)},link:()=>{manual=false}};
+  return {reset,link:()=>{manual=false},sync(f,pivot,key,project){
+    modelF=f;modelTurn=pivot;
+    if(key!==identity){
+      if(identity){empty()}
+      identity=key;
+    }
+    if(!url||!hi||!host.open)return;
+    rig=project(joints[joint.value].map(k=>k+side.value));
+    if(!manual)seek(lo+(hi-lo)*phaseAt(f,pivot,turn===null?pivot:(turn-lo)/(hi-lo)));
+    if(video.seeking)invalidate();else if(previous)draw();
+  }};
 }

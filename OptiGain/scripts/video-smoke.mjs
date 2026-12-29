@@ -18,6 +18,11 @@ try{
  const canvas=p.locator('#compare-video canvas');
  for(let [x,y] of [[10,10],[10,45],[45,45]])await canvas.click({position:{x,y}});
  assert.match(await p.innerText('#compare-video output'),/90°/);
+ console.log(await p.innerText("[data-result]"));
+ await p.click("[data-save]",{timeout:2000});
+ assert.match(await p.innerText("[data-log]"),/50 %/);
+ await p.selectOption("#compare-video select:first-of-type","knee");
+ assert.equal(await p.innerText("[data-log]"),"");
  await p.click('#compare-video > button:last-child');
  assert.equal(await canvas.isVisible(),false);
  assert.deepEqual(errors,[]);
