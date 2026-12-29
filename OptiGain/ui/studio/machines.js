@@ -53,7 +53,7 @@ export function machineProps({ id, t, pos, part, block, stick }) {
   }
   for (const i of [-1, 1]) {
     const handle = V(0.267 * i, 0.663, -0.083);
-    stick("grip" + i, handle, X, 0.164, 0.014, pad).name = "MachineGrip" + i;
+    stick("grip" + i, handle, X, 0.154, 0.014, pad).name = "MachineGrip" + i;
     stick("tip" + i, side(handle, 0.195 * i), X, 0.008, 0.016, trim);
     part(
       "support" + i,

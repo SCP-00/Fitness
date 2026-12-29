@@ -1,128 +1,88 @@
-// Derive sparse, bind-space correctives for the two source GLBs. Closed grip
-// only. Project each crossing face onto a common tangent half-space, choosing
-// the plane which requires the smallest displacement of the three corners.
 import { athlete } from "./studio-fixture.mjs";
 import * as T from "../ui/studio/three.module.js";
-import { writeFileSync } from "node:fs";
-const result = {};
-for (const sex of "mf") {
-  const a = (await athlete(sex))(),
-    s = a.scene,
-    m = s.getObjectByName(sex === "m" ? "Tripo_Man" : "Tripo_Woman");
-  const mix = new T.AnimationMixer(s);
-  mix.clipAction(a.animations.find((c) => c.name === "Grip")).play();
-  mix.setTime(2);
-  for (const side of "LR") s.getObjectByName("Load" + side).scale.setScalar(1);
-  s.updateMatrixWorld(true);
-  m.skeleton.update();
-  const { position, skinIndex, skinWeight } = m.geometry.attributes,
-    idx = m.geometry.index.array;
-  result[m.name] = {};
-  for (const side of "LR") {
-    const frame = s
-      .getObjectByName("Load" + side)
-      .matrixWorld.clone()
-      .invert()
-      .multiply(m.matrixWorld);
-    const points = [],
-      weld = new Map(),
-      v = new T.Vector3(),
-      faces = [],
-      origin = new T.Vector3();
-    for (let i = 0; i < position.count; i++) {
-      const p = m.getVertexPosition(i, v).applyMatrix4(frame);
-      if (Math.abs(p.y) > 0.077 || Math.hypot(p.x, p.z) > 0.09) continue;
-      const key = p
-        .toArray()
-        .map((x) => Math.round(x * 1e5))
-        .join();
-      if (!weld.has(key))
-        weld.set(key, { initial: p.clone().setY(0), p: p.clone().setY(0) });
-      points[i] = weld.get(key);
-    }
-    for (let i = 0; i < idx.length; i += 3) {
-      const face = [points[idx[i]], points[idx[i + 1]], points[idx[i + 2]]];
-      if (face.every(Boolean)) faces.push(face.map((x) => x.p));
-    }
-    const dirs = Array.from(
-      { length: 180 },
-      (_, j) =>
-        new T.Vector3(
-          Math.cos((j * Math.PI) / 90),
-          0,
-          Math.sin((j * Math.PI) / 90),
-        ),
-    );
-    const r = 0.0141;
-    // A face spanning the shaft needs new topology or different finger posing.
-    // Do not sacrifice the silhouette to drive every intersection to zero.
-    const limits = new Map([...weld.values()].map((o) => [o.p, o.initial]));
-    for (let iter = 0; iter < 6; iter++) {
-      let count = 0;
-      for (const f of faces) {
-        if (
-          new T.Triangle(...f).closestPointToPoint(origin, v).length() >=
-          r - 1e-6
-        )
-          continue;
-        count++;
-        let best = Infinity,
-          axis;
-        for (const dir of dirs) {
-          const score = f.reduce(
-            (n, q) => n + Math.max(0, r - q.dot(dir)) ** 2,
-            0,
-          );
-          if (score < best) {
-            best = score;
-            axis = dir;
+import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+const output = fs.mkdtempSync(join(tmpdir(), "optigain-fit-"));
+try {
+  for (const bare of [false, true])
+    for (const sex of "mf") {
+      const a = (await athlete(sex))(),
+        s = a.scene,
+        m = s.getObjectByName(sex === "m" ? "Tripo_Man" : "Tripo_Woman");
+      const mix = new T.AnimationMixer(s);
+      mix.clipAction(a.animations.find((c) => c.name === "Grip")).play();
+      mix.setTime(2);
+      if (bare) m.morphTargetInfluences.fill(0);
+      for (const side of "LR")
+        s.getObjectByName("Load" + side).scale.setScalar(1);
+      s.updateMatrixWorld(true);
+      m.skeleton.update();
+      const { position, skinIndex, skinWeight } = m.geometry.attributes,
+        idx = m.geometry.index.array;
+      for (const side of "LR") {
+        const frame = s
+          .getObjectByName("Load" + side)
+          .matrixWorld.clone()
+          .invert()
+          .multiply(m.matrixWorld);
+        const pts = {},
+          v = new T.Vector3(),
+          faces = [];
+        for (let i = 0; i < position.count; i++) {
+          const p = m.getVertexPosition(i, v).applyMatrix4(frame);
+          if (Math.abs(p.y) > 0.085 || Math.hypot(p.x, p.z) > 0.098) continue;
+          const sk = m.skeleton,
+            blend = new T.Matrix4().multiplyScalar(0);
+          let name = "",
+            bw = 0;
+          for (let k = 0; k < 4; k++) {
+            const w = skinWeight.getComponent(i, k);
+            if (!w) continue;
+            const b = skinIndex.getComponent(i, k);
+            if (w > bw) {
+              name = sk.bones[b].name;
+              bw = w;
+            }
+            const mat = new T.Matrix4().multiplyMatrices(
+              sk.bones[b].matrixWorld,
+              sk.boneInverses[b],
+            );
+            for (let j = 0; j < 16; j++)
+              blend.elements[j] += w * mat.elements[j];
           }
+          const mat = frame
+            .clone()
+            .multiply(m.bindMatrixInverse)
+            .multiply(blend)
+            .multiply(m.bindMatrix);
+          pts[i] = [
+            p.toArray(),
+            name,
+            new T.Matrix3().setFromMatrix4(mat).elements,
+            new T.Vector3().fromBufferAttribute(position, i).toArray(),
+          ];
         }
-        const candidates = f.map((q) =>
-          q.clone().addScaledVector(axis, Math.max(0, r - q.dot(axis))),
+        for (let i = 0; i < idx.length; i += 3) {
+          let f = [idx[i], idx[i + 1], idx[i + 2]];
+          if (f.every((n) => pts[n])) faces.push(f);
+        }
+        fs.writeFileSync(
+          join(output, (bare ? "rest-" : "") + sex + side + ".json"),
+          JSON.stringify([pts, faces]),
         );
-        if (
-          candidates.every((q, k) => q.distanceTo(limits.get(f[k])) < 0.0018)
-        ) {
-          f.forEach((q, k) => q.copy(candidates[k]));
-        }
       }
-      if (!count) break;
     }
-    const out = [];
-    let max = 0;
-    points.forEach(({ p, initial }, i) => {
-      const diff = p.clone().sub(initial);
-      if (diff.length() < 1e-7) return;
-      const sk = m.skeleton,
-        blend = new T.Matrix4().multiplyScalar(0);
-      for (let k = 0; k < 4; k++) {
-        const w = skinWeight.getComponent(i, k);
-        if (!w) continue;
-        const b = skinIndex.getComponent(i, k);
-        const mat = new T.Matrix4().multiplyMatrices(
-          sk.bones[b].matrixWorld,
-          sk.boneInverses[b],
-        );
-        for (let j = 0; j < 16; j++) blend.elements[j] += w * mat.elements[j];
-      }
-      const mat = frame
-        .clone()
-        .multiply(m.bindMatrixInverse)
-        .multiply(blend)
-        .multiply(m.bindMatrix);
-      diff.applyMatrix3(new T.Matrix3().setFromMatrix4(mat).invert());
-      diff.clampLength(0, 0.002);
-      max = Math.max(max, diff.length());
-      out.push(i, ...diff.toArray().map((x) => Math.round(x * 1e6)));
-    });
-    console.log(m.name, side, out.length / 4, max);
-    result[m.name][side] = out;
-  }
+
+  const solver = fileURLToPath(new URL("./fit-grip.py", import.meta.url));
+  const run = spawnSync(process.env.PYTHON || "python", [solver, output], {
+    stdio: "inherit",
+    env: { ...process.env, OPENBLAS_NUM_THREADS: "1" },
+  });
+  if (run.error || run.status !== 0)
+    throw run.error || Error("Grip fit failed");
+} finally {
+  fs.rmSync(output, { recursive: true, force: true });
 }
-writeFileSync(
-  "ui/studio/gripOffsets.js",
-  "// Generated by scripts/fit-grip.mjs. Index and XYZ in micrometres.\nexport const gripOffsets=" +
-    JSON.stringify(result) +
-    ";\n",
-);

@@ -20,11 +20,19 @@ export function prepareTissue(mesh) {
     if(g.morphAttributes.normal)g.morphAttributes.normal.push(new BufferAttribute(new Float32Array(p.count*3),3));
     return attr;
   });
+  // The source ContactR also contains left-hand deltas. Split the
+  // combined grip by anatomical side before applying either hand alone.
+  const contacts=["ContactL","ContactR"].map(key=>g.morphAttributes.position[mesh.morphTargetDictionary[key]]);
+  for(let n=0;n<p.count;n++){
+    const map=maps[p.getX(n)>0?18:19];
+    const [a,b]=contacts;
+    map.setXYZ(n,a.getX(n)+b.getX(n),a.getY(n)+b.getY(n),a.getZ(n)+b.getZ(n));
+  }
   for(const [side,offsets] of Object.entries(gripOffsets[mesh.name])){
     const map=maps[side==="L"?18:19];
     for(let i=0;i<offsets.length;i+=4){
       const [k,x,y,z]=offsets.slice(i,i+4);
-      map.setXYZ(k,x/1e6,y/1e6,z/1e6);
+      map.setXYZ(k,map.getX(k)+x/1e6,map.getY(k)+y/1e6,map.getZ(k)+z/1e6);
     }
   }
   const smooth=MathUtils.smoothstep;

@@ -146,30 +146,34 @@ Marca tres puntos visibles con la articulación en el centro. El seguimiento com
 
 El visor omite la diferencia si el modelo está fuera del plano visible, si un segmento mide menos de 18 píxeles en la imagen de trabajo, si las proporciones relativas difieren más de un factor de dos o si detecta desfase. Son filtros de calidad de imagen. No certifican una técnica segura. Las muestras son temporales y se pierden al cerrar.
 
+### Detección local opcional
+
+Sigue la [guía de Windows](../OptiGain/pose/LEEME.md) para generar una trayectoria con MediaPipe. El visor valida la huella SHA-256 del vídeo, su formato de imagen y las marcas de tiempo. Omite muestras con más de una persona detectada, puntos fuera de cuadro, visibilidad o presencia inferior a 0,70 y huecos superiores a 65 ms respecto al fotograma más próximo. La prueba automática del visor utiliza coordenadas sintéticas. Falta validar el detector con grabaciones reales en Windows.
+
 ### Auditoría de las manos
 
-Los ensayos por vértice y por cara miden cosas distintas. El segundo recorta triángulos contra piezas finitas. Detectó caras que cruzaban el eje aunque todos sus vértices exteriores pasaran el primer control. Se aplicaron desplazamientos limitados a 2 mm en el espacio de reposo exclusivamente al cerrar la mano. El ajuste conservador preserva la mano abierta y no resuelve todos los cruces.
+Las pruebas por cara recortan triángulos contra piezas finitas. El ajuste nuevo separa los correctivos de cada mano y recalcula la forma cerrada alrededor del eje conservando la malla abierta. Se puede regenerar desde OptiGain con Python, NumPy y SciPy mediante `node scripts/fit-grip.mjs`. El visor usa los desplazamientos precalculados.
 
-| Comparación de agarre cerrado | Antes | Con ajuste |
-|---|---:|---:|
-| Masculino izquierdo | 16 | 12 |
-| Masculino derecho | 40 | 21 |
-| Femenino izquierdo | 18 | 15 |
-| Femenino derecho | 38 | 3 |
+| Triángulos que cruzan el agarre | Grip original | Ajuste anterior | Actual |
+|---|---:|---:|---:|
+| Masculino izquierdo | 16 | 12 | 0 |
+| Masculino derecho | 40 | 21 | 0 |
+| Femenino izquierdo | 18 | 15 | 0 |
+| Femenino derecho | 38 | 3 | 0 |
 
-Son recuentos locales de triángulos en torno al agarre de 14 mm de radio dentro de una ventana axial de ±71 mm y radial de 50 mm. Se compara Grip original con la dominada al inicio. No se deben extrapolar a todos los movimientos. El modo estricto FACES=1 mantiene el fallo visible. La normal de iluminación ahora cambia con las formas correctivas. Se añadieron tríceps e isquiotibiales bilaterales y se ajustó el asiento del curl de piernas para evitar cruces con el nuevo volumen posterior.
+Recuento local al inicio de la dominada sobre un cilindro de radio 14 mm en una ventana axial de ±71 mm y radial de 50 mm. El ajuste cambia la silueta de los dedos cerrados y requiere revisión visual. Las pruebas tampoco descartan cruces entre dedos.
+
+El control por caras con tres esfuerzos y nueve instantes por ciclo cubrió 2.916 poses con equipo de ambos modelos. Ninguna superó el umbral de 0,2 mm en los sólidos rígidos ensayados. La colchoneta solo se controla por vértices. No es una prueba continua ni una validación biomecánica.
 
 ## Repetir las pruebas
 
-Desde OptiGain con las dependencias instaladas y CHROME_PATH apuntando al navegador cuando sea necesario, usa los siguientes comandos. En PowerShell, define EFFORT con `$env:EFFORT="0"` y repite la prueba con 1 y 2.
+Desde OptiGain con las dependencias instaladas y CHROME_PATH apuntando al navegador cuando sea necesario, usa los siguientes comandos. En PowerShell, define `$env:FACES="1"` y EFFORT con `$env:EFFORT="0"` y repite la prueba con 1 y 2.
 
 ```sh
 node scripts/tissue.test.mjs
 node scripts/grip-audit.mjs
-# Diagnóstico estricto con cruces conocidos. Termina con error hasta resolverlos.
-FACES=1 SAMPLES=3 node scripts/contact.test.mjs pullup bench legcurl
-node scripts/contact.test.mjs
-node --experimental-strip-types --test scripts/comparison.test.mjs scripts/coach-study.test.mjs
+for e in 0 1 2; do FACES=1 EFFORT=$e node scripts/contact.test.mjs || exit 1; done
+node --experimental-strip-types --test scripts/comparison.test.mjs scripts/pose-track.test.mjs scripts/coach-study.test.mjs
 node scripts/video-smoke.mjs OptiGain-Estudio.html prueba.webm
 node scripts/studio-smoke.mjs OptiGain-Estudio.html
 ```

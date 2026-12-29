@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
@@ -11,7 +13,7 @@ try{
  await p.click('[data-studio=pullup]');
  await p.waitForSelector('[data-ready=m-pullup]');
  await p.click('#compare-video summary');
- await p.setInputFiles('#compare-video input[type=file]',process.argv[3]);
+ await p.setInputFiles('#compare-video input[accept="video/*"]',process.argv[3]);
  await p.waitForSelector('#compare-video canvas',{timeout:10000});
  await p.locator('#phase').evaluate(s=>{s.value=500;s.dispatchEvent(new Event("input"))});
  await p.waitForFunction(()=>{let v=document.querySelector('video');return !v.seeking&&Math.abs(v.currentTime/v.duration-.5)<.01});
@@ -23,6 +25,17 @@ try{
  assert.match(await p.innerText("[data-log]"),/50 %/);
  await p.selectOption("#compare-video select:first-of-type","knee");
  assert.equal(await p.innerText("[data-log]"),"");
+ const video=await p.locator("#compare-video video").evaluate(v=>({width:v.videoWidth,height:v.videoHeight,ms:Math.round(v.currentTime*1000)}));
+ const pts=Array.from({length:33},()=>[.5,.5,.95]);
+ const d=.3*Math.min(video.width,video.height);pts[12]=[.5,.5-d/video.height,.95];pts[16]=[.5+d/video.width,.5,.95];
+ const hash=createHash("sha256").update(readFileSync(process.argv[3])).digest("hex");
+ const track={format:"OptiGainPose1",sha256:hash,width:video.width,height:video.height,frames:[[0,null],[100,null],[video.ms,pts]]};
+ await p.selectOption("#compare-video select:first-of-type","elbow");
+ await p.click("[data-auto] summary");
+ await p.setInputFiles("[data-track]",{name:"sample.pose.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(track))});
+ await p.waitForFunction(()=>document.querySelector("[data-result]").textContent.includes("MediaPipe"),null,{timeout:5000});
+ assert.match(await p.innerText("[data-result]"),/90°/);
+ await p.click("[data-disable]");
  await p.click('#compare-video > button:last-child');
  assert.equal(await canvas.isVisible(),false);
  assert.deepEqual(errors,[]);

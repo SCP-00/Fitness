@@ -4,7 +4,11 @@ Entrenador local para planificar sesiones de fuerza, registrar series y revisar 
 
 **Estado del repositorio.** [Código de escritorio y motor](OptiGain/) en recuperación parcial. El instalador de Windows se arma con `scripts/package-windows.ps1` y queda en `OptiGain/OptiGainSetup.exe`; instala OptiGain en el perfil del usuario y crea accesos directos. El instalador no se versiona. El visor 3D usa Three.js y GLTFLoader 0.180.0 (MIT). La compilación reconstruye los modelos detallados con texturas desde partes verificadas por SHA-256 y conserva las figuras ligeras. Android queda pendiente.
 
+El [flujo de Windows](https://github.com/SCP-00/Fitness/actions/workflows/windows.yml) está configurado para generar un paquete de prueba sin firma tras superar las comprobaciones. Comprueba el resultado del commit antes de descargarlo.
+
 ## Estudio de técnica
+
+Para probar la [detección opcional de postura en Windows](OptiGain/pose/LEEME.md), procesa una grabación local y carga el archivo .pose.json en el visor. El marcado manual funciona sin instalar Python.
 
 54 ejercicios y cuatro variantes de estudio. En Hoy y Entrenar, el entrenador sugiere comparaciones de técnica para dominadas y gemelos según las series efectivas recientes en ese lugar, el equipo y la recuperación. La comparación visual no altera el historial. En hipertrofia, si la sesión aún no ha empezado, el planificador puede pasar de gemelos con mancuernas a talones a una pierna cuando el motor confirma el límite del equipo y dos días de trabajo comparables lo respaldan. Respeta la elección manual, exige que la variante esté disponible y pide otra prescripción completa al motor. Rechaza cambios de otros ejercicios o un aumento en el número de series de gemelos. No transfiere el peso de las mancuernas.
 

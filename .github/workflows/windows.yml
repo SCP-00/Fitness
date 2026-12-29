@@ -40,7 +40,10 @@ jobs:
           node --experimental-strip-types --test @($tests.FullName)
       - run: node scripts/rig.test.mjs
       - run: node scripts/tissue.test.mjs
-      - run: node scripts/contact.test.mjs
+      - name: Check rigid contact including triangle interiors
+        env:
+          FACES: '1'
+        run: node scripts/contact.test.mjs
       - run: node scripts/health-test.mjs
       - run: cargo build --release --locked -p optigain --bin optigain
       - run: ./scripts/smoke.ps1

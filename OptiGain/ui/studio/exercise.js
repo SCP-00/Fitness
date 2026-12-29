@@ -882,7 +882,7 @@ export function exercise(asset, id, effort, fullRig=false) {
           upper.angleTo(fore),forefoot && !(singleCalf && i<0) ? foot : 0,
           has("pullup chinup neutral assisted pulldown row rowpair machinerow inverted bandrow parkrow"),
           has("press chest bench pushup closepush knee wall parkpress"),grip,id==="legcurl"?thighAxis.angleTo(shinAxis):0);
-        mesh.morphTargetInfluences[mesh.morphTargetDictionary["Contact"+s]] = grip ? 1 : 0;
+        mesh.morphTargetInfluences[mesh.morphTargetDictionary["Contact"+s]] = 0;
       }
       b[l].scale.setScalar(1);
     }

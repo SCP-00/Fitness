@@ -1,3 +1,4 @@
+import {importTrack,poseAt} from "./poseTrack.js";
 // Local reference only. Three manually identified landmarks can follow a
 // textured patch in nearby frames. Reject flat, ambiguous or large jumps.
 export function follow(before,after,w,h,point){
@@ -64,6 +65,11 @@ export function comparison(host,pause,move){
   <div hidden><canvas style="width:100%;max-height:none;display:block;cursor:crosshair" aria-label="Marca tres puntos"></canvas>
   <input type="range" style="width:100%" min="0" step=".001" value="0" aria-label="Tiempo del vídeo">
   <div class="studio-line"><button type="button">Inicio aquí</button><button type="button">Fin aquí</button><button type="button">Borrar puntos</button></div>
+  <details data-auto><summary>Detección de postura · MediaPipe</summary>
+  <small>Procesa el mismo vídeo con Analizar.cmd y abre el archivo .pose.json. Los puntos se estiman en tu equipo. Si hay dudas, usa el modo manual.</small>
+  <label class="local-clip">Cargar trayectoria<input type="file" accept=".json" data-track></label>
+  <button type="button" data-disable hidden>Volver a marcar a mano</button>
+  <small data-info role="status"></small></details>
   <button type="button" data-turn>Marcar cambio de dirección</button>
   <small>Iguala la perspectiva girando el modelo. Marca tres puntos sobre el vídeo y revisa su posición. El contorno celeste representa al modelo a escala, alineado con el primer segmento.</small>
   <div data-result style="margin:10px 0;line-height:1.5;font-variant-numeric:tabular-nums"></div>
@@ -83,6 +89,24 @@ export function comparison(host,pause,move){
   const part=key=>host.querySelector("[data-"+key+"]");
   const names={elbow:"hombro → codo → muñeca",knee:"cadera → rodilla → tobillo",hip:"hombro → cadera → rodilla",ankle:"rodilla → tobillo → base de los dedos",shoulder:"cadera → hombro → codo"};
   slider.before(part("result"));
+  let source=null,track=null,revision=0;
+  function disable(){
+    revision++;track=null;part("track").value="";part("disable").hidden=true;
+    part("info").textContent="";empty();
+  }
+  part("disable").onclick=()=>{pause();disable();if(previous)draw()};
+  part("track").onchange=async event=>{
+    const data=event.target.files?.[0];if(!data||!source)return;
+    pause();disable();const current=revision;
+    part("info").textContent="Comprobando la grabación…";
+    try{
+      const frames=await importTrack(data,source,video);
+      if(current!==revision)return;
+      track=frames;part("disable").hidden=false;
+      part("info").textContent=frames.length+" fotogramas · comprueba la posición de las marcas.";
+      draw();
+    }catch(error){if(current===revision){draw();part("info").textContent=error instanceof SyntaxError?"Archivo no válido.":error.message}}
+  };
   let rig=null,turn=null,modelTurn=.5,modelF=0,identity="",result=null,log=[],tracked=false;
   function history(){
     part("clear").hidden=!log.length;
@@ -132,7 +156,7 @@ export function comparison(host,pause,move){
     ctx.setLineDash([6,4]);ctx.strokeStyle="#58e6ff";ctx.lineWidth=3;ctx.stroke();ctx.restore();
     result={...metric,f:modelF};
     label.textContent="Tú "+Math.round(metric.measured)+"° · Modelo "+Math.round(metric.reference)+"° · Δ "+signed(metric.diff)+" · "+
-      (tracked?"Seguimiento estimado. Verifica los puntos.":"Marcas manuales.")+" Diferencia en 2D, sin calificación técnica.";
+      (track?"MediaPipe · revisa cada punto.":tracked?"Seguimiento estimado. Verifica los puntos.":"Marcas manuales.")+" Diferencia en 2D, sin calificación técnica.";
     part("save").disabled=false;
   }
   part("save").onclick=()=>{
@@ -148,6 +172,7 @@ export function comparison(host,pause,move){
   };
   empty();
   function reset(){
+    source=null;disable();
     if(url)URL.revokeObjectURL(url);
     fileLabel.textContent="Elegir vídeo local";part("help").hidden=false;turn=null;empty();url=null;video.removeAttribute("src");video.load();file.value="";
     points=[];previous=null;requested=null;lo=hi=0;manual=false;
@@ -161,7 +186,10 @@ export function comparison(host,pause,move){
     const gray=new Uint8Array(w*h);
     for(let i=0;i<gray.length;i++)gray[i]=data[4*i+1];
     let lost=false;
-    if(points.length&&previous&&stamp!==video.currentTime){
+    if(track){
+      points=poseAt(track,video.currentTime,joint.value,side.value,w,h);
+      lost=!points.length;
+    }else if(points.length&&previous&&stamp!==video.currentTime){
       const moved=points.map(p=>follow(previous,gray,w,h,p));
       if(Math.abs(video.currentTime-stamp)>.16||moved.includes(null)){points=[];lost=true}
       else {points=moved;tracked=true;}
@@ -174,7 +202,7 @@ export function comparison(host,pause,move){
     evaluate();
     const a=points.length===3?angle(points):null;
     status.textContent=stamp.toFixed(2)+" s · "+(turn===null?"":"Giro "+turn.toFixed(2)+" s · ")+lo.toFixed(2)+" – "+hi.toFixed(2)+" s · "+
-      (lost?"Seguimiento incierto. Marca de nuevo.":a===null?points.length+"/3 puntos":Math.round(a)+"° en 2D");
+      (lost?(track?"Sin puntos fiables en este instante.":"Seguimiento incierto. Marca de nuevo."):a===null?points.length+"/3 puntos":Math.round(a)+"° en 2D");
   }
   function seek(t){
     if(video.seeking){requested=t;return}
@@ -199,17 +227,17 @@ export function comparison(host,pause,move){
   video.onerror=()=>{if(url)status.textContent="Formato no compatible. Prueba otro vídeo."};
   file.onchange=()=>{
     const f=file.files[0];if(!f)return;
-    pause();reset();manual=true;remove.hidden=false;
+    pause();reset();source=f;manual=true;remove.hidden=false;
     url=URL.createObjectURL(f);video.src=url;video.load();
   };
   slider.oninput=()=>{pause();manual=true;invalidate();seek(+slider.value);if(!video.seeking)align()};
   start.onclick=()=>{if(stamp+.2<=hi){lo=stamp;turn=null;empty();align();draw()}else status.textContent="Marca primero un final posterior."};
   end.onclick=()=>{if(stamp>=lo+.2){hi=stamp;turn=null;empty();align();draw()}else status.textContent="Elige un intervalo de al menos 0,2 s."};
-  clear.onclick=()=>{points=[];draw()};
+  clear.onclick=()=>{pause();if(track)disable();points=[];draw()};
   remove.onclick=reset;
   canvas.onclick=e=>{
     if(video.seeking)return;
-    pause();const b=canvas.getBoundingClientRect();
+    pause();if(track)disable();const b=canvas.getBoundingClientRect();
     if(points.length===3)points=[];if(!points.length)tracked=false;
     points.push([(e.clientX-b.left)*canvas.width/b.width,(e.clientY-b.top)*canvas.height/b.height]);draw();
   };
