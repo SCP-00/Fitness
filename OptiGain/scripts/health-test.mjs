@@ -149,8 +149,10 @@ try {
           };
         });
       } else {
-        await page.waitForSelector(".hero");
-        await page.locator('[data-action="graph"]').first().click();
+        // A successful first import leaves us on Progress, without a home hero.
+        if (!await page.locator('[data-action="health"]').first().isVisible()) {
+          await page.locator('[data-action="graph"]').first().click();
+        }
         await page.locator('[data-action="health"]').first().click();
       }
       await page.waitForSelector("#health input[type=file]");
