@@ -13,3 +13,13 @@ let rows = [true,false].map { warm in
 }
 let file = ReturnFile(session:try Session(ticket,rows))
 try Envelope.seal(file,pass).write(to:folder.appendingPathComponent("sample.rbs"))
+
+func interval(_ start: Int, _ end: Int) -> DateInterval {
+    DateInterval(start: Date(timeIntervalSince1970: Double(start * 60)), duration: Double((end-start)*60))
+}
+let night = interval(0, 480)
+precondition(asleepMinutes([], awake: [], within: night) == nil)
+precondition(asleepMinutes([night], awake: [night], within: night) == nil)
+precondition(asleepMinutes([interval(-30, 300), interval(100, 600)], awake: [interval(60,90),interval(80,100)], within: night) == 440)
+precondition(asleepMinutes([interval(0, 90), interval(180, 240)], awake: [], within: night) == 150)
+print("Sleep interval regressions OK")

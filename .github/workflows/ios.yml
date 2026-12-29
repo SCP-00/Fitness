@@ -27,7 +27,7 @@ jobs:
       - name: Check desktop to Swift and back
         run: |
           node transfer.mjs create "$RUNNER_TEMP"
-          xcrun swiftc App/Session.swift main.swift -o "$RUNNER_TEMP/transfer"
+          xcrun swiftc App/Session.swift App/SleepWindow.swift main.swift -o "$RUNNER_TEMP/transfer"
           "$RUNNER_TEMP/transfer" "$RUNNER_TEMP"
           node transfer.mjs verify "$RUNNER_TEMP"
       - name: Generate project and build for simulator

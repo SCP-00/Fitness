@@ -5,6 +5,10 @@ targets:
     platform: iOS
     deploymentTarget: "17.0"
     sources: [App]
+    entitlements:
+      path: OptiGain.entitlements
+      properties:
+        com.apple.developer.healthkit: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.optigain.training.pilot
@@ -12,6 +16,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_NSHealthShareUsageDescription: "OptiGain lee tus pasos y sueño para mostrarlos en Salud y descanso."
         TARGETED_DEVICE_FAMILY: "1,2"
   OptiGainUITests:
     type: bundle.ui-testing

@@ -4,7 +4,9 @@ import UIKit
 
 @main
 struct OptiGainApp: App {
-    var body: some Scene { WindowGroup { TrainingView().tint(.mint) } }
+    var body: some Scene { WindowGroup { TrainingView().tint(Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor.systemMint : UIColor(red: 0.0, green: 0.38, blue: 0.32, alpha: 1)
+    })) } }
 }
 
 private struct Draft: Codable {
@@ -70,6 +72,13 @@ private struct TrainingView: View {
                         if planData != nil {
                             SecureField("Contraseña de la sesión", text: $password)
                             Button("Abrir sesión", action: unlock).disabled(password.utf16.count < 12)
+                        }
+                    }
+                    Section("Opcional") {
+                        NavigationLink {
+                            HealthSummary()
+                        } label: {
+                            Label("Salud y descanso", systemImage: "heart.text.square")
                         }
                     }
                 }
