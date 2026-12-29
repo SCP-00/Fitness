@@ -44,3 +44,12 @@ test("foot pitch counts small rises in profile and rejects foreshortening",()=>{
  }
  assert.equal(footPitch([[50,0],[50,50],[52,90]]),null);
 });
+test("steady five fps can show cycles but not reliable speed or laterality",()=>{
+ const sparse=clip.map(([t,a])=>[t*4,a,a]);
+ const reps=describeCycles(sparse);
+ assert.equal(reps.length,2);
+ assert.ok(reps.every(r=>r.speed===null&&r.delta===null));
+ assert.equal(cycles(sparse.filter((_,i)=>i!==16)).length,1);
+ assert.equal(cycles(sparse.map(([t,a])=>[t*2,a])).length,0);
+ assert.equal(cycles(clip.map(([t,a],i)=>[t+(i>=16?150:0),a])).length,1);
+});

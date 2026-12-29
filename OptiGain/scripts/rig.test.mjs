@@ -64,6 +64,13 @@ for(const sex of "mf"){
       const prev=bones.map(()=>new T.Quaternion());
       player.setTime(0);
       const initial=bones.map(b=>b.quaternion.clone().normalize());
+      if(id==="sideleg"){
+        const lower=pos("ShoeL"),upper=pos("ShoeR");
+        player.setTime(player.duration/2);
+        assert.ok(pos("ShoeL").distanceTo(lower)<.001);
+        assert.ok(upper.y>lower.y && pos("ShoeR").y-upper.y>.20);
+        player.setTime(0);
+      }
       const start=pos("Pelvis");
       for(let k=0;k<=steps;k++){
         const time=player.duration*k/steps;

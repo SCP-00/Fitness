@@ -507,7 +507,7 @@ export function exercise(asset, id, effort, fullRig=false) {
     }
     if (id === "sideleg") {
       roll = -half;
-      root.set(0, 0.255, 0);
+      root.set(0, female ? .203 : .271, 0);
     }
     if (id === "shrug") lean = 0;
     b.Root.position.copy(root).sub(V(0, hip, 0));
@@ -553,14 +553,14 @@ export function exercise(asset, id, effort, fullRig=false) {
         g = 0.95;
       }
       if (id === "sideleg") {
-        r = i === 1 ? 0.69 * t : 0;
-        a = i === -1 ? 0.25 : 0;
-        c = i === -1 ? -0.65 : 0;
+        r = i === -1 ? 0.59 * t : .09;
+        a = i === 1 ? 0.25 : 0;
+        c = i === 1 ? -0.65 : 0;
       }
       if (has("bench press pullover crunch bridge loadedbridge singlebridge") && !(id === "singlebridge" && i === 1)) {
         const p = pos(leg);
-        const target = id === "bench" ? V(i * .205, .092, .46) : V(i * .13, id==="crunch" ? .098 : .092, .45);
-        const k = bend(p, target, vec(leg,knee).length(), vec(knee,ankle).length(), Y);
+        const target = id === "bench" ? V(i * .205, .092, .46) : V(i * .191, id==="crunch" ? .098 : .092, .45);
+        const k = bend(p, target, vec(leg,knee).length(), vec(knee,ankle).length(), V(i*.34,1,0));
         direct(leg,knee,k.clone().sub(p));
         direct(knee,ankle,target.sub(k));
       } else if (has("split lunge")) {
@@ -580,12 +580,13 @@ export function exercise(asset, id, effort, fullRig=false) {
             target,
             vec(leg, knee).length(),
             vec(knee, ankle).length(),
-            Z,
+            V(i*(id==="split"?.26:.18),0,1),
           );
         direct(leg, knee, k.clone().sub(p));
         direct(knee, ankle, target.sub(k));
         g = front ? 0 : 0.79 * t;
       } else {
+        if(singleCalf&&i<0)r=.205;
         if(planted){
           // Keep stance width independent of hip flexion.
           // Place the supporting forefoot underneath the hip, not out to the side.
@@ -593,7 +594,7 @@ export function exercise(asset, id, effort, fullRig=false) {
           apply(leg,rx(-a).multiply(rz(i*r+shift)));
           apply(knee,rx(-c).multiply(rz(i*r*.32+shift)));
         }else{
-          apply(leg, rz(roll + i * r).multiply(rx(-a)));
+          apply(leg,id==="concentration"?rx(-a).multiply(rz(i*r)):rz(roll + i * r).multiply(rx(-a)));
           apply(knee, rz(roll + i * r * 0.32).multiply(rx(-c)));
         }
       }
@@ -646,7 +647,7 @@ export function exercise(asset, id, effort, fullRig=false) {
         if (id === "concentration") {
           upper = V(-i * 0.26, -1, 0.54);
           fore = down(0.23 + 1.75 * t);
-          if(female)fore=down(.46+1.52*t);
+          if(female){fore=down(.46+1.44*t);fore.x=.165;}
           if (i < 0) {
             fore = V(-0.22, -1, 0.54);
             upper = V(-0.36, -1, 0.46);
@@ -663,20 +664,20 @@ export function exercise(asset, id, effort, fullRig=false) {
         upper = V(i * (female ? .54 : .42), -cos(1.54 * t), -sin(1.54 * t));
         fore = V(i * (female ? .34 : .31), -1, -0.18 * t);
         if (id === "row" && i < 0) {
-          goal = V(-0.195, 0.55, 0.065);
+          goal = V(-.264, .565, .18);
           pole = V(-1, 0, -1);
         }
       } else if (has("squat pausesquat")) {
-        upper = fore = down(0.22 + 1.33 * t);
+        upper = fore = down(0.48 + 1.07 * t).add(V(.09*i,0,0));
         axis = V(i, 0, 0);
       } else if (has("goblet sumo extension pullover loadedbridge")) {
         axis = V(i);
         fixedGrip = true;
-        const width = 0.055;
+        const width = id==="sumo" ? .128 : id==="pullover" ? .075 : .055;
         if (id === "goblet") {
           // Keep the elbow in front of the chest even at the bottom of the squat.
           goal = V(
-            i * 0.067,
+            i * .147,
             p.y + 0.022,
             p.z + (female ? 0.346 : 0.39) - 0.04 * t,
           );
@@ -685,7 +686,7 @@ export function exercise(asset, id, effort, fullRig=false) {
           goal = V(i * width, p.y - arm + 0.058, p.z + 0.223);
           elbowSign = -1;
         } else if (id === "loadedbridge") {
-          goal = root.clone().add(V(i * 0.086, 0.187, -0.12));
+          goal = root.clone().add(V(i * .165, 0.187, -0.12));
           elbowSign = -1;
         } else {
           const angle = id === "extension" ? 0.12 + 1.78 * t : 0.11 + 1.39 * t;
@@ -726,7 +727,7 @@ export function exercise(asset, id, effort, fullRig=false) {
         const width = parallel
           ? Math.abs(p.x) + 0.065
           : id === "chinup"
-            ? 0.18
+            ? .209
             : bar?.x ?? 0.265;
         goal = V(
           i * width,
@@ -751,11 +752,11 @@ export function exercise(asset, id, effort, fullRig=false) {
       } else if (prone || id === "birddog") {
         const bird = id === "birddog";
         goal = V(
-          i * (bird ? Math.abs(p.x) : id === "closepush" ? 0.125 : 0.225),
+          i * (bird ? Math.abs(p.x) : id === "closepush" ? 0.155 : 0.225),
           bird ? .026 : female ? (i===1 ? .042 : .0465) : (i===1 ? .0845 : .083),
           bird ? vec("Pelvis", u).y : female ? .355 : .39,
         );
-        pole = V(i * (id === "closepush" ? 0.18 : 0.6), 0, -1);
+        pole = V(i * (id === "closepush" ? 0.32 : 0.6), 0, -1);
         hand = bird ? Z : Z.clone().applyAxisAngle(X,female ? .18 : .335);
         axis = V(i);
         if (bird && i === side) {
@@ -789,14 +790,14 @@ export function exercise(asset, id, effort, fullRig=false) {
       } else if (id === "crunch") {
         // Reach alongside the thighs. Keep the hands clear of the knees,
         // with a small elbow bend, independent of thoracic rotation.
-        upper = V(i * .35, -.09 + .04*t, 1);
-        fore = V(i * .11, .11 + .045*t, 1);
+        upper = V(i * .51, -.09 + .04*t, 1);
+        fore = V(i * .23, .11 + .045*t, 1);
         axis = V(0,-1,0);
       } else if (floor) {
-        upper = fore = V(i * 0.15, -0.04, 1);
+        upper = fore = V(i * 0.28, -0.04, 1);
         axis = V(0, -1, 0);
       } else if (id === "sideleg") {
-        upper = fore = i === 1 ? V(-1, 0.04, 0.19) : V(1, 0, 0.24);
+        upper = fore = i === 1 ? V(1, .03, .17) : V(-1, .05, .37);
         axis = Z;
       }
       if(loads.includes(s)&&has("dbcalf singlecalf shrug split hinge")){
@@ -877,6 +878,9 @@ export function exercise(asset, id, effort, fullRig=false) {
       for (const mesh of contactMeshes) {
         const thighAxis = unit(pos("Shin"+s).sub(pos("Thigh"+s)));
         const shinAxis = unit(pos("Shoe"+s).sub(pos("Shin"+s)));
+        // Compress the inner thigh instead of widening the stance further.
+        const folded = has("press bench pullover crunch bridge loadedbridge singlebridge split lunge");
+        mesh.morphTargetInfluences[mesh.morphTargetDictionary["Adductor"+s]]=folded?T.MathUtils.smoothstep(thighAxis.angleTo(Y.clone().negate().applyQuaternion(body)),.10,1.05):0;
         poseTissue(mesh,s,id==="bench",(id==="machinerow" ? .1 : .5)*(1-cos(2*PI*cycle)),
           upper.angleTo(Y.clone().negate().applyQuaternion(body)),id === "legcurl" ? 0 : thighAxis.angleTo(shinAxis),
           upper.angleTo(fore),forefoot && !(singleCalf && i<0) ? foot : 0,
@@ -1024,7 +1028,7 @@ export function exercise(asset, id, effort, fullRig=false) {
       wall.material.depthWrite = false;
     }
     if (low && id !== "bench")
-      block("mat", V(0, -0.004, 0), [0.82, 0.008, 2.25], 0x45526a);
+      block("mat", V(0, -0.004, 0), id==="sideleg"?[2.25,.008,.82]:[0.82, 0.008, 2.25], 0x45526a);
     for(const mesh of contactMeshes){
       const k=mesh.morphTargetDictionary.CurlSupport;
       if(k!==undefined)mesh.morphTargetInfluences[k]=id==="crunch"?1-T.MathUtils.smoothstep(t,.5,1):0;

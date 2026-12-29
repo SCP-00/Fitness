@@ -1,6 +1,6 @@
 # Comparación de ciclos con proyecciones de los rigs
 
-En 35 de 58 movimientos hay una vista candidata para la prueba de vídeo. Los demás requieren revisión manual. La simulación no incluye ropa, oclusiones, perspectiva ni errores del detector. No se usaron vídeos de usuarios.
+En 31 de 58 movimientos hay una vista candidata para la prueba de vídeo. Los demás requieren revisión manual. La simulación no incluye ropa, oclusiones, perspectiva ni errores del detector. No se usaron vídeos de usuarios.
 
 Cada columna numérica cuenta aciertos entre seis combinaciones de figura y esfuerzo. Se proyecta el lado izquierdo del rig a 20 Hz y 240 píxeles por metro. Para pasar se exige un ciclo, segmentos de al menos 18 píxeles y un percentil 90 de error angular de hasta 15° respecto al propio rig 3D. Son umbrales internos para seleccionar casos de prueba. El ángulo medido en grados no es un objetivo de técnica.
 
@@ -13,22 +13,22 @@ La última columna exige seis de seis y prioriza la vista con menor error máxim
 | Encogimientos con mancuernas | Codo | 0 | 0 | Manual |
 | Curl inverso con mancuernas | Codo | 0 | 6 | Perfil |
 | Elevación de puntas en pared | Tobillo | 0 | 0 | Manual |
-| Abducción de cadera de lado | Cadera | 6 | 0 | Frente |
+| Abducción de cadera de lado | Cadera | 0 | 0 | Manual |
 | Sentadilla con pausa | Rodilla | 0 | 6 | Perfil |
 | Dominadas supinas | Codo | 0 | 6 | Perfil |
 | Dominadas neutras | Codo | 6 | 0 | Frente |
-| Pullover de suelo | Hombro | 0 | 0 | Manual |
+| Pullover de suelo | Hombro | 0 | 3 | Manual |
 | Flexiones cerradas | Codo | 0 | 6 | Perfil |
 | Flexiones de rodillas | Codo | 0 | 6 | Perfil |
 | Press de hombro de pie | Codo | 6 | 0 | Frente |
 | Curl martillo | Codo | 0 | 6 | Perfil |
 | Extensión de tríceps | Codo | 0 | 6 | Perfil |
-| Curl concentrado | Codo | 0 | 6 | Perfil |
+| Curl concentrado | Codo | 0 | 3 | Manual |
 | Zancada atrás | Rodilla | 0 | 0 | Manual |
 | Sentadilla dividida | Rodilla | 0 | 6 | Perfil |
 | Sentadilla sumo | Rodilla | 0 | 6 | Perfil |
 | Puente a una pierna | Cadera | 0 | 0 | Manual |
-| Puente con mancuerna | Cadera | 0 | 6 | Perfil |
+| Puente con mancuerna | Cadera | 0 | 0 | Manual |
 | Crunch | Cadera | 0 | 0 | Manual |
 | Bird dog | Cadera | 0 | 6 | Manual |
 | Rodillas al pecho en barra | Cadera | 0 | 3 | Manual |
@@ -56,7 +56,7 @@ La última columna exige seis de seis y prioriza la vista con menor error máxim
 | Sentadilla goblet | Rodilla | 0 | 6 | Perfil |
 | Sentadilla libre | Rodilla | 0 | 6 | Perfil |
 | Peso muerto rumano | Cadera | 0 | 3 | Manual |
-| Puente de glúteos | Cadera | 0 | 6 | Perfil |
+| Puente de glúteos | Cadera | 0 | 0 | Manual |
 | Curl con mancuernas | Codo | 0 | 6 | Perfil |
 | Curl en polea baja | Codo | 0 | 6 | Perfil |
 | Curl con banda | Codo | 0 | 0 | Manual |

@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'OptiGain/pose/**'
+      - 'OptiGain/ui/studio/cycles.js'
+      - 'OptiGain/ui/studio/poseTrack.js'
+      - 'OptiGain/ui/studio/comparison.js'
       - '.github/workflows/pose.yml'
 permissions:
   contents: read

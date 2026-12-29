@@ -181,6 +181,8 @@ export function comparison(host,pause,move){
     }),pitch?14:30);
     const note=document.createElement("p");
     note.textContent=reps.length?reps.length+" ciclos posibles en el vídeo completo. Elige uno para revisar el giro. El arco es una estimación en 2D.":"Sin ciclos claros. Comienza el vídeo en la posición inicial o selecciona otra articulación.";
+    if(track.length>1 && (track.at(-1)[0]-track[0][0])/(track.length-1)>150)
+      note.textContent+=" Hay pocos fotogramas por segundo. Revisa cada ciclo antes de contarlo.";
     if(pitch)note.textContent="Inclinación del pie · "+note.textContent;
     panel.append(note);
     if(reps.length){

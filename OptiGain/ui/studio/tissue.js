@@ -5,7 +5,7 @@ import { BufferAttribute, MathUtils, Vector3 } from "./three.module.js";
 // segment lengths independent of the cosmetic pose correctives.
 export function prepareTissue(mesh) {
   const g = mesh.geometry, {position:p,skinIndex,skinWeight}=g.attributes;
-  const names=["Breath","BenchSupport","DeltoidL","DeltoidR","QuadL","QuadR","BicepsL","BicepsR","CalfL","CalfR","LatL","LatR","PecL","PecR","TricepsL","TricepsR","HamstringL","HamstringR","GripFitL","GripFitR","ElbowFoldL","ElbowFoldR","KneeFoldL","KneeFoldR"];
+  const names=["Breath","BenchSupport","DeltoidL","DeltoidR","QuadL","QuadR","BicepsL","BicepsR","CalfL","CalfR","LatL","LatR","PecL","PecR","TricepsL","TricepsR","HamstringL","HamstringR","GripFitL","GripFitR","ElbowFoldL","ElbowFoldR","KneeFoldL","KneeFoldR","AdductorL","AdductorR"];
   const start=g.userData.tissueStart ?? g.morphAttributes.position.length;
   names.forEach((name,i)=>{
     mesh.morphTargetDictionary[name]=start+i;
@@ -40,6 +40,26 @@ export function prepareTissue(mesh) {
   // A-pose, the other in a T-pose. World height is not a muscle coordinate.
   const joint=name=>new Vector3().setFromMatrixPosition(
     mesh.skeleton.boneInverses[mesh.skeleton.bones.findIndex(b=>b.name===name)].clone().invert());
+  // Blend the proximal inseam across both hips to avoid a discontinuity
+  // where the imported weights jumped from one thigh to the other.
+  // Keep the original dominant region for independent regression checks.
+  const bones=mesh.skeleton.bones;
+  g.userData.inseamRegion={};
+  for(let n=0;n<p.count;n++){
+    const x=Math.abs(p.getX(n)), y=p.getY(n);
+    if(x>=.05||y<.73||y>.94)continue;
+    const name=bones[skinIndex.getX(n)].name;
+    if(!/^Thigh[LR]$/.test(name)||skinWeight.getW(n)>0||skinWeight.getX(n)<.5)continue;
+    const other=bones.findIndex(b=>b.name===(name==="ThighL"?"ThighR":"ThighL"));
+    if([1,2].some(i=>skinIndex.getComponent(n,i)===other))continue;
+    const alpha=.5*(1-smooth(x,0,.05))*smooth(y,.73,.80)*(1-smooth(y,.88,.94));
+    const w=skinWeight.getX(n);
+    g.userData.inseamRegion[n]=name;
+    skinWeight.setX(n,w*(1-alpha));
+    skinIndex.setW(n,other);
+    skinWeight.setW(n,w*alpha);
+  }
+  skinIndex.needsUpdate=skinWeight.needsUpdate=true;
   const zones=["L","R"].map(side=>{
     function span(start,end){
       const origin=joint(start+side), axis=joint(end+side).sub(origin);
@@ -75,7 +95,7 @@ export function prepareTissue(mesh) {
   }
   for(let n=0;n<p.count;n++){
     const x=p.getX(n),y=p.getY(n),z=p.getZ(n), side=x>0?0:1;
-    let rib=0,head=0,shoulder=0,leg=0,arm=0,calf=0;
+    let rib=0,head=0,shoulder=0,medial=0,leg=0,arm=0,calf=0;
     for(let j=0;j<4;j++){
       const w=skinWeight.getComponent(n,j);
       if(!w)continue;
@@ -85,9 +105,15 @@ export function prepareTissue(mesh) {
       if(/^(Clavicle|UpperArm)/.test(bone))shoulder+=w;
       if(/^(UpperArm|Flexor)/.test(bone))arm+=w;
       if(bone.startsWith("Shin"))calf+=w;
-      if(bone.startsWith("Thigh"))leg+=w;
+      if(bone.startsWith("Thigh")){
+        leg+=w;
+        medial+=bone.endsWith("L")?w:-w;
+      }
     }
     const zone=zones[side];
+    // Blend across the inseam with the same weights as the skin.
+    const inner=medial*(1-smooth(Math.abs(x),.025,.093))*smooth(y,.48,.72);
+    maps[inner>0?24:25].setX(n,.012*inner);
     fold(n,maps[20+side],zone.arm,arm,1,.003);
     fold(n,maps[22+side],zone.thigh,leg,-1,.004);
     belly(n,maps[6+side],zone.arm,arm,1,.005);

@@ -1,5 +1,11 @@
 // Count returns to the starting angle. Gaps split a set, never interpolate them.
 export function cycles(samples,minimum=30) {
+  // Some native clips have regular 5–6 Hz sampling. Accept that cadence
+  // for counting only. A missing sample or a long gap still breaks the run.
+  const gaps=samples.slice(1).map(([t],i)=>t-samples[i][0]).sort((a,b)=>a-b);
+  const step=gaps[Math.floor(gaps.length/2)];
+  const slow=gaps.length>=8&&step>150&&step<=205&&gaps.filter(d=>Math.abs(d-step)<=10).length>=.85*gaps.length;
+  const limit=slow?Math.min(210,step+10):150;
   const out=[];
   let run=[],baseline;
   function flush(){
@@ -23,7 +29,7 @@ export function cycles(samples,minimum=30) {
     }
   }
   for(const [ms,a] of samples){
-    if(a==null||!Number.isFinite(a)||run.length&&ms-run.at(-1)[0]>150){flush();run=[]}
+    if(a==null||!Number.isFinite(a)||run.length&&ms-run.at(-1)[0]>limit){flush();run=[]}
     if(Number.isFinite(a))run.push([ms,a]);
   }
   flush();
@@ -44,7 +50,7 @@ export function describeCycles(samples,minimum=30){
       paired.every(([t],i)=>!i||t-paired[i-1][0]<=150);
     const delta=enough?Math.round(median(paired.map(([,a,b])=>Math.abs(a-b)))):null;
     const outward=rows.filter(([t])=>t<=rep.turn);
-    const speed=outward.length>=6?Math.round(Math.abs(outward.at(-1)[1]-outward[0][1])*1000/(rep.turn-rep.start)):null;
+    const speed=outward.length>=6&&outward.every(([t],i)=>!i||t-outward[i-1][0]<=150)?Math.round(Math.abs(outward.at(-1)[1]-outward[0][1])*1000/(rep.turn-rep.start)):null;
     return {...rep,delta,speed,pairedRatio};
   });
   const reference=result.slice(0,2);
