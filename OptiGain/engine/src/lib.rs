@@ -188,6 +188,8 @@ struct Slot {
     reason: &'static str,
     rest: u16,
     rest_days: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rest_review: Option<RestReview>,
     options: Vec<u32>,
     alternatives: Vec<Exercise>,
     evidence: Option<Evidence>,
@@ -242,14 +244,24 @@ fn eligible(req: &Request, e: &Exercise) -> bool {
             && req.reference.get(e.id).is_some_and(|n| *n > 0)))
         && req.gear.contains_key(e.gear)
 }
-// Sample at most one consecutive, non-declining pair per calendar day.
+#[derive(Serialize, Debug)]
+struct RestReview {
+    days: usize,
+    maintained: usize,
+    typical: u32,
+    comparable: usize,
+    stable: usize,
+    decision: &'static str,
+}
+// Use the first eligible pair per calendar day, including performance losses.
+// Taking only successful pairs would hide failed repetitions at the same rest.
 // Spend spare time only. Keep the original plan and exercise order intact.
 fn personalize_rest(req: &Request, slot: &mut Slot, spare: u32) -> u32 {
     let Some(load) = slot.grams else { return 0 };
-    if slot.sets < 2 || spare == 0 {
+    if slot.sets < 2 {
         return 0;
     }
-    let mut samples = Vec::new();
+    let mut samples: Vec<(u32, bool)> = Vec::new();
     let mut day = None;
     for session in &req.history {
         if session.location != req.location
@@ -267,14 +279,13 @@ fn personalize_rest(req: &Request, slot: &mut Slot, spare: u32) -> u32 {
                 || b.id != a.id
                 || a.grams != load
                 || b.grams != load
-                || b.reps < a.reps
                 || a.reps < slot.low
-                || !matches!((a.rir,b.rir),(Some(x),Some(y)) if y>=x && x>0)
+                || !matches!((a.rir,b.rir),(Some(x),Some(y)) if x>0 && y<=5)
             {
                 continue;
             }
             if let Some(t @ 15..=600) = b.rest_seconds {
-                samples.push(t);
+                samples.push((t, b.reps >= a.reps && b.rir >= a.rir));
                 day = Some(session.days);
                 break;
             }
@@ -286,15 +297,28 @@ fn personalize_rest(req: &Request, slot: &mut Slot, spare: u32) -> u32 {
     if samples.len() < 3 {
         return 0;
     }
-    samples.sort_unstable();
-    let typical = (samples[(samples.len() - 1) / 2] + samples[samples.len() / 2]) / 2;
-    let extra = typical.saturating_sub(u32::from(slot.rest)).min(60) / 5 * 5;
+    let mut good: Vec<u32> = samples.iter().filter(|s| s.1).map(|s| s.0).collect();
+    good.sort_unstable();
+    let n = good.len();
+    let typical = if n == 0 { 0 } else { (good[(n - 1) / 2] + good[n / 2]) / 2 };
+    let base = u32::from(slot.rest);
+    let extra = typical.saturating_sub(base).min(60) / 5 * 5;
     let cost = extra * u32::from(slot.sets - 1);
-    if cost == 0 || cost > spare {
-        return 0;
-    }
+    // Evaluate the actual bounded candidate, not an unattainable median.
+    let near = |t: u32| t.abs_diff(base + extra) <= 15;
+    let comparable = samples.iter().filter(|s| near(s.0)).count();
+    let stable = good.iter().filter(|t| near(**t)).count();
+    let decision = if n < 3 { "few" }
+        else if extra == 0 { "base" }
+        else if stable < 3 || stable * 4 < comparable * 3 { "mixed" }
+        else if cost > spare { "budget" }
+        else { "extend" };
+    slot.rest_review = Some(RestReview {
+        days: samples.len(), maintained: n, typical, comparable, stable, decision,
+    });
+    if decision != "extend" { return 0; }
     slot.rest += extra as u16;
-    slot.rest_days = samples.len();
+    slot.rest_days = stable;
     cost
 }
 // Budget each pause before choosing the number of sets. Short sets alone
@@ -351,6 +375,7 @@ fn slot(req: &Request, ex: Exercise, sets: u8, rest: u16) -> Slot {
         reason: "baseline",
         rest,
         rest_days: 0,
+        rest_review: None,
         options,
         alternatives: CATALOG
             .iter()
@@ -565,6 +590,11 @@ fn build(mut req: Request) -> Result<Plan, String> {
         return Err("invalid_input".into());
     }
     for session in &mut req.history {
+        let mut interrupted = false;
+        for row in &mut session.sets {
+            if interrupted { row.rest_seconds = None; }
+            interrupted = row.warm;
+        }
         session.sets.retain(|r| !r.warm)
     }
     req.history.retain(|s| !s.sets.is_empty());

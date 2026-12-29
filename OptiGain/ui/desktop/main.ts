@@ -309,6 +309,19 @@ function ceilingNote(s:m.Slot){
   return '<p class="micro">Ya alcanzaste el límite del equipo. '+(s.id==="dbcalf"?"Si el agarre limita, prueba una pierna con apoyo desde Hoy.":s.alternatives?.length?"Revisa Cambiar ejercicio y calibra la nueva variante por separado.":"Conserva la carga y registra el esfuerzo real.")+'</p>';
 }
 function restNote(s: m.Slot) {
+  const review=s.rest_review;
+  if(review){
+    const why={
+      few:"Necesito al menos tres días con rendimiento sostenido para ajustar la pausa.",
+      base:"La pausa base ya cubre tu mediana sin acortar el descanso.",
+      mixed:"Faltan resultados consistentes con una pausa similar. Mantengo la base.",
+      budget:"Alargar todas las pausas superaría el tiempo disponible.",
+      extend:"Con pausas similares (±15 s) mantuviste el rendimiento en "+review.stable+" de "+review.comparable+" días. Probamos esta pausa."
+    }[review.decision];
+    return '<p class="micro"><b>Descanso · '+s.rest+' s</b> · '+why+'</p>'+
+      '<p class="micro">En '+review.maintained+' de '+review.days+' días mantuviste las repeticiones y la reserva con esta carga.'+
+      (review.typical?' Mediana de esos descansos · '+review.typical+' s.':'')+' Es una observación, no demuestra la causa.</p>';
+  }
   if(!s.rest_days&&s.rest>=150&&db.goal==="muscle"){
     return '<p class="micro">Pausa de '+s.rest+' s · '+(s.rest===180?"dominadas con referencia o series recientes de menos de 8 repeticiones":(["pullup","neutral","chinup","assisted"].includes(s.id)?"tirón vertical exigente":"series cortas en un ejercicio compuesto"))+'. Puedes añadir 30 s durante la pausa.</p>';
   }
@@ -343,7 +356,7 @@ function session() {
 
   const r = s.recovery;
   const context =
-    r || s.rest_days || s.rest>=150
+    r || s.rest_review || s.rest_days || s.rest>=150
       ? `<details class="readiness" ${r?.hold || s.reason === "residual" ? "open" : ""}><summary>Recuperación</summary>${recoveryNote(s)}${restNote(s)}</details>`
       : "";
   const form =

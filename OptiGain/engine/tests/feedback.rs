@@ -68,3 +68,33 @@ fn grip_does_not_confirm_a_previous_max_or_create_a_plateau() {
     assert_eq!(p["slots"][0]["dose"]["why"],"limiter");
     assert_eq!(p["slots"][0]["dose"]["action"],"keep");
 }
+
+#[test]
+fn rest_review_includes_unsuccessful_days_without_counting_a_day_twice() {
+    let trial = |d:u32, t:u32, stable:bool| {
+        let mut s=session(d,"pullup",0,9,Some(2));
+        s["sets"][1]["restSeconds"]=json!(t);
+        s["sets"][2]["restSeconds"]=json!(t);
+        if !stable { s["sets"][1]["reps"]=json!(7); }
+        s
+    };
+    let run = |rows| plan("pull",60,rows,vec![10000])["slots"][0].clone();
+    let stable:Vec<Value>=(1..=3).map(|i|trial(i*3,195,true)).collect();
+    let extended=run(stable.clone());
+    assert_eq!(extended["rest"],195);
+    assert_eq!(extended["rest_review"]["stable"],3);
+    assert_eq!(extended["rest_review"]["decision"],"extend");
+    let mut mixed=stable.clone();
+    mixed.extend([trial(12,190,false),trial(15,200,false),trial(15,200,true)]);
+    let held=run(mixed);
+    assert_eq!(held["rest_review"]["days"],5);
+    assert_eq!(held["rest_review"]["maintained"],3);
+    assert_eq!(held["rest_review"]["decision"],"mixed");
+    assert_eq!(held["rest_days"],0);
+    let long=run((1..=3).map(|i|trial(i*3,390,true)).collect());
+    assert_eq!(long["rest_review"]["comparable"],0);
+    assert_eq!(long["rest_days"],0);
+    let mut interrupted=stable;
+    interrupted[1]["sets"][1]["warm"]=json!(true);
+    assert!(run(interrupted)["rest_review"].is_null());
+}

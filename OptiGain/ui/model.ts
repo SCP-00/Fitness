@@ -281,6 +281,10 @@ export type Slot = {
   reason: string;
   rest: number;
   rest_days?: number;
+  rest_review?: {
+    days:number; maintained:number; typical:number; comparable:number; stable:number;
+    decision:"few"|"base"|"mixed"|"budget"|"extend";
+  };
   archive_days?: number;
   options: number[];
   alternatives?: { id: string; gear: string; level: number; group: string }[];
@@ -549,7 +553,8 @@ export function computePlan(preferred: Record<string, string>, workout?: Workout
     gear: db.gear[location],
     archive: symmetryPriors(db, location),
     history: history
-      .map((s) => ({ ...s, sets: s.sets.filter((row) => !row.warm) }))
+      .map((s) => ({ ...s, sets: s.sets.flatMap((row,i) =>
+        row.warm ? [] : [s.sets[i-1]?.warm ? {...row,restSeconds:undefined} : row]) }))
       .filter((s) => Date.parse(s.at)<=Date.now() && s.sets.length && days(s.at)+ahead <= 28)
       .map((s) => ({
         ...s,
