@@ -160,6 +160,20 @@ try {
     await openHealth();
     const input = page.locator("#health input[type=file]");
     assert.equal(await input.getAttribute("accept"), ".xml,.zip,application/zip,text/xml");
+    // Real DOM controls for food duplicates. No write before confirmation.
+    const meal = '<Record type="HKQuantityTypeIdentifierDietaryEnergyConsumed" sourceName="BitePal" unit="kcal" value="250" startDate="2026-12-15 17:00:00 -0500" endDate="2026-12-15 17:00:00 -0500"/>';
+    await input.setInputFiles({name:"food.xml",mimeType:"text/xml",buffer:Buffer.from("<HealthData>"+meal+meal+"</HealthData>")});
+    const duplicate=page.locator('#health [data-repeat="kcal"] input');
+    await duplicate.waitFor();
+    assert.equal(await duplicate.isChecked(),false);
+    assert.match(await page.innerText("#health .estimate"),/omitidas · 250 kcal/);
+    await duplicate.check();
+    assert.match(await page.innerText("#health .health-preview"),/500 kcal/);
+    await page.selectOption("#health-zone","local");
+    await page.waitForFunction(()=>!document.querySelector("#health-zone").disabled);
+    assert.equal(await duplicate.isChecked(),false);
+    await page.selectOption("#health-zone","co");
+    await page.waitForFunction(()=>!document.querySelector("#health-zone").disabled);
     await input.setInputFiles(exportZip);
     await page.waitForSelector('#health select[name="steps"]');
     assert.equal(await page.locator('#health select[name="steps"] option').count(), 3);

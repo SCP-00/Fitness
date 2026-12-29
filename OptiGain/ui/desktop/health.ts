@@ -38,9 +38,14 @@ async function healthXml(file: File) {
 }
 function timestamp(s: string) {
   const m = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) ([+-]\d\d)(\d\d)$/.exec(s);
+  if(!m||!Number.isFinite(Date.parse(m[1]))||new Date(m[1]).toISOString().slice(0,10)!==m[1]||m[2].startsWith("24:"))return NaN;
   return m ? Date.parse(m[1] + "T" + m[2] + m[3] + ":" + m[4]) : NaN;
 }
-function date(ms: number) {
+function civilDate(ms:number,local=false){
+  if(local){
+    const d=new Date(ms);
+    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+  }
   return new Date(ms - 5 * hour).toISOString().slice(0, 10);
 }
 function median(values: number[]) {
@@ -90,7 +95,7 @@ const workoutTypes: Record<string, { kind: string; label: string }> = {
 const workoutKind = (type: string) =>
   workoutTypes[type] ?? { kind: "other", label: "Otra actividad" };
 
-type Bucket = { sum: number; count: number };
+type Bucket = { sum: number; count: number; extra?:number; duplicates?:number };
 type DailySources = Map<Field, Map<string, Map<string, Bucket>>>;
 type WeightDay = { day: string; kg: number; at: number; count: number };
 type WorkoutItem = {
@@ -105,13 +110,15 @@ type WorkoutItem = {
 };
 type Parsed = {
   daily: DailySources;
+  overlaps:Map<string,number>;
   weights: Map<string, Map<string, WeightDay>>;
   workouts: Map<string, WorkoutItem[]>;
 };
 
 // Streaming projection of Apple Health Record and Workout start tags. Never render raw markup.
-async function read(file: File, form: HTMLFormElement, progress: HTMLElement): Promise<Parsed> {
-  const parsed: Parsed = { daily: new Map(), weights: new Map(), workouts: new Map() };
+export async function readHealth(file:File, local:boolean, active:()=>boolean, progress:(text:string)=>void):Promise<Parsed>{
+  const date=(ms:number)=>civilDate(ms,local);
+  const parsed: Parsed = { daily: new Map(), overlaps:new Map(), weights: new Map(), workouts: new Map() };
   const nights = new Map<string, Array<[number, number, number]>>();
   const steps = new Map<string, Array<[number, number, number]>>();
   const weightDrafts = new Map<string, Map<string, { values: number[]; latest: number }>>();
@@ -129,7 +136,7 @@ async function read(file: File, form: HTMLFormElement, progress: HTMLElement): P
     for (;;) {
       const { done, value } = await stream.read();
       if (done) break;
-      if (!form.isConnected || !form.closest("dialog[open]"))
+      if (!active())
         throw Error("Cancelado");
       const chunk = rest + value;
       if (chunk.includes("<HealthData")) root = true;
@@ -146,7 +153,8 @@ async function read(file: File, form: HTMLFormElement, progress: HTMLElement): P
           )
         )
           continue;
-        if (seen.has("r:" + raw)) continue;
+        const duplicate=seen.has("r:" + raw);
+        if(duplicate&&!/Identifier(?:DietaryEnergyConsumed|DietaryProtein|StepCount)"/.test(raw))continue;
         seen.add("r:" + raw);
         const attrs = Object.fromEntries(
           Array.from(raw.matchAll(/(\w+)="([^"]*)"/g), (a) => [a[1], a[2]]),
@@ -202,6 +210,11 @@ async function read(file: File, form: HTMLFormElement, progress: HTMLElement): P
         const days = map.get(src) ?? new Map<string, Bucket>();
         const day = date(start);
         const bucket = days.get(day) ?? { sum: 0, count: 0 };
+        if(duplicate){
+          bucket.extra=(bucket.extra??0)+n;
+          bucket.duplicates=(bucket.duplicates??0)+1;
+          continue;
+        }
         bucket.sum += n;
         bucket.count++;
         days.set(day, bucket);
@@ -244,18 +257,21 @@ async function read(file: File, form: HTMLFormElement, progress: HTMLElement): P
         parsed.workouts.set(src, list);
         count++;
       }
-      progress.textContent = `Leyendo en este equipo · ${count.toLocaleString("es-CO")} registros compatibles`;
+      progress(`Leyendo en este equipo · ${count.toLocaleString("es-CO")} registros compatibles`);
     }
   } finally {
     await stream.cancel();
   }
   if (!root || !closed || !count)
     throw Error(
-      "Selecciona el ZIP de Salud o su export.xml completo, con registros compatibles.",
+      "Selecciona el ZIP de Salud o su XML completo, con registros compatibles.",
     );
   for(const [field,group] of [["steps",steps],["sleep",nights]] as const){
     for(const [src,ranges] of group){
-      const days=intervals(ranges,field==="sleep");
+      const stats={overlaps:0};
+      const days=intervals(ranges,field==="sleep",local,stats);
+      if(field==="steps")parsed.overlaps.set(src,stats.overlaps);
+      if(field==="sleep")for(const day of days.keys())if(day>date(Date.now()))days.delete(day);
       if(!days.size)continue;
       if(!parsed.daily.has(field))parsed.daily.set(field,new Map());
       parsed.daily.get(field)!.set(src,new Map([...days].map(([day,sum])=>[day,{sum,count:1}])));
@@ -379,11 +395,13 @@ export function healthForm() {
   return `<p>En tu iPhone, abre Salud → perfil → Exportar todos los datos de salud. Elige el ZIP descargado o, si lo descomprimiste, export.xml o exportar.xml.</p>
  <button type="button" class="link" data-watch hidden>Vigilar un archivo de Salud</button><small data-watch-status aria-live="polite"></small>
  <label>Archivo local de Salud · ZIP o XML<input type="file" accept=".xml,.zip,application/zip,text/xml" required></label>
- <p class="micro">Lectura local del ZIP o XML: pasos, sueño, energía, proteína, peso, frecuencia cardiaca en reposo, variabilidad del ritmo cardiaco (HRV) y entrenamientos. Hora de Colombia; el sueño va de mediodía a mediodía. Peso y corazón se resumen por día usando la fuente elegida. Los entrenamientos se guardan como actividad, sin series detalladas. Elige una fuente por indicador para evitar duplicados. Verás una vista previa antes de guardar y se conservan los datos existentes.</p>
+ <label>Zona horaria<select id="health-zone"><option value="co">Colombia</option><option value="local">Hora local del dispositivo</option></select></label>
+ <p class="micro">Lectura local del ZIP o XML: pasos, sueño, energía, proteína, peso, frecuencia cardiaca en reposo, variabilidad del ritmo cardiaco (HRV) y entrenamientos. El sueño va de mediodía a mediodía. Peso y corazón se resumen por día usando la fuente elegida. Los entrenamientos se guardan como actividad, sin series detalladas. Elige una fuente por indicador para evitar duplicados. Verás una vista previa antes de guardar y se conservan los datos existentes.</p>
  <p class="micro">Los pasos superpuestos se prorratean por tiempo. El sueño descuenta intervalos de vigilia de la misma fuente.</p><div class="sources"></div><div class="health-preview" aria-live="polite"></div><div class="estimate" aria-live="polite"></div>`;
 }
 export function bindHealth(form: HTMLFormElement) {
-  const field = form.querySelector("input")!,
+  const zone=form.querySelector<HTMLSelectElement>("#health-zone")!;
+  const field = form.querySelector<HTMLInputElement>('input[type="file"]')!,
     panel = form.querySelector<HTMLElement>(".sources")!,
     previewBox = form.querySelector<HTMLElement>(".health-preview")!,
     message = form.querySelector<HTMLElement>(".estimate")!,
@@ -393,6 +411,7 @@ export function bindHealth(form: HTMLFormElement) {
     pending.delete(form);panel.replaceChildren();panel.onchange=null;
     previewBox.replaceChildren();message.textContent="";
   });
+  zone.onchange=()=>{if(field.files?.length&&!field.disabled)field.dispatchEvent(new Event("change"))};
   field.onchange = async () => {
     pending.delete(form);
     submit.disabled = true;
@@ -403,7 +422,11 @@ export function bindHealth(form: HTMLFormElement) {
     if (!file) return;
     field.disabled = true;
     try {
-      const parsed = await read(file, form, message);
+      zone.disabled=true;
+      const local=zone.value==="local";
+      const date=(ms:number)=>civilDate(ms,local);
+      const parsed=await readHealth(file,local,()=>form.isConnected&&!!form.closest("dialog[open]"),text=>{message.textContent=text});
+      if(!form.isConnected||!form.closest("dialog[open]"))return;
       for (const key of order) {
         const options = parsed.daily.get(key);
         if (!options?.size) continue;
@@ -416,6 +439,11 @@ export function bindHealth(form: HTMLFormElement) {
             )
             .join("")}</select></label>`,
         );
+      }
+      for(const key of ["kcal","protein"] as const){
+        const sources=parsed.daily.get(key);
+        if(sources&&[...sources.values()].some(days=>[...days.values()].some(b=>b.duplicates)))
+          panel.insertAdjacentHTML("beforeend",`<label data-repeat="${key}" hidden><input type="checkbox"> Contar también porciones idénticas de ${esc(fields[key])}</label>`);
       }
       if (parsed.weights.size) {
         panel.insertAdjacentHTML(
@@ -447,17 +475,38 @@ export function bindHealth(form: HTMLFormElement) {
           return select ? select.value : "";
         };
         const rows: Totals = {};
+        const hints:string[]=[];
         let skipped = 0,
           total = 0;
         for (const key of order) {
           const selected = choice(key);
-          if (selected === "") continue;
+          const repeat=panel.querySelector<HTMLElement>(`[data-repeat="${key}"]`);
+          const box=repeat?.querySelector<HTMLInputElement>("input");
+          if(repeat)repeat.hidden=true;
+          if (selected === "") {
+            if((parsed.daily.get(key)?.size??0)>1)hints.push(fields[key]+" con varias fuentes. Elige una para incluirlo.");
+            if(box){box.checked=false;delete box.dataset.choice}
+            continue;
+          }
           const options = parsed.daily.get(key);
           if (!options) continue;
           const sourceDays = [...options.values()][Number(selected)];
           if (!sourceDays) continue;
+          if(key==="steps"){
+            const n=parsed.overlaps.get([...options.keys()][Number(selected)]);
+            if(n)hints.push(n+" registros de pasos superpuestos o repetidos ajustados.");
+          }
+          if(repeat&&box){
+            if(box.dataset.choice!==selected)box.checked=false;
+            box.dataset.choice=selected;
+            const extra=[...sourceDays.values()].reduce((sum,b)=>sum+(b.extra??0),0);
+            if(extra>0){
+              repeat.hidden=false;
+              hints.push("Porciones idénticas "+(box.checked?"incluidas":"omitidas")+" · "+valueText(key,extra)+" "+unit(key)+".");
+            }
+          }
           for (const [day, bucket] of sourceDays) {
-            const raw = averages.includes(key) ? bucket.sum / bucket.count : bucket.sum;
+            const raw = averages.includes(key) ? bucket.sum / bucket.count : bucket.sum+(box?.checked?(bucket.extra??0):0);
             const n = key === "steps" ? Math.round(raw) : Math.round(raw * 100) / 100;
             if (
               db.daily?.[day]?.[key] != null ||
@@ -547,6 +596,7 @@ export function bindHealth(form: HTMLFormElement) {
         }. ${skipped} existentes o fuera de rango omitidos.${
           days.length ? ` Desde ${days[0]} hasta ${days.at(-1)}.` : ""
         }`;
+        if(hints.length)message.textContent+=" "+hints.join(" ");
         const built: Built = { rows, weights: newWeights, workouts: newWorkouts, stats, skipped, total, days };
         previewBox.innerHTML = previewHtml(built);
         pending.set(form, {
@@ -574,6 +624,7 @@ export function bindHealth(form: HTMLFormElement) {
       message.textContent =
         e instanceof Error ? e.message : "No se pudo leer el archivo.";
     } finally {
+      zone.disabled=false;
       field.disabled = false;
     }
   };
