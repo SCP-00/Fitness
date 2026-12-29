@@ -1,0 +1,65 @@
+name: OptiGain Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'OptiGain/**'
+      - '.github/workflows/windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: windows-2025
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: OptiGain
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked dependencies
+        run: |
+          npm ci --ignore-scripts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo fetch --locked
+      - run: npm run build
+      - run: node scripts/check-package.mjs
+      - run: cargo test --locked -p training-engine
+      - run: cargo build --locked -p training-engine --bin planner
+      - name: Desktop regression tests
+        run: |
+          $tests = Get-ChildItem scripts/*.test.mjs | Where-Object Name -NotIn 'rig.test.mjs','tissue.test.mjs','contact.test.mjs','watch-health.test.mjs'
+          node --experimental-strip-types --test @($tests.FullName)
+      - run: node scripts/rig.test.mjs
+      - run: node scripts/tissue.test.mjs
+      - run: node scripts/contact.test.mjs
+      - run: node scripts/health-test.mjs
+      - run: cargo build --release --locked -p optigain --bin optigain
+      - run: ./scripts/smoke.ps1
+      - name: Package and exercise isolated install and rollback
+        run: |
+          New-Item -ItemType Directory -Force qa | Out-Null
+          ./scripts/package-windows.ps1
+      - name: Stage only verified binaries
+        run: |
+          New-Item -ItemType Directory -Force windows-pilot | Out-Null
+          Copy-Item target/release/optigain.exe windows-pilot/OptiGain.exe
+          Copy-Item OptiGainSetup.exe windows-pilot/
+          Get-FileHash windows-pilot/*.exe -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  $(Split-Path $_.Path -Leaf)"
+          } | Set-Content windows-pilot/SHA256SUMS.txt -Encoding ascii
+          "Unsigned test build from $env:GITHUB_SHA" | Set-Content windows-pilot/BUILD.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OptiGain-Windows-x64-unsigned-${{ github.sha }}
+          path: OptiGain/windows-pilot/
+          if-no-files-found: error
+          retention-days: 14
