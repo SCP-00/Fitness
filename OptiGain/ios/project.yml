@@ -13,8 +13,23 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         TARGETED_DEVICE_FAMILY: "1,2"
+  OptiGainUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [UITests]
+    dependencies:
+      - target: OptiGain
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.optigain.training.pilot.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
 schemes:
   OptiGain:
     build:
       targets:
         OptiGain: all
+    test:
+      targets:
+        - OptiGainUITests

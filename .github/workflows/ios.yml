@@ -42,3 +42,24 @@ jobs:
           path: OptiGain/ios/OptiGain-Simulator.zip
           retention-days: 7
           if-no-files-found: error
+      - name: Verify demo on iPhone simulator
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
+          runtimes=json.load(sys.stdin)["devices"]
+          phones=[p for runtime in sorted(runtimes,reverse=True) if ".iOS-" in runtime for p in runtimes[runtime] if p["name"].startswith("iPhone")]
+          print(next((p for p in phones if "Pro Max" in p["name"]),phones[0])["udid"])')
+          xcrun simctl bootstatus "$id" -b
+          xcodebuild test -project OptiGain.xcodeproj -scheme OptiGain -destination "platform=iOS Simulator,id=$id" -derivedDataPath build -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/Workout.xcresult"
+      - name: Export simulator screenshots
+        if: always()
+        run: |
+          if test -d "$RUNNER_TEMP/Workout.xcresult"; then
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Workout.xcresult" --output-path "$RUNNER_TEMP/screens"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: OptiGain-iPhone-Preview
+          path: ${{ runner.temp }}/screens/
+          if-no-files-found: warn
+          retention-days: 7
