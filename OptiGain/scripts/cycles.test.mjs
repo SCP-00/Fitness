@@ -14,3 +14,20 @@ test("no invented returns across gaps, noise or a partial",()=>{
  assert.deepEqual(cycles(clip.map(([t,a])=>[t,a/10])),[]);
  assert.deepEqual(cycles(clip.map(([t,a],i)=>[t,i%32===16?null:a])),[]);
 });
+import {describeCycles} from "../ui/studio/cycles.js";
+test("slower return to turn, hidden opposite side and reduced range",()=>{
+ function variant(amplitude){
+   const series=clip.map(([t,a])=>[t,a,a+7]);
+   for(let i=1;i<=64;i++)series.push([3200+50*i,150-amplitude*(1-Math.cos(i*Math.PI/32)),null]);
+   return describeCycles(series);
+ }
+ const reps=variant(45);
+ assert.equal(reps.length,3);
+ assert.equal(reps[0].delta,7);
+ assert.equal(reps[0].speedPct,undefined);
+ assert.equal(reps[2].delta,null);
+ assert.ok(reps[2].speedPct<=-40&&reps[2].speedPct>=-60);
+ const partial=variant(30)[2];
+ assert.ok(partial.rangePct<80);
+ assert.equal(partial.speedPct,undefined);
+});

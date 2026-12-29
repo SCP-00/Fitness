@@ -29,3 +29,32 @@ export function cycles(samples) {
   flush();
   return out;
 }
+
+// Compare only paired, visible samples in the selected cycle. Never infer
+// strength, bar velocity or an injury risk from a projected angle.
+export function describeCycles(samples){
+  const reps=cycles(samples);
+  const median=arr=>arr.sort((a,b)=>a-b)[Math.floor(arr.length/2)];
+  const result=reps.map(rep=>{
+    const rows=samples.filter(([t])=>t>=rep.start&&t<=rep.end);
+    const paired=rows.filter(([,a,b])=>Number.isFinite(a)&&Number.isFinite(b));
+    const pairedRatio=paired.length/rows.length;
+    const enough=pairedRatio>=.85&&paired.length>=8&&
+      paired[0][0]-rep.start<=100&&rep.end-paired.at(-1)[0]<=100&&
+      paired.every(([t],i)=>!i||t-paired[i-1][0]<=150);
+    const delta=enough?Math.round(median(paired.map(([,a,b])=>Math.abs(a-b)))):null;
+    const outward=rows.filter(([t])=>t<=rep.turn);
+    const speed=outward.length>=6?Math.round(Math.abs(outward.at(-1)[1]-outward[0][1])*1000/(rep.turn-rep.start)):null;
+    return {...rep,delta,speed,pairedRatio};
+  });
+  const reference=result.slice(0,2);
+  if(result.length>=3&&reference.every(r=>r.speed>0)){
+    const rate=(reference[0].speed+reference[1].speed)/2;
+    const arc=(reference[0].arc+reference[1].arc)/2;
+    for(const r of result.slice(2)){
+      r.rangePct=Math.round(100*r.arc/arc);
+      if(r.speed!==null&&Math.abs(r.arc/arc-1)<=.10)r.speedPct=Math.round(100*(r.speed/rate-1));
+    }
+  }
+  return result;
+}

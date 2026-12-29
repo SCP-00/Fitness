@@ -1,4 +1,4 @@
-import {cycles} from "./cycles.js";
+import {describeCycles} from "./cycles.js";
 import {importTrack,poseAt} from "./poseTrack.js";
 // Local reference only. Three manually identified landmarks can follow a
 // textured patch in nearby frames. Reject flat, ambiguous or large jumps.
@@ -169,13 +169,19 @@ export function comparison(host,pause,move){
   function scan(){
     const panel=part("cycles");panel.replaceChildren();
     if(!track)return;
-    const reps=cycles(track.map(([ms])=>{
+    const reps=describeCycles(track.map(([ms])=>{
       const p=poseAt(track,ms/1000,joint.value,side.value,canvas.width,canvas.height);
-      return [ms,p.length===3?angle(p):null];
+      const q=poseAt(track,ms/1000,joint.value,side.value==="R"?"L":"R",canvas.width,canvas.height);
+      return [ms,p.length===3?angle(p):null,q.length===3?angle(q):null];
     }));
     const note=document.createElement("p");
     note.textContent=reps.length?reps.length+" ciclos posibles en el vídeo completo. Elige uno para revisar el giro. El arco es una estimación en 2D.":"Sin ciclos claros. Comienza el vídeo en la posición inicial o selecciona otra articulación.";
     panel.append(note);
+    if(reps.length){
+      const explain=document.createElement("p");
+      explain.textContent="Velocidad angular media hasta el giro. La diferencia entre lados es la mediana en la imagen y depende de la cámara. Desde el tercer ciclo se compara con los dos primeros si el arco es similar. Sin efecto en el plan.";
+      panel.append(explain);
+    }
     for(const [i,r] of reps.entries()){
       const b=document.createElement("button");b.type="button";
       b.textContent="#"+(i+1)+" · "+((r.end-r.start)/1000).toFixed(2)+" s · "+r.arc+"°";
@@ -183,7 +189,14 @@ export function comparison(host,pause,move){
         pause();lo=r.start/1000;hi=Math.min(video.duration,r.end/1000);turn=r.turn/1000;
         empty();manual=true;seek(turn);if(!video.seeking)align();
       };
-      panel.append(b);
+      const stats=document.createElement("p");
+      const values=[r.speed===null?"Pocas muestras":r.speed+"°/s hasta el giro",
+        r.delta===null?"Sin comparación bilateral":"Diferencia entre lados "+r.delta+"°",
+        "Ambos lados visibles "+Math.round(100*r.pairedRatio)+" %"];
+      if(r.rangePct!==undefined)values.push("Arco "+r.rangePct+" % del inicial",
+        r.speedPct===undefined?"Velocidad no comparable":"Velocidad "+(r.speedPct>0?"+":"")+r.speedPct+" %");
+      stats.textContent=values.join(" · ");
+      panel.append(b,stats);
     }
   }
   joint.onchange=side.onchange=()=>{pause();empty();scan();if(previous)draw();if(hi)align()};

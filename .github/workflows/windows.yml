@@ -49,6 +49,8 @@ jobs:
           FACES: '1'
         run: node scripts/contact.test.mjs
       - run: node scripts/health-test.mjs
+      - run: node scripts/travel-smoke.mjs
+      - run: node scripts/watch-health.test.mjs
       - run: cargo build --release --locked -p optigain --bin optigain
       - run: ./scripts/smoke.ps1
       - name: Package and exercise isolated install and rollback

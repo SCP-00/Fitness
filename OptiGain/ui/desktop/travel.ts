@@ -23,7 +23,7 @@ function phone(encoded:string){
    const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;
  };
  const btn=(text:string,fn:()=>void,parent:HTMLElement)=>{
-   const b=el("button",text,parent);b.onclick=fn;return b;
+   const b=el("button",text,parent) as HTMLButtonElement;b.onclick=fn;return b;
  };
  const date=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
  form.onsubmit=async e=>{
@@ -56,7 +56,24 @@ function phone(encoded:string){
        const next=document.querySelector<HTMLButtonElement>("button[data-slot]:not(:disabled)");
        (next?.closest("article")??document.querySelector("main>button.primary"))?.scrollIntoView({block:"start"});
      },main);
+     let measured:number|undefined;
+     const mark=btn("Empiezo la siguiente serie",()=>{
+       const previous=rows.at(-1);
+       if(!previous?.at||previous.warm)return;
+       const seconds=Math.round((Date.now()-Date.parse(previous.at))/1000);
+       if(seconds<1||seconds>3600){note.textContent="Pausa fuera del intervalo de registro.";return}
+       measured=seconds;
+       mark.textContent="Pausa marcada · "+seconds+" s";
+       mark.disabled=true;
+       timer=0;rest.textContent="";
+     },main);
      const refresh=()=>{
+       measured=undefined;
+       mark.textContent="Empiezo la siguiente serie";
+       mark.disabled=false;
+       const previous=rows.at(-1);
+       mark.hidden=past||!previous||!!previous.warm||rows.filter(r=>!r.warm&&r.id===previous.id).length>=previous.target;
+       mark.style.display=mark.hidden?"none":"block";
        const n=rows.filter(r=>!r.warm).length;count.textContent=n+(n===1?" serie efectiva · ":" series efectivas · ")+rows.filter(r=>r.warm).length+" de calentamiento";
        progress.value=n;jump.textContent=n>=progress.max?"Ir al cierre":"Ir al siguiente ejercicio";
        log.replaceChildren();
@@ -108,10 +125,10 @@ function phone(encoded:string){
          if(date()!==ticket.day||!weight.value||!reps.value||!reps.checkValidity()||rows.length>=100){note.textContent="Revisa la fecha, carga y repeticiones.";return}
          const at=new Date().toISOString();if(!started)started=at;
          const prev=rows.at(-1);
-         const gap=prev?.at?Math.round((Date.parse(at)-Date.parse(prev.at))/1000):0;
-         if(!warm)lastTap=performance.now();
+         const gap=prev?.id===s.id&&!prev.warm?measured:undefined;
+         lastTap=performance.now();
          rows.push({id:s.id,limiter:warm?undefined:limiter.value||undefined,grams:Number(weight.value),reps:Number(reps.value),rir:rir.value===""?null:Number(rir.value),warm,target:s.sets,at,
-           weekTrigger:warm?undefined:ticket.weekTrigger,restSeconds:!warm&&gap>0&&gap<=3600?gap:undefined,
+           weekTrigger:warm?undefined:ticket.weekTrigger,restSeconds:warm?undefined:gap,
            trialBase:warm?undefined:s.trialBase,unloading:!warm&&s.unloading,plannedReps:s.reps,plannedGrams:s.grams});
          limiter.value="";rir.value="";timer=warm?0:Date.now()+s.rest*1000;persist();
        };

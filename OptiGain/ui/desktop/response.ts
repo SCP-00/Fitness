@@ -1,3 +1,4 @@
+import {limiterPattern} from "./coachStudy.js";
 import { recoveryCue } from "./personal-recovery.js";
 import { db, days, fmt, names, esc, places, type Slot } from "../model.js";
 import { muscle, roles } from "./muscles.js";
@@ -73,8 +74,12 @@ export function planReview(history:typeof db.history,location:string,now=Date.no
    const mode=first.unloading?"Descarga":first.trialBase?"Prueba de volumen":"";
    const target=first.plannedReps!=null? " · "+first.target+" previstas":"";
    const note=measured.length?reached+" de "+measured.length+" series comparables alcanzaron las repeticiones previstas":sets.some(r=>r.plannedGrams!=null)?"Carga diferente · sin comparación":"Sin carga objetivo comparable";
+   const pattern=limiterPattern({history},id,location,first.grams,now);
+   const comparable=measured.reduce((sum,r)=>sum+r.reps,0);
+   const expected=measured.reduce((sum,r)=>sum+r.plannedReps!,0);
+   const comparison=measured.length?comparable+" repeticiones de "+expected+" previstas a la carga objetivo. ":"";
    const missing=sets.filter(r=>r.rir==null).length;
-   return '<div class="old-reference"><b>'+esc(names[id]??id)+(mode?" · "+mode:"")+'</b><span>'+sets.length+' series registradas'+target+'</span><small>'+note+(missing?" · Sin RIR en "+missing:"")+'</small></div>';
+   return '<div class="old-reference"><b>'+esc(names[id]??id)+(mode?" · "+mode:"")+'</b><span>'+sets.length+' series registradas'+target+'</span><small>'+comparison+note+(missing?" · Sin RIR en "+missing:"")+'</small>'+(pattern?'<small>'+esc(pattern)+'</small>':'')+'</div>';
  });
  return '<section class="baseline" id="plan-review"><h2>Tu última sesión frente al plan</h2><p>'+new Date(latest.at).toLocaleDateString("es-CO")+' · '+work.length+' series de trabajo</p>'+rows.join("")+'<p class="micro">Solo se comparan las series realizadas con la carga prevista. Un objetivo alcanzado por sí solo no justifica subir el peso.</p></section>';
 }

@@ -170,3 +170,28 @@ export async function adaptCalves(
   slots[index] = { ...next, coachSwitch: "dbcalf" };
   return { ...proposal, slots };
 }
+
+// Each day has one vote. Missing feedback is unknown rather than a negative.
+export function limiterPattern(state:Pick<State,"history">,id:string,place:string,grams:number,now=Date.now()){
+  const days=new Map<string,Set<string>>();
+  const labels:Record<string,string>={grip:"agarre",core:"estabilidad del torso",general:"cansancio general",target:"músculo objetivo"};
+  for(const h of state.history){
+    const t=Date.parse(h.at);
+    if(h.location!==place||!Number.isFinite(t)||t>now||now-t>56*86400000)continue;
+    const date=new Date(t);
+    const key=[date.getFullYear(),date.getMonth(),date.getDate()].join("-");
+    for(const row of h.sets){
+      if(row.id!==id||row.grams!==grams||row.warm||row.unloading||!row.limiter||!Object.hasOwn(labels,row.limiter))continue;
+      if(!days.has(key))days.set(key,new Set());
+      days.get(key)!.add(row.limiter);
+    }
+  }
+  if(!days.size)return "";
+  const totals=Object.keys(labels).map(k=>({k,n:[...days.values()].filter(s=>s.has(k)).length})).sort((a,b)=>b.n-a.n);
+  const top=totals[0];
+  if(top.n===totals[1].n)return "Límites variados en "+days.size+" días con valoración a esta carga. Sin un patrón dominante.";
+  const repeated=top.n>=3&&top.n/days.size>=.75;
+  return "A igual carga y lugar señalaste "+labels[top.k]+" en "+top.n+" de "+days.size+
+    " días con valoración en las últimas 8 semanas. "+(repeated?"Se repite en tus registros.":"Evidencia limitada.")+
+    (id==="dbcalf"&&top.k==="grip"?" Compara la variante a una pierna con apoyo antes de subir la carga.":"");
+}

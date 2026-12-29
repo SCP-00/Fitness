@@ -45,3 +45,11 @@ test("grip feedback is a manual suggestion even on an easy set",()=>{
  assert.equal(advice.manual,true);
  assert.equal(advice.id,"singlecalf");
 });
+import {limiterPattern} from "../ui/desktop/coachStudy.ts";
+test("feedback counts days at same load, ignores warmup, missing data and deload",()=>{
+ const row={id:"dbcalf",grams:5000,limiter:"grip"};
+ const history=[1,1,2,3,4,5,6,7,8,60].map((d,i)=>({at:new Date(now-d*86400000).toISOString(),location:i===8?"gym":"home",
+ sets:[{...row,warm:i===4,unloading:i===5,grams:i===6?6000:5000,limiter:i===7?undefined:"grip"}]}));
+ assert.match(limiterPattern({history},"dbcalf","home",5000,now),/agarre en 3 de 3.*Se repite/);
+ assert.equal(limiterPattern({history},"dbcalf","home",7000,now),"");
+});

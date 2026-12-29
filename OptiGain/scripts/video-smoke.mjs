@@ -45,6 +45,8 @@ try{
  if(video.ms>=2000){
    await p.setInputFiles("[data-track]",{name:"cycles.pose.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({...track,frames}))});
    await p.waitForFunction(()=>document.querySelectorAll("[data-cycles] button").length===2,null,{timeout:5000});
+   assert.match(await p.innerText("[data-cycles]"),/°\/s hasta el giro/);
+   assert.match(await p.innerText("[data-cycles]"),/Sin comparación bilateral/);
    await p.locator("[data-cycles] button").last().click();
    await p.waitForFunction(()=>Math.abs(document.querySelector("#compare-video video").currentTime-3)<.15);
    console.log("PASS two cycles and second turn");

@@ -193,3 +193,13 @@ Desde OptiGain ejecuta `node scripts/audit-body.mjs`. Para aislar una trayectori
 Se distribuyen esferas interiores sobre brazos, antebrazos, palmas, muslos, piernas y torso. Se escala el radio por la longitud del fémur de cada rig. Cada 1/12 de segundo se obtiene otra pose. Para cada par se minimiza la distancia relativa durante el intervalo, suponiendo interpolación lineal de los centros. Se excluyen contactos dentro de la misma extremidad y entre torso y muslo proximal. Esta aproximación no cubre la superficie completa, los dedos individuales, los pliegues del mismo brazo ni la trayectoria curva exacta.
 
 La primera revisión señaló el apoyo en remo, el brazo en la elevación lateral de pierna y ambos modelos en el puente cargado. Se desplazó la mano de apoyo, se adelantó el brazo y se amplió el agarre del puente respectivamente. La revisión posterior comprobó 17.568 intervalos sin alertas de estas sondas. Los desplazamientos de los tejidos en flexión se calculan por lado y se atenúan junto al tendón. El codo tiene una corrección máxima de 3 mm y la rodilla de 4 mm. Son decisiones de modelado pendientes de revisión profesional.
+
+## Comparar ciclos con vídeo
+
+El visor muestra la velocidad angular media hasta el giro en grados por segundo, con seis muestras como mínimo. La referencia es la media de los dos primeros ciclos. A partir del tercero se omite la variación de velocidad cuando el recorrido difiere más del 10 % del inicial. El visor mide una proyección, no la velocidad de la carga.
+
+Para comparar lados se usa la mediana de las diferencias angulares absolutas de los mismos fotogramas. Se exigen ocho pares, cobertura mínima del 85 %, muestras cerca de ambos extremos y huecos de hasta 150 ms. Estos filtros no corrigen la perspectiva y no permiten diagnosticar asimetrías. Las mediciones no se guardan en el historial.
+
+## Registro portátil y esfuerzo
+
+El botón «Empiezo la siguiente serie» mide la pausa desde el registro anterior. La pausa solo se incorpora si ambas series son efectivas y del mismo ejercicio. Los registros antiguos se conservan. La revisión del plan cuenta cada día con valoración una sola vez por limitante, ejercicio, lugar y carga en los últimos 56 días. Omite calentamientos y descargas. La etiqueta de recurrencia exige tres días y presencia en al menos el 75 % de los días valorados. Es un resumen descriptivo, sin efecto automático sobre la carga.
