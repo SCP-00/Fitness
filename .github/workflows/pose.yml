@@ -26,3 +26,5 @@ jobs:
           Invoke-WebRequest https://storage.googleapis.com/mediapipe-assets/pose.jpg -OutFile "$env:RUNNER_TEMP/reference.jpg"
           Invoke-WebRequest https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task -OutFile "$env:RUNNER_TEMP/lite.task"
           python OptiGain/pose/check_pipeline.py "$env:RUNNER_TEMP/lite.task" "$env:RUNNER_TEMP/reference.jpg"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python OptiGain/pose/check_motion.py "$env:RUNNER_TEMP/lite.task"
