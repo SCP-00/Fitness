@@ -35,6 +35,20 @@ try{
  await p.setInputFiles("[data-track]",{name:"sample.pose.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(track))});
  await p.waitForFunction(()=>document.querySelector("[data-result]").textContent.includes("MediaPipe"),null,{timeout:5000});
  assert.match(await p.innerText("[data-result]"),/90°/);
+ // Two projected elbow cycles over the same four-second sample.
+ const frames=Array.from({length:81},(_,i)=>{
+   const a=(100+45*Math.cos(i*Math.PI/20))*Math.PI/180;
+   const q=pts.slice();
+   q[16]=[.5+d*Math.sin(a)/video.width,.5-d*Math.cos(a)/video.height,.95];
+   return [i*50,q];
+ });
+ if(video.ms>=2000){
+   await p.setInputFiles("[data-track]",{name:"cycles.pose.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({...track,frames}))});
+   await p.waitForFunction(()=>document.querySelectorAll("[data-cycles] button").length===2,null,{timeout:5000});
+   await p.locator("[data-cycles] button").last().click();
+   await p.waitForFunction(()=>Math.abs(document.querySelector("#compare-video video").currentTime-3)<.15);
+   console.log("PASS two cycles and second turn");
+ }
  await p.click("[data-disable]");
  await p.click('#compare-video > button:last-child');
  assert.equal(await canvas.isVisible(),false);

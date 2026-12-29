@@ -249,6 +249,7 @@ function check(s: Snapshot) {
         num(r.reps) &&
         num(r.grams) &&
         (r.rir === null || num(r.rir)) &&
+        (r.limiter === undefined || ["grip","target","core","general"].includes(r.limiter)) &&
         (r.restSeconds === undefined || integer(r.restSeconds, 0, 7200)) &&
         (r.weekTrigger===undefined||(Array.isArray(r.weekTrigger)&&r.weekTrigger.length>=2&&r.weekTrigger.length<=7&&r.weekTrigger.every((id:string)=>own(names,id)))) &&
         (r.unloading===undefined||typeof r.unloading==="boolean") &&

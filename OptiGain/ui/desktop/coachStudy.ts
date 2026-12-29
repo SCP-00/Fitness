@@ -43,6 +43,10 @@ export function coachStudy(
   if (!recent.length) return;
   const first = recent[0];
   if (first.some((r) => r.unloading)) return;
+  if(s.id==="dbcalf" && first.some(r=>r.limiter==="grip"))
+    return {id:"singlecalf",manual:true,label:"Comparar gemelos sin carga",
+      why:"En la última sesión señalaste que el agarre te limitó. Revisa la variante a una pierna con apoyo antes de cambiar tu plan."};
+  if(first.some(r=>["general","core","grip"].includes(r.limiter??"")))return;
   const load = first[0].grams;
   const consistent =
     recent.length === 2 &&
@@ -135,6 +139,7 @@ export async function adaptCalves(
   const slot = plan.slots[index];
   if (
     slot.reason !== "limit" ||
+    coachStudy(slot,state,place,energy,blocked,now)?.manual ||
     !slot.alternatives?.some((s) => s.id === "singlecalf") ||
     coachStudy(slot, state, place, energy, blocked, now)?.id !== "singlecalf"
   )

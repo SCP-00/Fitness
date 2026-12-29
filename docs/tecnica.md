@@ -150,6 +150,12 @@ El visor omite la diferencia si el modelo está fuera del plano visible, si un s
 
 Sigue la [guía de Windows](../OptiGain/pose/LEEME.md) para generar una trayectoria con MediaPipe. El visor valida la huella SHA-256 del vídeo, su formato de imagen y las marcas de tiempo. Omite muestras con más de una persona detectada, puntos fuera de cuadro, visibilidad o presencia inferior a 0,70 y huecos superiores a 65 ms respecto al fotograma más próximo. La prueba automática del visor utiliza coordenadas sintéticas. Falta validar el detector con grabaciones reales en Windows.
 
+### Buscar repeticiones
+
+Al cargar la trayectoria, el visor busca ciclos en el vídeo completo para la articulación y el lado elegidos. Empieza el clip en la posición de salida. Selecciona un ciclo para saltar al giro y ajustar sus límites. Revisa siempre las marcas. La lista no se añade al historial.
+
+El detector usa la mediana de tres muestras, busca desplazamientos de al menos 30° y una vuelta próxima al ángulo inicial, con al menos 220 ms por fase. Descarta ciclos de más de 15 s y separa los tramos con huecos o sin puntos fiables. Puede omitir movimientos cortos, isometrías o repeticiones grabadas desde una vista oblicua. Son umbrales de detección experimental. No definen una repetición válida ni el recorrido que deberías alcanzar.
+
 ### Auditoría de las manos
 
 Las pruebas por cara recortan triángulos contra piezas finitas. El ajuste nuevo separa los correctivos de cada mano y recalcula la forma cerrada alrededor del eje conservando la malla abierta. Se puede regenerar desde OptiGain con Python, NumPy y SciPy mediante `node scripts/fit-grip.mjs`. El visor usa los desplazamientos precalculados.

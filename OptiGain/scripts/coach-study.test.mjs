@@ -38,3 +38,10 @@ test("engine replan uses an independent bodyweight prescription and respects ove
  state.history[1].at=state.history[0].at;
  assert.equal(await choose(),plan);
 });
+test("grip feedback is a manual suggestion even on an easy set",()=>{
+ setup("dbcalf",5000);
+ state.history[0].sets[1].limiter="grip";
+ const advice=coachStudy({id:"dbcalf",group:"calves",sets:2,high:10,options:[5000]},state,"home","ready",[],now);
+ assert.equal(advice.manual,true);
+ assert.equal(advice.id,"singlecalf");
+});

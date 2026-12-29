@@ -6,6 +6,12 @@ Entrenador local para planificar sesiones de fuerza, registrar series y revisar 
 
 El [flujo de Windows](https://github.com/SCP-00/Fitness/actions/workflows/windows.yml) está configurado para generar un paquete de prueba sin firma tras superar las comprobaciones. Comprueba el resultado del commit antes de descargarlo.
 
+## iPhone y registro de esfuerzo
+
+El [piloto SwiftUI](OptiGain/ios/README.md) recibe un plan cifrado .ogplan desde Agenda y devuelve una sesión .rbs que se revisa en el PC. Su compilación para simulador y la interoperabilidad se comprueban mediante el [flujo de iOS](https://github.com/SCP-00/Fitness/actions/workflows/ios.yml). Aún requiere validación en hardware real.
+
+En el registro de cada serie efectiva puedes indicar qué te limitó. Si en gemelos con mancuernas marcaste el agarre, el entrenador permite comparar la alternativa unilateral con apoyo. Esa marca por sí sola no cambia el plan automáticamente.
+
 ## Estudio de técnica
 
 Para probar la [detección opcional de postura en Windows](OptiGain/pose/LEEME.md), procesa una grabación local y carga el archivo .pose.json en el visor. El marcado manual funciona sin instalar Python.

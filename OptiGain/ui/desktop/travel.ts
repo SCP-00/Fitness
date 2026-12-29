@@ -98,6 +98,8 @@ function phone(encoded:string){
        const rir=field("select","Repeticiones en reserva") as HTMLSelectElement;
        rir.add(new Option("Sin valorar",""));
        for(let i=0;i<=5;i++)rir.add(new Option(i===5?"5 o más":String(i),String(i)));
+       const limiter=field("select","¿Qué te limitó?") as HTMLSelectElement;
+       for(const [value,text] of Object.entries({"":"Sin indicar",grip:"Agarre o antebrazos",target:"Músculo objetivo",core:"Estabilidad del torso",general:"Cansancio general"}))limiter.add(new Option(text,value));
        reps.inputMode="numeric";
        let lastTap=-Infinity;
        const add=(warm:boolean)=>{
@@ -108,10 +110,10 @@ function phone(encoded:string){
          const prev=rows.at(-1);
          const gap=prev?.at?Math.round((Date.parse(at)-Date.parse(prev.at))/1000):0;
          if(!warm)lastTap=performance.now();
-         rows.push({id:s.id,grams:Number(weight.value),reps:Number(reps.value),rir:rir.value===""?null:Number(rir.value),warm,target:s.sets,at,
+         rows.push({id:s.id,limiter:warm?undefined:limiter.value||undefined,grams:Number(weight.value),reps:Number(reps.value),rir:rir.value===""?null:Number(rir.value),warm,target:s.sets,at,
            weekTrigger:warm?undefined:ticket.weekTrigger,restSeconds:!warm&&gap>0&&gap<=3600?gap:undefined,
            trialBase:warm?undefined:s.trialBase,unloading:!warm&&s.unloading,plannedReps:s.reps,plannedGrams:s.grams});
-         rir.value="";timer=warm?0:Date.now()+s.rest*1000;persist();
+         limiter.value="";rir.value="";timer=warm?0:Date.now()+s.rest*1000;persist();
        };
        const b=btn("Registrar",()=>add(false),card);b.dataset.slot=s.id;b.dataset.max=String(s.sets);b.className="primary";
        btn("Solo calentamiento",()=>add(true),card);
@@ -214,10 +216,11 @@ function validate(s:Session){
  let prev=s.at;
  const sets=s.sets.map(r=>{
    if(!r||typeof r.id!=="string"||!Object.hasOwn(names,r.id)||!num(r.grams,0,1000000)||!num(r.reps,1,999)||!num(r.target,1,5)||typeof r.warm!=="boolean"||r.rir!==null&&!num(r.rir,0,5)||!r.at||!instant(r.at)||r.at<prev||localDate(new Date(r.at))!==day||typeof r.unloading!=="boolean"||r.trialBase!==undefined&&(!num(r.trialBase,1,4)||r.trialBase+1!==r.target)||!num(r.plannedReps!,1,999)||r.plannedGrams!==null&&!num(r.plannedGrams!,0,1000000))throw Error("Serie incompatible. Revisa el registro de origen.");
+   if(r.limiter!==undefined&&(r.warm||!["grip","target","core","general"].includes(r.limiter)))throw Error("Limitación de serie no válida.");
    prev=r.at;
    if(r.restSeconds!==undefined&&!num(r.restSeconds,0,3600)||r.weekTrigger!==undefined&&(!Array.isArray(r.weekTrigger)||!num(r.weekTrigger.length,2,7)||!r.weekTrigger.every(x=>typeof x==="string"&&Object.hasOwn(names,x))))throw Error("Descanso o descarga incompatible.");
    const {id,grams,reps,rir,target,warm,at,unloading,trialBase,plannedReps,plannedGrams,weekTrigger,restSeconds}=r;
-   return {id,grams,reps,rir,target,warm,at,unloading,trialBase,plannedReps,plannedGrams,weekTrigger:warm?undefined:weekTrigger,restSeconds:warm?undefined:restSeconds};
+   return {id,limiter:r.limiter,grams,reps,rir,target,warm,at,unloading,trialBase,plannedReps,plannedGrams,weekTrigger:warm?undefined:weekTrigger,restSeconds:warm?undefined:restSeconds};
  });
  if(!sets.some(r=>!r.warm))throw Error("No hay series efectivas.");
  if(db.live||db.history.some(h=>h.id===s.id||localDate(new Date(h.at))===day))throw Error("Ya existe una sesión de esa fecha o hay una sesión abierta. No se sobrescribió nada.");
@@ -232,7 +235,7 @@ export function openTrip(action:string,modal:Modal){
  pending=undefined;
  if(action==="events")return modal("Avisos en mi calendario","events",'<p>Próximos 28 días de fuerza. Elige la hora de inicio, en hora local. Se solicita un aviso 10 minutos antes.</p><label>Hora<input type="time" name="hour" required value="'+(db.reminderTime||"08:15")+'"></label><label><input type="checkbox" name="details"> Incluir ejercicios y series</label><p class="micro">Importa el archivo .ics en tu calendario. Es una copia sin cifrar. Si cambias la agenda, reemplaza los eventos anteriores. Los avisos dependen del calendario.</p>',"Descargar agenda");
  if(action==="receive")return modal("Recibir sesión","receive",'<label>Registro del teléfono<input type="file" name="file" accept=".rbs" required></label>'+pass+"<p>Revisa las series antes de incorporarlas. Se rechazan días ya registrados.</p>","Revisar");
- modal("Entrenar sin conexión","trip",'<input type="hidden" name="day" value="'+esc(action.slice(5))+'"><p>En iPhone, guarda el HTML en Archivos y selecciónalo desde OptiGain en Scriptable. También puedes abrirlo en un navegador compatible. Se incluye solo la sesión.</p>'+pass+'<label>Repite la contraseña<input type="password" name="again" minlength="12" required></label><p class="micro">Usa la misma clave al traer el archivo .rbs. Si eliges la hoja de Notas, contiene el plan en texto sin cifrar y el registro será manual.</p><label class="inline"><input type="checkbox" name="notes"> Solo hoja de Notas sin cifrar (.txt)</label>',"Descargar sesión");
+ modal("Entrenar sin conexión","trip",'<input type="hidden" name="day" value="'+esc(action.slice(5))+'"><p>Para la app experimental de iPhone elige .ogplan. Para Scriptable, guarda el HTML en Archivos y selecciónalo desde OptiGain en Scriptable. También puedes abrirlo en un navegador compatible. Se incluye solo la sesión.</p>'+pass+'<label>Formato cifrado<select name="format"><option value="html">Navegador o Scriptable (.html)</option><option value="ios">OptiGain para iPhone (.ogplan)</option></select></label><label>Repite la contraseña<input type="password" name="again" minlength="12" required></label><p class="micro">Usa la misma clave al traer el archivo .rbs. Si eliges la hoja de Notas, contiene el plan en texto sin cifrar y el registro será manual.</p><label class="inline"><input type="checkbox" name="notes"> Solo hoja de Notas sin cifrar (.txt)</label>',"Descargar sesión");
  const f=document.querySelector<HTMLFormElement>("#trip");
  const notes=f?.querySelector<HTMLInputElement>("[name=notes]");
  if(f&&notes)notes.onchange=()=>{for(const field of f.querySelectorAll<HTMLInputElement>("input[type=password]"))field.disabled=notes.checked;};
@@ -245,6 +248,12 @@ export async function transfer(form:HTMLFormElement,d:FormData,modal:Modal){
  }else if(form.id==="trip"){
    if(d.has("notes")){const day=String(d.get("day"));const txt=notesFor(await buildTicket(day));if(form.isConnected)download(txt,"OptiGain-"+day+".txt","text/plain;charset=utf-8");return true;}
    if(password!==d.get("again"))throw Error("Las contraseñas no coinciden.");
+   if(d.get("format")==="ios"){
+     const ticket=await buildTicket(String(d.get("day")));
+     const bytes=await pack(ticket,password);
+     if(form.isConnected)download(bytes,"OptiGain-"+ticket.day+".ogplan","application/octet-stream");
+     return true;
+   }
    const day=String(d.get("day")),html=await travelFile(day,password);
 
    if(form.isConnected)download(html,"OptiGain-"+day+".html","text/html;charset=utf-8");

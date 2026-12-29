@@ -186,3 +186,9 @@ OptiGain/pose/.venv/
 OptiGain/pose/*.task
 OptiGain/pose/model.download
 __pycache__/
+*.ogplan
+*.rbs
+*.draft
+OptiGain/ios/*.xcodeproj/
+OptiGain/ios/build/
+OptiGain/ios/OptiGain-Simulator.zip

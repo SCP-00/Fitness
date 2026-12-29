@@ -1,0 +1,44 @@
+name: OptiGain iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'OptiGain/ios/**'
+      - 'OptiGain/ui/desktop/portable.ts'
+      - 'OptiGain/ui/desktop/travel.ts'
+      - '.github/workflows/ios.yml'
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: OptiGain/ios
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check desktop to Swift and back
+        run: |
+          node transfer.mjs create "$RUNNER_TEMP"
+          xcrun swiftc App/Session.swift main.swift -o "$RUNNER_TEMP/transfer"
+          "$RUNNER_TEMP/transfer" "$RUNNER_TEMP"
+          node transfer.mjs verify "$RUNNER_TEMP"
+      - name: Generate project and build for simulator
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+          xcodebuild -scheme OptiGain -project OptiGain.xcodeproj -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/OptiGain.app OptiGain-Simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OptiGain-Simulator
+          path: OptiGain/ios/OptiGain-Simulator.zip
+          retention-days: 7
+          if-no-files-found: error

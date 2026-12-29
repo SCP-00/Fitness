@@ -292,6 +292,7 @@ export type Plan = {
   volume: Record<string, number>;
 };
 type Row = {
+  limiter?: string;
   readiness?: Record<string, number>;
   restSeconds?: number;
   trialBase?:number;
@@ -670,6 +671,7 @@ export function log(
   warm = false,
   readiness?: Record<string, number>,
   rest = "",
+  limiter = "",
 ) {
   const l = db.live;
   if (!l || !s.options.includes(grams) || rows(s).length >= s.sets)
@@ -678,6 +680,7 @@ export function log(
     id: s.id,
     grams,
     warm,
+    limiter: !warm && ["grip","target","core","general"].includes(limiter)?limiter:undefined,
     reps: parseNumberInput(reps, 1, 999, true),
     rir: rir === "" ? null : parseNumberInput(rir, 0, 5, true),
     target: s.sets,

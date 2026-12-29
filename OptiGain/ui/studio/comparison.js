@@ -1,3 +1,4 @@
+import {cycles} from "./cycles.js";
 import {importTrack,poseAt} from "./poseTrack.js";
 // Local reference only. Three manually identified landmarks can follow a
 // textured patch in nearby frames. Reject flat, ambiguous or large jumps.
@@ -69,7 +70,7 @@ export function comparison(host,pause,move){
   <small>Procesa el mismo vídeo con Analizar.cmd y abre el archivo .pose.json. Los puntos se estiman en tu equipo. Si hay dudas, usa el modo manual.</small>
   <label class="local-clip">Cargar trayectoria<input type="file" accept=".json" data-track></label>
   <button type="button" data-disable hidden>Volver a marcar a mano</button>
-  <small data-info role="status"></small></details>
+  <small data-info role="status"></small><div data-cycles></div></details>
   <button type="button" data-turn>Marcar cambio de dirección</button>
   <small>Iguala la perspectiva girando el modelo. Marca tres puntos sobre el vídeo y revisa su posición. El contorno celeste representa al modelo a escala, alineado con el primer segmento.</small>
   <div data-result style="margin:10px 0;line-height:1.5;font-variant-numeric:tabular-nums"></div>
@@ -92,7 +93,7 @@ export function comparison(host,pause,move){
   let source=null,track=null,revision=0;
   function disable(){
     revision++;track=null;part("track").value="";part("disable").hidden=true;
-    part("info").textContent="";empty();
+    part("info").textContent="";part("cycles").replaceChildren();empty();
   }
   part("disable").onclick=()=>{pause();disable();if(previous)draw()};
   part("track").onchange=async event=>{
@@ -102,7 +103,7 @@ export function comparison(host,pause,move){
     try{
       const frames=await importTrack(data,source,video);
       if(current!==revision)return;
-      track=frames;part("disable").hidden=false;
+      track=frames;scan();part("disable").hidden=false;
       part("info").textContent=frames.length+" fotogramas · comprueba la posición de las marcas.";
       draw();
     }catch(error){if(current===revision){draw();part("info").textContent=error instanceof SyntaxError?"Archivo no válido.":error.message}}
@@ -165,7 +166,27 @@ export function comparison(host,pause,move){
     log.sort((a,b)=>a.f-b.f);history();
   };
   part("clear").onclick=()=>{log=[];history()};
-  joint.onchange=side.onchange=()=>{pause();empty();if(previous)draw();if(hi)align()};
+  function scan(){
+    const panel=part("cycles");panel.replaceChildren();
+    if(!track)return;
+    const reps=cycles(track.map(([ms])=>{
+      const p=poseAt(track,ms/1000,joint.value,side.value,canvas.width,canvas.height);
+      return [ms,p.length===3?angle(p):null];
+    }));
+    const note=document.createElement("p");
+    note.textContent=reps.length?reps.length+" ciclos posibles en el vídeo completo. Elige uno para revisar el giro. El arco es una estimación en 2D.":"Sin ciclos claros. Comienza el vídeo en la posición inicial o selecciona otra articulación.";
+    panel.append(note);
+    for(const [i,r] of reps.entries()){
+      const b=document.createElement("button");b.type="button";
+      b.textContent="#"+(i+1)+" · "+((r.end-r.start)/1000).toFixed(2)+" s · "+r.arc+"°";
+      b.onclick=()=>{
+        pause();lo=r.start/1000;hi=Math.min(video.duration,r.end/1000);turn=r.turn/1000;
+        empty();manual=true;seek(turn);if(!video.seeking)align();
+      };
+      panel.append(b);
+    }
+  }
+  joint.onchange=side.onchange=()=>{pause();empty();scan();if(previous)draw();if(hi)align()};
   part("turn").onclick=()=>{
     if(stamp<=lo+.05||stamp>=hi-.05){status.textContent="El cambio debe estar entre inicio y fin.";return}
     turn=stamp;log=[];history();align();draw();
