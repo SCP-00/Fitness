@@ -1,5 +1,5 @@
 """blender -b --factory-startup --python-exit-code 1 -P scripts/studio-blender.py -- motion-build
-Blender 4.3. Import each exported GLB, arrange its twelve clips end to end,
+Blender 4.3. Import each exported GLB, arrange its clips end to end,
 pack textures, then verify the rig and contacts again after reopening.
 """
 import bpy
@@ -8,12 +8,19 @@ from pathlib import Path
 from mathutils import Vector
 
 folder=Path(sys.argv[sys.argv.index("--")+1]).resolve()
-clips=["pullup","scapular","holdpull","supportedcalf","soleusraise","lateral","crunch","wall","singlecalf","curl","bench","goblet"]
+clips=["pullup","scapular","holdpull","supportedcalf","soleusraise","lateral","crunch","wall","singlecalf","curl","bench","goblet","row","press","pullover","bridge","singlebridge","loadedbridge","sideleg","birddog","deadbug"]
 labels=["Dominada estricta","Tirón escapular","Dominada con pausa","Gemelo unilateral con carga",
         "Talones con rodillas flexionadas","Elevaciones laterales","Crunch abdominal","Flexiones en pared",
-        "Gemelo unilateral con apoyo","Curl de bíceps","Press de banca","Sentadilla goblet"]
+        "Gemelo unilateral con apoyo","Curl de bíceps","Press de banca","Sentadilla goblet",
+        "Remo con apoyo","Press en el suelo","Pullover","Puente de glúteos","Puente unilateral",
+        "Puente con carga","Abducción lateral","Extensión en cuadrupedia","Dead bug"]
 fps=30
-step=4*fps
+starts=[]
+length=0
+for key in clips:
+    starts.append(length+1)
+    length+=fps*(8 if key in ("birddog","deadbug") else 4)
+assert len(clips)==len(labels)
 
 def aim(obj, point):
     obj.rotation_euler=(Vector(point)-obj.location).to_track_quat('-Z','Y').to_euler()
@@ -49,17 +56,17 @@ for sex in "mf":
         track.name="OptiGain"
         for i,key in enumerate(clips):
             action=actions[key]
-            strip=track.strips.new(key,1+i*step,action)
+            strip=track.strips.new(key,starts[i],action)
             strip.name=labels[i]
             strip.extrapolation="NOTHING"
             strip.blend_type='REPLACE'
             strip.use_auto_blend=False
             strip.blend_in=strip.blend_out=0
-            assert abs(strip.frame_start-(1+i*step))<.01,(key,strip.frame_start)
+            assert abs(strip.frame_start-(starts[i]))<.01,(key,strip.frame_start)
     for i,label in enumerate(labels):
-        scene.timeline_markers.new("%02d · %s"%(i+1,label),frame=1+i*step)
+        scene.timeline_markers.new("%02d · %s"%(i+1,label),frame=starts[i])
     scene.frame_start=1
-    scene.frame_end=len(clips)*step
+    scene.frame_end=length
     scene.render.resolution_x=900
     scene.render.resolution_y=1080
     scene.render.resolution_percentage=100
@@ -108,17 +115,23 @@ for sex in "mf":
     for i,key in enumerate(clips):
         def point(name):
             return rig.matrix_world @ rig.pose.bones[name].head
-        scene.frame_set(i*step+2)
+        scene.frame_set(starts[i]+1)
         start=point("Pelvis")
+        head=point("Head")
         hand=point("Load.L")
         toe=point("Toe.L")
-        scene.frame_set(i*step+68)
+        scene.frame_set(starts[i]+67)
         if key in ("pullup","scapular","holdpull"):
             assert (point("Load.L")-hand).length<.0001
             assert point("Pelvis").z-start.z > (.015 if key=="scapular" else .28)
         if key in ("singlecalf","supportedcalf","soleusraise"):
             assert (point("Toe.L")-toe).length<.001
             assert point("Pelvis").z-start.z>.025
+        if key in ("bridge","singlebridge","loadedbridge"):
+            assert (point("Head")-head).length < .001
+            assert point("Pelvis").z-start.z>.14
+        if key=="row":
+            assert abs(point("Shoe.R").y-point("Shoe.L").y)>.20
         if key=="lateral":assert point("Load.L").x>.48
         if key=="crunch":assert point("Head").z>.22
         print("NLA_OK",sex,key)

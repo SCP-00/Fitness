@@ -7,7 +7,7 @@ import * as T from "../ui/studio/three.module.js";
 
 const base=Object.keys(JSON.parse(readFileSync(new URL("../engine/src/roles.json",import.meta.url))));
 const ids=[...base,...Object.keys(studies)];
-const dense=new Set(["pullup","scapular","holdpull","lateral","singlecalf","supportedcalf","soleusraise","wall","crunch"]);
+const dense=new Set(["pullup","scapular","holdpull","lateral","singlecalf","supportedcalf","soleusraise","wall","crunch","bridge","singlebridge","loadedbridge"]);
 const report={exercises:ids.length, combinations:0,poses:0,maxGripMm:0,maxPalmMm:0,maxToeSlideMm:0,
   maxWeightError:0,maxRotationDeg:0, minHeadBarMm:Infinity, minFreeFootMm:Infinity, skinRollVertices:{}};
 const results={};
@@ -71,10 +71,12 @@ for(const sex of "mf"){
         assert.ok(upper.y>lower.y && pos("ShoeR").y-upper.y>.20);
         player.setTime(0);
       }
-      const start=pos("Pelvis");
+      const start=pos("Pelvis"), headStart=pos("Head");
+      const bridge=["bridge","singlebridge","loadedbridge"].includes(id);
       for(let k=0;k<=steps;k++){
         const time=player.duration*k/steps;
         player.setTime(time);
+        if(bridge)assert.ok(pos("Head").distanceTo(headStart)<.0001,"sliding head "+sex+id);
         report.poses++;
         for(const [i,b] of bones.entries()){
           assert.ok(b.matrixWorld.elements.every(Number.isFinite),sex+id+b.name);
@@ -116,6 +118,7 @@ for(const sex of "mf"){
     }
     if(dense.has(id))report.maxRotationDeg=Math.max(report.maxRotationDeg,stats.max);
     results[sex+"-"+id]=stats;
+    if(["bridge","singlebridge","loadedbridge"].includes(id))assert.ok(stats.travel>.14);
     if(id==="scapular")assert.ok(stats.maxElbow-stats.minElbow<1&&stats.travel>.015&&stats.travel<.045);
     if(id==="lateral")assert.ok(stats.maxElbow-stats.minElbow<1&&stats.minElbow>155&&stats.maxElbow<170);
   }

@@ -446,7 +446,7 @@ export function exercise(asset, id, effort, fullRig=false) {
     }
     if (floor) {
       lean = -half;
-      root.set(0, id === "bench" ? (female ? .555 : .567) : 0.145, 0.05);
+      root.set(0, id === "bench" ? (female ? .555 : .567) : (female ? .145 : .157), .05);
       thigh = 2.35;
       shin = -0.49;
       if(id==="crunch")root.y=female ? .132 : .163;
@@ -459,8 +459,7 @@ export function exercise(asset, id, effort, fullRig=false) {
         shin = half;
       }
       if (has("bridge loadedbridge singlebridge")) {
-        lean -= 0.49 * t;
-        root.y += 0.46 * sin(0.49 * t);
+        lean -= .65 * t;
         thigh = 2.38 - 0.51 * t;
         shin = -0.61 + 0.52 * t;
       }
@@ -502,29 +501,41 @@ export function exercise(asset, id, effort, fullRig=false) {
       root.set(0, 0.86 - 0.065 * t, 0.77 * sin(lean));
     }
     if (id === "birddog") {
-      lean = half;
-      root.set(0, arm + 0.019 + vec("Pelvis", "UpperArmL").z, 0);
-      shin = -half;
+      lean = half+(female ? .02 : -.18);
+      root.set(0, female ? .410 : .384, 0);
+      shin = female ? -1.83 : -1.827;
+      foot = 1.95;
     }
     if (id === "sideleg") {
       roll = -half;
-      root.set(0, female ? .203 : .271, 0);
+      root.set(0, female ? .197 : .222, 0);
     }
     if (id === "shrug") lean = 0;
     b.Root.position.copy(root).sub(V(0, hip, 0));
     const body = rz(roll).multiply(rx(lean));
     apply("Pelvis", body);
     // Upper trunk initiates the curl. Distal sections unwind last on descent.
+    const bridge=has("bridge loadedbridge singlebridge");
     const curl=id==="crunch"?t:0;
-    const lower=curl*curl, rib=.575*curl;
-    apply("Spine",body.clone().multiply(rx(.055*lower)));
+    const lower=curl*curl, rib=bridge?(female ? .60 : .43)*t:.575*curl;
+    apply("Spine",body.clone().multiply(rx(bridge ? .08*t : .055*lower)));
     if(b.SpineLumbar){
-      const angles=[.155*lower,.14*(lower+curl),.428*curl];
+      const angles=bridge?[.08*t,.08*t,.08*t]:[.155*lower,.14*(lower+curl),.428*curl];
       segments.forEach((key,j)=>apply(key,body.clone().multiply(rx(angles[j]))));
     }
     const thorax=body.clone().multiply(rx(rib));
     apply("Chest",thorax);
-    apply("Neck",body.clone().multiply(rx(.67*curl)));
+    apply("Neck",bridge ? rx(-half):body.clone().multiply(rx(.67*curl)));
+    if(bridge){
+      // Pivot around the neck base, keeping the head at its supine rest pose.
+      // Move the pelvis before the leg and arm IK solve, not the floor.
+      const anchor=rest.Neck.p.clone().sub(rest.Pelvis.p).applyQuaternion(rx(-half))
+        .add(rest.Pelvis.p).add(V(0,(female ? .145 : .157)-hip,.05));
+      const delta=anchor.sub(pos("Neck"));
+      root.add(delta);
+      b.Root.position.add(delta);
+      b.Root.updateMatrixWorld(true);
+    }
     for (const i of [1, -1]) {
       const s = i === 1 ? "L" : "R",
         leg = "Thigh" + s,
@@ -550,11 +561,11 @@ export function exercise(asset, id, effort, fullRig=false) {
       }
       if (id === "birddog" && i === -side) {
         a = -half * t;
-        c = -half;
-        g = 0.95;
+        c = shin + (-half-shin)*t*t;
+        g = foot + (1.71-foot)*t;
       }
       if (id === "sideleg") {
-        r = i === -1 ? 0.59 * t : .09;
+        r = i === -1 ? 0.59 * t : (female ? .115 : -.017);
         a = i === 1 ? 0.25 : 0;
         c = i === 1 ? -0.65 : 0;
       }
@@ -763,11 +774,11 @@ export function exercise(asset, id, effort, fullRig=false) {
         const bird = id === "birddog";
         goal = V(
           i * (bird ? Math.abs(p.x) : id === "closepush" ? 0.155 : 0.225),
-          bird ? .026 : female ? (i===1 ? .042 : .0465) : (i===1 ? .0845 : .083),
+          female ? (i===1 ? .042 : .0465) : (i===1 ? .0845 : .083),
           bird ? vec("Pelvis", u).y : female ? .355 : .39,
         );
         pole = V(i * (id === "closepush" ? 0.32 : 0.6), 0, -1);
-        hand = bird ? Z : Z.clone().applyAxisAngle(X,female ? .18 : .335);
+        hand = Z.clone().applyAxisAngle(X,female ? .18 : .335);
         axis = V(i);
         if (bird && i === side) {
           const raised = p.clone().addScaledVector(down(half * t), arm - 0.007);
@@ -804,10 +815,10 @@ export function exercise(asset, id, effort, fullRig=false) {
         fore = V(i * .23, .11 + .045*t, 1);
         axis = V(0,-1,0);
       } else if (floor) {
-        upper = fore = V(i * 0.28, -0.04, 1);
+        upper = fore = V(i * 0.28, bridge ? (female ? -.172 : -.067) : -.04, 1);
         axis = V(0, -1, 0);
       } else if (id === "sideleg") {
-        upper = fore = i === 1 ? V(1, .03, .17) : V(-1, .05, .37);
+        upper = fore = i === 1 ? V(1, female ? .03 : .23, .17) : V(-1, .05, .37);
         axis = Z;
       }
       if(loads.includes(s)&&has("dbcalf singlecalf shrug split hinge")){
@@ -871,10 +882,10 @@ export function exercise(asset, id, effort, fullRig=false) {
         for (let k = 1; k <= 3; k++) {
           const name = key + k + s;
           b[name].quaternion.copy(grip ? closed[name] : local[name]);
-          if (prone || ((bent || id==="wall" || (singleCalf&&i<0)) && hand)) {
+          if (id==="birddog" || prone || ((bent || id==="wall" || (singleCalf&&i<0)) && hand)) {
             // Uncurl the source hand in the support plane.
             const thumb = key === "Thumb";
-            const adjustments = !prone ?
+            const adjustments = !prone && id!=="birddog" ?
               (female ? thumb ? [-.16,-.03,0] : [.045,0,0]
                       : thumb ? [-.40,-.12,0] : [key==="Index"?-.28:-.16,-.13,-.04])
               : female
@@ -891,7 +902,7 @@ export function exercise(asset, id, effort, fullRig=false) {
         // Compress the inner thigh instead of widening the stance further.
         const folded = has("press bench pullover crunch bridge loadedbridge singlebridge split lunge");
         mesh.morphTargetInfluences[mesh.morphTargetDictionary["Adductor"+s]]=folded?T.MathUtils.smoothstep(thighAxis.angleTo(Y.clone().negate().applyQuaternion(body)),.10,1.05):0;
-        poseTissue(mesh,s,id==="bench",(id==="machinerow" ? .1 : .5)*(1-cos(2*PI*cycle)),
+        poseTissue(mesh,s,floor&&id!=="crunch",(id==="machinerow" ? .1 : .5)*(1-cos(2*PI*cycle)),
           upper.angleTo(Y.clone().negate().applyQuaternion(body)),id === "legcurl" ? 0 : thighAxis.angleTo(shinAxis),
           upper.angleTo(fore),forefoot && !(singleCalf && i<0) ? foot : 0,
           has("pullup chinup neutral assisted pulldown row rowpair machinerow inverted bandrow parkrow"),

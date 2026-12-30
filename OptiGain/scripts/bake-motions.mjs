@@ -10,8 +10,8 @@ import { exercise } from "../ui/studio/exercise.js";
 
 const out=process.argv[2]||"motion-build";
 mkdirSync(out,{recursive:true});
-const clips=["pullup","scapular","holdpull","singlecalf","supportedcalf","soleusraise","lateral","crunch","wall","curl","bench","goblet"];
-const fps=30, frames=4*fps+1;
+const clips=["pullup","scapular","holdpull","singlecalf","supportedcalf","soleusraise","lateral","crunch","wall","curl","bench","goblet","row","press","pullover","bridge","singlebridge","loadedbridge","sideleg","birddog","deadbug"];
+const fps=30;
 for(const sex of "mf"){
   const src=readFileSync(new URL("../ui/studio/"+sex+"-detail.glb",import.meta.url));
   const start=20+src.readUInt32LE(12);
@@ -73,6 +73,7 @@ for(const sex of "mf"){
   const setups=clips.map(id=>{
     const asset=spawn(),mix=exercise(asset,id,()=>1,true);
     asset.scene.traverse(o=>{
+      if(id==="sideleg"&&o.name==="Prop_mat")o.name="Prop_sideMat";
       if(!o.name.startsWith("Prop_")||props[o.name]!=null)return;
       const g=o.geometry;
       const material=doc.materials.push({name:o.name,doubleSided:true,alphaMode:o.material.transparent?"BLEND":"OPAQUE",
@@ -84,8 +85,9 @@ for(const sex of "mf"){
     return {id,asset,mix};
   });
   doc.animations=[];
-  const time=accessor(Float32Array.from({length:frames},(_,i)=>i/fps),"SCALAR",true);
   for(const {id,asset,mix} of setups){
+    const frames=mix.duration*fps+1;
+    const time=accessor(Float32Array.from({length:frames},(_,i)=>i/fps),"SCALAR",true);
     const clip={name:id,samplers:[],channels:[]};
     const tracks=[];
     function channel(node,path,type,read){tracks.push({node,path,type,read,values:[]})}
