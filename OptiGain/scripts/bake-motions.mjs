@@ -72,6 +72,10 @@ for(const sex of "mf"){
   const props={};
   const setups=clips.map(id=>{
     const asset=spawn(),mix=exercise(asset,id,()=>1,true);
+    const exported=asset.scene.getObjectByName(body.name);
+    if(exported.geometry.morphAttributes.position.length!==shapes.length ||
+       Object.entries(body.morphTargetDictionary).some(([key,i])=>exported.morphTargetDictionary[key]!==i))
+      throw Error("Inconsistent shape channels "+sex+" "+id);
     asset.scene.traverse(o=>{
       if(id==="sideleg"&&o.name==="Prop_mat")o.name="Prop_sideMat";
       if(!o.name.startsWith("Prop_")||props[o.name]!=null)return;

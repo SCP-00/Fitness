@@ -148,7 +148,12 @@ export function exercise(asset, id, effort, fullRig=false) {
   const contactMeshes = [];
   scene.traverse(o => { if (o.morphTargetDictionary?.ContactL !== undefined) contactMeshes.push(o); });
   // Cloned scenes share geometry. Keep the extra skin indices local to this skeleton.
-  if((id==="crunch"||fullRig)&&!scene.getObjectByName("SpineLumbar"))for(const mesh of contactMeshes)mesh.geometry=mesh.geometry.clone();
+  if((id==="crunch"||fullRig)&&!scene.getObjectByName("SpineLumbar"))for(const mesh of contactMeshes){
+    // BufferGeometry.copy shares userData. Keep the cache marker local
+    // to the geometry that actually owns the additional shape buffers.
+    mesh.geometry=mesh.geometry.clone();
+    mesh.geometry.userData={...mesh.geometry.userData};
+  }
   contactMeshes.forEach(prepareTissue);
   if(id==="crunch"||fullRig)addSpinalSegments(scene,contactMeshes);
   const driveRoll=fullRig || has("pullup neutral assisted chinup kneeraise lateral singlecalf calf dbcalf curl hammer reversecurl overhead row rowpair")

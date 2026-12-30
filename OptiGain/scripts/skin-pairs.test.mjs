@@ -64,3 +64,19 @@ function palmGap(mesh){
  }
  return min;
 }
+
+test("opening crunch first cannot mark other geometry as already prepared",async()=>{
+  const spawn=await athlete("f");
+  for(const [id,fullRig] of [["crunch",false],["pullup",true],["press",false],["crunch",true]]){
+    const a=spawn(),pl=exercise(a,id,()=>1,fullRig);
+    const mesh=a.scene.getObjectByName("Tripo_Woman");
+    pl.setTime(0);
+    const shapes=mesh.geometry.morphAttributes.position;
+    assert.equal(shapes.length,mesh.morphTargetInfluences.length);
+    assert.equal(shapes[mesh.morphTargetDictionary.Breath].name,"Breath");
+    if(id==="crunch"){
+      assert.equal(mesh.morphTargetInfluences[mesh.morphTargetDictionary.CurlSupport],1);
+      assert.notEqual(mesh.morphTargetDictionary.CurlSupport,mesh.morphTargetDictionary.Breath);
+    }
+  }
+});

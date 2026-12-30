@@ -112,7 +112,16 @@ for sex in "mf":
     rig=bpy.data.objects["Rig"]
     assert len(rig.animation_data.nla_tracks[0].strips)==len(clips)
     assert len([im for im in bpy.data.images if im.packed_file])>=3
+    body=max((o for o in scene.objects if o.type=="MESH"),key=lambda o:len(o.data.vertices))
+    deps=bpy.context.evaluated_depsgraph_get()
     for i,key in enumerate(clips):
+        if key in ("crunch","bridge","singlebridge","loadedbridge","deadbug","birddog","row","sideleg","press","pullover"):
+            finish=starts[i+1] if i+1<len(starts) else scene.frame_end+1
+            for j in range(9):
+                scene.frame_set(starts[i]+1+round((finish-starts[i]-2)*j/8))
+                evaluated=body.evaluated_get(deps)
+                lowest=min((evaluated.matrix_world @ v.co).z for v in evaluated.data.vertices)
+                assert lowest>=-.008,(sex,key,scene.frame_current,lowest)
         def point(name):
             return rig.matrix_world @ rig.pose.bones[name].head
         scene.frame_set(starts[i]+1)
