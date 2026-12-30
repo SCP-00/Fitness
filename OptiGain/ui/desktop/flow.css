@@ -594,3 +594,62 @@
     gap: 7px;
   }
 }
+
+/* Keep the log in reach when using a narrow window beside a video. */
+.training #set, .training #set > *, .training .move-head > div { min-width: 0; }
+.training #set .primary { min-height: 50px; }
+.training #set .readiness { margin: 0; padding: 0; }
+.training #set .readiness summary { min-height: 36px; justify-content: start; color: var(--purple); font-size: 14px; }
+.training .signal-tools[data-pulse]:has(button[hidden]) { display: none; }
+.training .feelings { margin: 0; }
+@media (max-width: 740px) {
+  main > nav {
+    position: static; width: 100%; flex-flow: row nowrap; overflow-x: auto;
+    padding: 6px 10px; gap: 4px; border-right: 0; border-bottom: 1px solid var(--line);
+    scrollbar-width: thin;
+  }
+  main > nav .brand, main > nav footer { display: none; }
+  main > nav button:nth-of-type(n) { margin: 0; flex: 0 0 auto; min-width: 60px; min-height: 54px; padding: 6px 9px; }
+  main > .page { margin: 0; padding: 14px 10px 32px; min-width: 0; }
+  .page > header { flex-wrap: wrap; margin-bottom: 14px; gap: 10px; }
+  .page > header h2 { font-size: 25px; }
+  .page > header .tools { min-width: 0; gap: 6px; flex-wrap: wrap; }
+  .page > header .tools label { min-width: 0; }
+  .page > header .tools :is(select, button) { padding-inline: 9px; min-height: 42px; font-size: 13px; }
+  .page .columns, .page .columns aside { grid-template-columns: minmax(0,1fr); }
+  .page .columns > *, .training .move-actions > * { min-width: 0; }
+  .page .training section { padding: 15px; }
+  .training .move-head { gap: 8px; }
+  .training .move-head :is(h1,p) { overflow-wrap: anywhere; }
+  .page .training .move-head .move-preview, .training .move-head .move-preview img { width: 70px; height: 78px; }
+  .training .move-actions { gap: 0 10px; }
+  .training .move-actions :is(.link, summary) { font-size: 13px; }
+  .training .spread, .training .signal-tools, .training .set-target { flex-wrap: wrap; }
+  .training #set .inputs, .training #set .feelings { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .training #set .inputs > :first-child { grid-column: 1/-1; }
+  .training #set :is(.inputs, .feelings) > * { min-width: 0; }
+  .training #set .primary { width: 100%; }
+}
+@media (max-width: 460px) {
+  .page > header .tools { display: grid; width: 100%; grid-template-columns: 1fr auto auto auto; }
+  .page > header .tools button:not([data-theme-toggle]) svg { display: none; }
+  .page > header .tools select { max-width: 100%; }
+  .page > header .tools :is(select,button) { padding-inline: 6px; font-size: 12px; }
+  .page .training section { padding: 12px; }
+}
+@media (max-width: 740px) {
+  .page:has(.training.focus-mode) > header { display: none; }
+  .page .training.focus-mode #set .inputs > .reserve { flex-wrap: wrap; }
+  .page .training.focus-mode #set .reserve-options { flex-basis: 100%; gap: 4px; }
+  .page .training.focus-mode #set .reserve-options button { font-size: 14px; }
+  .page .training.focus-mode #set .inputs > label:first-child { grid-column: auto; }
+  .page .training.focus-mode #set .inputs { column-gap: 6px; }
+}
+@media (max-width: 410px) {
+  .page .training.focus-mode #set .inputs,
+  .page .training.focus-mode #set .inputs:has(.quick-load) { grid-template-columns: minmax(0,1fr); }
+  .page .training.focus-mode #set .counter { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+  .page .training.focus-mode #set .counter > div { width: 150px; }
+  .page .training.focus-mode .move-actions { margin-block: 0; }
+  .page .training.focus-mode .spread { row-gap: 2px; }
+}
