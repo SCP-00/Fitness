@@ -10,7 +10,9 @@ El [flujo de Windows](https://github.com/SCP-00/Fitness/actions/workflows/window
 
 El [piloto SwiftUI](OptiGain/ios/README.md) recibe un plan cifrado .ogplan desde Agenda y devuelve una sesión .rbs que se revisa en el PC. Su compilación para simulador y la interoperabilidad se comprueban mediante el [flujo de iOS](https://github.com/SCP-00/Fitness/actions/workflows/ios.yml). Aún requiere validación en hardware real.
 
-En el registro de cada serie efectiva puedes indicar qué te limitó. Si en gemelos con mancuernas marcaste el agarre, el entrenador permite comparar la alternativa unilateral con apoyo. Esa marca por sí sola no cambia el plan automáticamente.
+En el registro de cada serie efectiva puedes indicar qué te limitó. Si en gemelos con mancuernas marcaste el agarre, el entrenador permite comparar la alternativa unilateral con apoyo. Una limitación de agarre puede frenar una subida de carga. Por sí sola no sustituye el ejercicio.
+
+Consulta [cómo se comprueban las predicciones y las animaciones](docs/calidad.md) y los límites de estas pruebas.
 
 ## Estudio de técnica
 
@@ -20,7 +22,7 @@ Para probar la [detección opcional de postura en Windows](OptiGain/pose/LEEME.m
 
 El visor permite comparar una repetición con vídeo local, seguir tres puntos en 2D y confirmar muestras para comparar ángulos. Entrenar permite conectar un sensor de pulso Bluetooth en navegadores compatibles. El formulario de Salud puede vigilar un archivo elegido en navegadores compatibles. Consulta las [referencias de técnica](docs/tecnica.md) y la [guía de integración de salud](docs/integraciones-salud.md). Las comprobaciones geométricas y las imágenes de referencia no sustituyen una evaluación profesional. Antes de redistribuir los recursos artísticos, comprueba sus licencias por separado.
 
-Desde OptiGain con Node 24 y las dependencias instaladas, genera el visor sin conexión y, opcionalmente, los proyectos de Blender 4.3 con doce clips por figura.
+Desde OptiGain con Node 24 y las dependencias instaladas, genera el visor sin conexión y, opcionalmente, los proyectos de Blender 4.3 con 21 clips por figura.
 
 ```sh
 node scripts/restore-rigs.mjs

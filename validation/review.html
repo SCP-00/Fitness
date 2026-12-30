@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>OptiGain · Revisión visual</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1350px;background:#0e1013;color:#fafafa;font:16px/1.45 system-ui;padding:clamp(14px,3vw,44px);color-scheme:dark}
+header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+header{border-bottom:1px solid #34383f;padding-bottom:16px}strong{font-size:23px;letter-spacing:-1px}b,small{color:#c1ff69}
+h1{margin:22px 0 16px;letter-spacing:-.04em;line-height:1.13;font-size:clamp(26px,4vw,48px)}
+button,select,textarea{font:inherit;color:inherit;background:#22262c;border:1px solid #373d46;border-radius:12px;min-height:46px;padding:10px 14px;max-width:100%}
+button,select{cursor:pointer}button:hover,select:hover{border-color:#a8b4c4}
+button[aria-pressed=true],#next{background:#c1ff69;color:#161b11;border-color:#c1ff69;font-weight:650}
+nav{margin-top:22px}select{flex:1;min-width:0;text-overflow:ellipsis}
+section{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 20px}
+figure{margin:0;border-radius:17px;overflow:hidden;background:#191c21;position:relative}figcaption{padding:10px 16px;font-size:14px;font-weight:600;border-top:1px solid #34383f}
+img{display:block;width:100%;height:auto;aspect-ratio:724/445}
+p,span,output{color:#bec5ce;font-size:14px}p{margin:8px 0 16px}textarea{width:100%;margin:6px 0;resize:vertical;padding:13px}
+label{font-weight:600}small{font-size:12px;font-weight:700;letter-spacing:.1em}footer{padding-top:15px}
+@media(max-width:720px){section{grid-template-columns:1fr;gap:9px}nav select{flex:1 1 100%;order:-1}nav button{flex:1}figcaption{padding:6px 12px}header span{font-size:13px}}
+</style>
+<header><strong>Opti<b>Gain</b></strong><small>REVISIÓN VISUAL</small><span>Sin conexión · REVISION</span></header>
+<nav><button id="back" aria-label="Ejercicio anterior">← Anterior</button><select id="pick" aria-label="Movimiento"></select><button id="next">Siguiente →</button></nav>
+<h1 id="title" aria-live="polite"></h1>
+<div class="line"><div><button id="start" aria-pressed="false">Inicio</button> <button id="turn" aria-pressed="true">Punto de giro</button></div><output id="pos"></output></div>
+<p id="shared" hidden></p>
+<section>
+<figure><img id="male" alt=""><figcaption>Modelo masculino</figcaption></figure>
+<figure><img id="female" alt=""><figcaption>Modelo femenino</figcaption></figure>
+</section>
+<label for="memo">Observaciones de esta fase</label>
+<textarea id="memo" rows="2" placeholder="Indica la figura, el lado y el contacto que quieras revisar."></textarea>
+<div class="line"><output id="count"></output><button id="save">Exportar notas (.json)</button></div>
+<p>Las notas son temporales. Expórtalas antes de cerrar o recargar. No se envían al entrenador ni modifican el historial.</p>
+<footer><small>ALCANCE</small><p>Capturas del visor 3D. Los controles dentro de las imágenes son parte de la captura. Las dos poses ayudan a revisar apoyos y deformaciones. Para valorar la trayectoria completa, abre el visor de movimiento. Falta revisión profesional de la técnica.</p></footer>
+<script>
+const clips=/*DATA*/;
+const $=id=>document.getElementById(id);
+const notes=new Map();
+let index=clips.findIndex(c=>c.id==="birddog"),turn=true;
+if(index<0)index=0;
+for(const [i,c] of clips.entries())$("pick").add(new Option(c.name,String(i)));
+const phase=()=>turn?"Punto de giro":"Inicio";
+const key=()=>clips[index].id+"/"+phase();
+function draw(){
+  const c=clips[index];
+  $("pick").value=String(index);
+  $("pos").textContent=(index+1)+" de "+clips.length;
+  $("title").textContent=c.name;
+  const twin={chest:"parkpress",parkpress:"chest",legpress:"parklegs",parklegs:"legpress",squat:"pausesquat",pausesquat:"squat"}[c.id];
+  const other=clips.find(o=>o.id===twin);
+  $("shared").hidden=!other || (turn&&["squat","pausesquat"].includes(c.id));
+  $("shared").textContent=other?"Esta posición también se usa en «"+other.name+"». Comprueba los apoyos de tu equipo.":"";
+  $("turn").setAttribute("aria-pressed",String(turn));
+  $("start").setAttribute("aria-pressed",String(!turn));
+  for(const [j,id] of ["male","female"].entries()){
+    $(id).src=c.photos[2*Number(turn)+j];
+    $(id).alt=c.name+" · "+phase()+" · "+(j?"Modelo femenino":"Modelo masculino");
+  }
+  $("memo").value=notes.get(key())?.note??"";
+}
+function count(){
+  $("count").textContent=notes.size+(notes.size===1?" fase con notas":" fases con notas");
+  $("save").disabled=!notes.size;
+}
+$("memo").oninput=()=>{
+  const {id,name}=clips[index], note=$("memo").value;
+  if(note.trim())notes.set(key(),{id,name,phase:phase(),note});
+  else notes.delete(key());
+  count();
+};
+$("pick").onchange=e=>{index=Number(e.target.value);draw()};
+$("turn").onclick=()=>{turn=true;draw()};
+$("start").onclick=()=>{turn=false;draw()};
+$("back").onclick=()=>{index=(index+clips.length-1)%clips.length;draw()};
+$("next").onclick=()=>{index=(index+1)%clips.length;draw()};
+$("save").onclick=()=>{
+  const a=document.createElement("a");
+  const body=JSON.stringify({revision:"REVISION",observations:[...notes.values()]},null,2);
+  const url=URL.createObjectURL(new Blob([body],{type:"application/json"}));
+  a.download="OptiGain-revision-REVISION.json";
+  a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+draw();count();
+</script>
+</html>

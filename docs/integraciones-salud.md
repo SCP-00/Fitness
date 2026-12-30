@@ -1,6 +1,6 @@
 # OptiGain · Relojes, sueño y nutrición
 
-Revisión del 28 de diciembre de 2026. Los flujos de importación que se describen abajo se identificaron en el código de escritorio. El resto son propuestas de integración. Esta revisión no incluyó pruebas con un reloj físico, solicitudes a proveedores ni acceso a historiales personales.
+Revisión del 29 de diciembre de 2026. Los flujos de importación que se describen abajo se identificaron en el código de escritorio. El resto son propuestas de integración. Esta revisión no incluyó pruebas con un reloj físico, solicitudes a proveedores ni acceso a historiales personales.
 
 ## Qué se puede hacer con Windows y un iPhone
 
@@ -52,7 +52,7 @@ Añadir el prefijo `android.permission.health.` en el manifiesto. Pedir cada per
 
 ### 2. iPhone con HealthKit
 
-Crear un componente iOS de lectura que compruebe disponibilidad e incluya `NSHealthShareUsageDescription` con una finalidad comprensible. Solicitar primero sueño o pasos, sin escritura. [Apple protege la decisión de lectura](https://developer.apple.com/documentation/healthkit/authorizing-access-to-health-data). Una consulta vacía no permite distinguir entre datos ausentes y acceso denegado. Ofrecer ayuda para revisar permisos y mantener el registro manual.
+El [piloto de iPhone](../OptiGain/ios/README.md) incluye lectura opcional de pasos y sueño. En **Salud y descanso** pulsa **Consultar Salud** para pedir acceso. Los datos quedan en el dispositivo y se excluyen del archivo de sesión. La firma y la prueba con hardware real siguen pendientes. [Apple protege la decisión de lectura](https://developer.apple.com/documentation/healthkit/authorizing-access-to-health-data). Una consulta vacía no permite distinguir entre datos ausentes y acceso denegado. Ofrecer ayuda para revisar permisos y mantener el registro manual.
 
 Antes de distribuir, revisar [App Review 5.1.3](https://developer.apple.com/app-store/review/guidelines/es/). Evitar publicidad, seguimiento de terceros y almacenamiento de información personal de salud en iCloud desde la app. Las transferencias al PC deberían limitarse a los campos elegidos, con confirmación previa y un archivo cifrado compatible.
 
