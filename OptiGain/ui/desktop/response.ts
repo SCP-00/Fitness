@@ -1,3 +1,4 @@
+import {forecast,usableReference} from "./forecast.js";
 import {limiterPattern} from "./coachStudy.js";
 import { recoveryCue } from "./personal-recovery.js";
 import { db, days, fmt, names, esc, places, type Slot } from "../model.js";
@@ -43,23 +44,16 @@ function records() {
   });
 }
 type Observation = ReturnType<typeof records>[number];
-function forecast(history: Observation[], id: string, g: number, day: string) {
-  const data = new Map<string, number>();
-  for (const o of history)
-    if (o.first.id === id && o.first.grams === g && o.day !== day)
-      data.set(o.day, o.first.reps);
-  const v = [...data.values()].slice(-8);
-  return v.length >= 3
-    ? { mid: median(v), min: Math.min(...v), max: Math.max(...v), n: v.length }
-    : null;
-}
 export function estimateLabel(s: Slot) {
   const cue=recoveryCue(s);
   if (cue || s.grams == null) return cue;
-  const f = forecast(records(), s.id, s.grams, key(db.live!.session.at));
-  return f
-    ? `<p class="micro">Referencia a ${fmt(s.grams / 1000)} kg ${s.id === "assisted" ? "de asistencia" : "externos"} · ${fmt(f.mid)} rep. · rango observado ${f.min}–${f.max} en ${f.n} días. El objetivo del plan puede ser distinto.</p>`
+  const f = forecast(records(), s.id, s.grams, db.live!.session.at);
+  if (!f) return "";
+  const method=f.useLast?"Última serie comparable":"Mediana reciente";
+  const evidence=f.tests>=4 && f.lastError!==null && f.medianError!==null
+    ? `<details class="readiness"><summary>¿Por qué esta referencia?</summary><p class="micro">En ${f.tests} días anteriores, el error medio fue de ${fmt(f.lastError)} rep. usando el último registro y ${fmt(f.medianError)} usando la mediana. Solo cambio al último registro si gana en dos de cada tres fechas o más y reduce el error medio al menos media repetición.</p></details>`
     : "";
+  return `<p class="micro">${method} a ${fmt(s.grams / 1000)} kg ${s.id === "assisted" ? "de asistencia" : "externos"} · ${fmt(f.mid)} rep. · rango observado ${f.min}–${f.max} en ${f.n} días. El objetivo del plan puede ser distinto.</p>`+evidence;
 }
 export function planReview(history:typeof db.history,location:string,now=Date.now()){
  const latest = history.filter(s=>s.location===location && Date.parse(s.at)<=now && s.sets.some(r=>!r.warm&&r.reps>0))
@@ -94,7 +88,7 @@ export function responsePanel() {
     last = new Map<string, number>();
   for (const o of all) {
     const r = o.first;
-    const f = forecast(past, r.id, r.grams, o.day);
+    const f = usableReference(r) ? forecast(past, r.id, r.grams, o.at) : null;
     if (f) errors.push(Math.abs(f.mid - r.reps));
     if (r.plannedReps != null && r.plannedGrams === r.grams)
       plan.push(r.reps - r.plannedReps);
@@ -136,7 +130,7 @@ export function responsePanel() {
         v.length +
         (v.length === 1 ? " caso" : " casos")
       : "Sin comparaciones";
-  return planReview(db.history,db.location)+`<section class="baseline" id="response"><h2>¿Cómo respondió tu cuerpo?</h2><p>Desvío absoluto medio frente al objetivo · ${mae(plan)}</p><p>Error medio absoluto de la referencia · ${mae(errors)}</p><p class="micro">Primera serie efectiva · lugar actual · 12 semanas. Solo se evalúan objetivos guardados a la carga prevista. La referencia usa la mediana de 3 a 8 días anteriores con igual ejercicio y carga, sin consultar el resultado del día. El esfuerzo puede variar.</p>
+  return planReview(db.history,db.location)+`<section class="baseline" id="response"><h2>¿Cómo respondió tu cuerpo?</h2><p>Desvío absoluto medio frente al objetivo · ${mae(plan)}</p><p>Error medio absoluto de la referencia · ${mae(errors)}</p><p class="micro">Primera serie efectiva · lugar actual · 12 semanas. Solo se evalúan objetivos guardados a la carga prevista. La referencia usa entre 3 y 8 días anteriores con el mismo ejercicio y carga. Compara la mediana con tu último registro y excluye descargas y límites externos. El esfuerzo puede variar.</p>
 ${[...recovery].map(([label, v]) => `<div class="old-reference"><b>${label}</b> · ${fmt(Math.round(median(v.gap)))} h entre inicios de sesión · ${v.gap.length} registros${v.changes.length ? " · diferencia mediana frente a referencia " + fmt(median(v.changes)) + " rep. (" + v.changes.length + ")" : ""}</div>`).join("") || "<p>Valora cada zona al registrar la primera serie. Tras repetirla en otra sesión podrás comparar los intervalos.</p>"}
 <p class="micro">Intervalos observados para músculos principales en este lugar. No estiman el descanso necesario ni incluyen trabajo fuera de OptiGain.</p>
 ${notes.length ? `<details class="technique"><summary>Ver sesiones, peso y descansos</summary>${notes.reverse().join("")}</details>` : ""}</section>`;
@@ -149,7 +143,7 @@ export function gainPanel(){
   const deltas:number[]=[];
   let below=0,above=0;
   for(const o of all){
-    const r=o.first, f=forecast(past,r.id,r.grams,o.day);
+    const r=o.first, f=usableReference(r)?forecast(past,r.id,r.grams,o.at):null;
     past.push(o);
     if(r.plannedReps==null&& !f)continue;
     const comparable=r.plannedGrams===r.grams&&r.plannedReps!=null;
@@ -168,8 +162,8 @@ export function gainPanel(){
     const r=o.first;
     if(seen.has(r.id))continue;
     seen.add(r.id);
-    if(r.rir==null||r.unloading)continue;
-    const prev=[...all].reverse().find(x=>x.day!==o.day&&Date.parse(x.at)<Date.parse(o.at)&&x.first.id===r.id&&x.first.grams===r.grams&&x.first.rir===r.rir&&!x.first.unloading);
+    if(r.rir==null||!usableReference(r))continue;
+    const prev=[...all].reverse().find(x=>x.day!==o.day&&Date.parse(x.at)<Date.parse(o.at)&&x.first.id===r.id&&x.first.grams===r.grams&&x.first.rir===r.rir&&usableReference(x.first));
     if(!prev)continue;
     const old=prev.first.reps, diff=r.reps-old, peak=Math.max(old,r.reps);
     const date=(x:Observation)=>new Date(x.at).toLocaleDateString("es-CO",{day:"numeric",month:"short"});
@@ -178,8 +172,8 @@ export function gainPanel(){
   const more=(items:string[])=>items.slice(0,3).join("")+(items.length>3?'<details><summary>Ver '+(items.length-3)+' más</summary>'+items.slice(3).join("")+'</details>':"");
   return '<section class="gain-panel"><small>'+esc(places[db.location])+' · Últimas 12 semanas · Primera serie efectiva</small><h2>Rendimiento para hipertrofia</h2>'+
     (trends.length?more(trends):'<p>Repite un ejercicio en otro día a igual carga y registra las repeticiones en reserva para comparar.</p>')+
-    '<p class="micro">Violeta · anterior. Verde · última. Última sesión frente a otra con igual ejercicio, carga externa y reserva declarada. Se excluyen descargas. El rendimiento por sí solo no demuestra crecimiento muscular.</p>'+
+    '<p class="micro">Violeta · anterior. Verde · última. Última sesión frente a otra con igual ejercicio, carga externa y reserva declarada. La tendencia excluye descargas y series limitadas por agarre, estabilidad o fatiga general. El rendimiento por sí solo no demuestra crecimiento muscular.</p>'+
     '<h2>¿Acertó el entrenador?</h2>'+
     (deltas.length?'<p>'+below+' por debajo · '+(deltas.length-below-above)+' en el objetivo · '+above+' por encima</p><p>Desvío medio absoluto · '+fmt(deltas.reduce((sum,x)=>sum+Math.abs(x),0)/deltas.length)+' rep.</p>':'<p>Faltan series con la carga prevista para medir el desvío.</p>')+
-    more(audit)+'<p class="micro">Solo se puntúan objetivos guardados a la carga propuesta. La referencia se reconstruye con la mediana de 3 a 8 días anteriores a esa carga. El esfuerzo puede variar.</p></section>';
+    more(audit)+'<p class="micro">Solo se puntúan objetivos guardados a la carga propuesta. La referencia usa solo fechas anteriores a esa carga. El error del plan incluye las series con límites externos para que puedas ver cuándo falló. El esfuerzo puede variar.</p></section>';
 }

@@ -1,3 +1,4 @@
+import {usableReference} from "./forecast.js";
 import {
   db,
   esc,
@@ -33,6 +34,7 @@ function median(a: number[]) {
 }
 function sameSetup(a: Sample, b: Sample) {
   return (
+    usableReference(a.first) && usableReference(b.first) &&
     a.position === b.position &&
     a.first.grams === b.first.grams &&
     a.first.rir != null &&
@@ -199,6 +201,8 @@ function message(s: Signal) {
     sentences.push(
       `${previous.first.reps} y ${latest.first.reps} rep. en las dos últimas fechas. Antes, ${fmt(reference.mid)} de mediana en ${reference.n} días (rango ${reference.low}–${reference.high}).`,
     );
+  else if (!usableReference(latest.first))
+    sentences.push("Esta serie cuenta como trabajo. No la uso para medir recuperación porque registraste una descarga o un límite externo.");
   else if (latest.first.rir == null || latest.first.rir === 5)
     sentences.push(
       "La última serie de referencia no tiene una reserva exacta. Registra el RIR si puedes estimarlo.",
@@ -271,7 +275,7 @@ export function personalRecoveryPanel() {
     }
     ${signals.map(evidence).join("")}
     <details class="rec-method"><summary>Cómo se interpreta</summary>
-    <p>Compara la primera serie de trabajo de cada ejercicio en este lugar. Si hay varias sesiones el mismo día, cuenta la última que incluye el ejercicio. Se revisan dos fechas recientes frente a entre tres y ocho anteriores de las últimas 12 semanas. La carga o asistencia, el RIR de 0 a 4 y el orden del ejercicio deben coincidir. Un cambio interrumpe la comparación.</p>
+    <p>Compara la primera serie de trabajo de cada ejercicio en este lugar. Si hay varias sesiones el mismo día, cuenta la última que incluye el ejercicio. Se revisan dos fechas recientes frente a entre tres y ocho anteriores de las últimas 12 semanas. La carga o asistencia, el RIR de 0 a 4 y el orden del ejercicio deben coincidir. Un cambio, una descarga o un límite externo interrumpen la comparación.</p>
     <p>Se destaca la fatiga declarada dos veces seguidas en la misma zona o dos resultados inferiores al rango anterior. Son señales experimentales y la muestra es pequeña. El peso corporal, el equipo y la técnica pueden variar. Los intervalos comparan inicios de sesión separados hasta siete días. Se muestran al menos tres pausas cercanas a la actual (±12 h). El margen es un filtro descriptivo. El sueño solo aporta contexto. Este panel no estima horas de recuperación ni cambia el plan.</p></details></section>`;
 }
 export function recoveryCue(slot: Slot) {
